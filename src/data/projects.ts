@@ -6,6 +6,7 @@ import type { Project } from './types'
 export const projects: Project[] = [
   {
     id: 1,
+    slug: 'tuytu-tech',
     title: 'TuyTu Tech',
     description: {
       es: 'Desarrollo íntegro de la web pública de TuyTu: arquitectura React 19 + TypeScript sobre un único Worker de Cloudflare que sirve assets y API, datos en Supabase, validación con Zod, protección antibot con Turnstile y CSP estricta fijada por tests. Colaboración en un producto real: actualmente en el equipo de Core, con revisión de código en PR y tests en CI con mocks de modelos de ML.',
@@ -20,6 +21,7 @@ export const projects: Project[] = [
   },
   {
     id: 2,
+    slug: 'data-insight-ai',
     title: 'DataInsight AI',
     description: {
       es: 'Plataforma web que convierte un CSV en un informe sin escribir código: perfil de cada columna, gráficos que se adaptan a los datos, hallazgos redactados por Claude con sus cifras comprobadas contra los datos, y previsión Holt-Winters con intervalo del 95 % y error medido en backtest (WAPE), o regresión con Random Forest cuando no hay fechas. API en FastAPI con worker Celery, web en Next.js, tests y CI en GitHub Actions.',
@@ -38,6 +40,7 @@ export const projects: Project[] = [
   },
   {
     id: 3,
+    slug: 'pets',
     title: {
       es: 'Pets - Plataforma de alojamiento de mascotas',
       en: 'Pets - Pet Boarding Platform',
@@ -55,6 +58,7 @@ export const projects: Project[] = [
   },
   {
     id: 4,
+    slug: 'cuadros-de-mando',
     title: {
       es: 'Cuadros de mando de ventas en Power BI y Tableau',
       en: 'Sales Dashboards in Power BI and Tableau',
@@ -77,6 +81,7 @@ export const projects: Project[] = [
   },
   {
     id: 5,
+    slug: 'chatbot-rag',
     title: {
       es: 'Chatbot RAG con LangChain',
       en: 'RAG Chatbot with LangChain',
@@ -98,6 +103,7 @@ export const projects: Project[] = [
   },
   {
     id: 6,
+    slug: 'yolo',
     title: {
       es: 'Detección de objetos con YOLO',
       en: 'Object Detection with YOLO',
@@ -115,6 +121,7 @@ export const projects: Project[] = [
   },
   {
     id: 7,
+    slug: 'email-automation',
     title: {
       es: 'Email Automation Matrícula',
       en: 'Enrolment Email Automation',
@@ -132,6 +139,7 @@ export const projects: Project[] = [
   },
   {
     id: 8,
+    slug: 'domotica-llm',
     title: {
       es: 'Plataforma Domótica con LLM',
       en: 'LLM-Powered Smart Home Platform',
@@ -149,6 +157,7 @@ export const projects: Project[] = [
   },
   {
     id: 9,
+    slug: 'iris-ml',
     title: 'Iris ML Prediction',
     description: {
       es: 'Clasificador de la especie Iris con red neuronal Keras. Doble frontend con Gradio y Streamlit sobre un núcleo de predicción compartido. Modelo completamente reproducible vía train.py.',
