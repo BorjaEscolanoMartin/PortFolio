@@ -59,4 +59,20 @@ describe('modelo de datos de proyectos', () => {
       ])
     })
   })
+
+  describe('technologies', () => {
+    const technologiesOf = (slug: string) =>
+      projects.find((project) => project.slug === slug)?.technologies
+
+    it.each(['tuytu-tech', 'data-insight-ai', 'pets'])(
+      "%s incluye 'PostgreSQL' en technologies",
+      (slug) => {
+        expect(technologiesOf(slug)).toContain('PostgreSQL')
+      },
+    )
+
+    it("cuadros-de-mando incluye 'SQL' en technologies", () => {
+      expect(technologiesOf('cuadros-de-mando')).toContain('SQL')
+    })
+  })
 })
