@@ -1,4 +1,4 @@
-import type { Localized } from '../i18n/types'
+import type { Localized, Translated } from '../i18n/types'
 
 export type ProjectStatus = 'completed' | 'in-progress' | 'coming-soon'
 export type ProjectCategory = 'web' | 'datos-ia'
@@ -9,7 +9,7 @@ export interface Project {
   slug: string
   group: ProjectGroup
   title: Localized<string>
-  description: Localized<string>
+  description: Translated<string>
   technologies: string[]
   image: string
   githubUrl: string | null
