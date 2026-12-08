@@ -7,8 +7,7 @@ export type ProjectGroup = 'main' | 'lab'
 export interface Project {
   id: number
   slug: string
-  // Optional for now: becomes required once every project has a group (step 4).
-  group?: ProjectGroup
+  group: ProjectGroup
   title: Localized<string>
   description: Localized<string>
   technologies: string[]

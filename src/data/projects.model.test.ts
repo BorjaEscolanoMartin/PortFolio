@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { projects } from './projects'
+import type { ProjectGroup } from './types'
 
 const SLUG_PATTERN = /^[a-z0-9]+(-[a-z0-9]+)*$/
 
@@ -27,6 +28,30 @@ describe('modelo de datos de proyectos', () => {
         'pets',
         'cuadros-de-mando',
         'chatbot-rag',
+        'yolo',
+        'email-automation',
+        'domotica-llm',
+        'iris-ml',
+      ])
+    })
+  })
+
+  describe('group', () => {
+    const slugsOfGroup = (group: ProjectGroup) =>
+      projects.filter((project) => project.group === group).map((project) => project.slug)
+
+    it("los proyectos con group 'main' son exactamente los cinco principales", () => {
+      expect(slugsOfGroup('main')).toEqual([
+        'tuytu-tech',
+        'data-insight-ai',
+        'pets',
+        'cuadros-de-mando',
+        'chatbot-rag',
+      ])
+    })
+
+    it("los demás proyectos tienen group 'lab'", () => {
+      expect(slugsOfGroup('lab')).toEqual([
         'yolo',
         'email-automation',
         'domotica-llm',
