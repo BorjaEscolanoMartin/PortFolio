@@ -12,6 +12,7 @@ describe('localize', () => {
   it("si el idioma pedido falta en el objeto, devuelve la versión en 'es'", () => {
     const soloEspanol: { es: string; en?: string } = { es: 'hola' }
 
+    // @ts-expect-error -- 'en' missing on purpose: runtime fallback for untyped (JS) data
     expect(localize(soloEspanol, 'en')).toBe('hola')
   })
 
