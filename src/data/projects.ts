@@ -1,15 +1,19 @@
-// src/data/projects.js
+// src/data/projects.ts
 // Translatable fields are `{ es, en }`; shared ones (technologies, urls, images, categories) are plain values.
 // `status` is a key: 'completed' | 'in-progress' | 'coming-soon' (labels live in src/i18n/ui.jsx).
-export const projects = [
+import type { Project } from './types'
+
+export const projects: Project[] = [
   {
     id: 1,
+    slug: 'tuytu-tech',
+    group: 'main',
     title: 'TuyTu Tech',
     description: {
       es: 'Desarrollo íntegro de la web pública de TuyTu: arquitectura React 19 + TypeScript sobre un único Worker de Cloudflare que sirve assets y API, datos en Supabase, validación con Zod, protección antibot con Turnstile y CSP estricta fijada por tests. Colaboración en un producto real: actualmente en el equipo de Core, con revisión de código en PR y tests en CI con mocks de modelos de ML.',
       en: "Full development of TuyTu's public website: a React 19 + TypeScript architecture on a single Cloudflare Worker that serves both assets and API, data in Supabase, validation with Zod, bot protection with Turnstile and a strict CSP locked in by tests. Collaboration on a real product: currently on the Core team, with code review on pull requests and CI tests with mocked ML models.",
     },
-    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Cloudflare Workers', 'Supabase', 'React Router', 'Zod', 'Vitest'],
+    technologies: ['React', 'TypeScript', 'Vite', 'Tailwind CSS', 'Cloudflare Workers', 'Supabase', 'PostgreSQL', 'React Router', 'Zod', 'Vitest'],
     image: `${import.meta.env.BASE_URL}Tuytu.webp`,
     githubUrl: null,
     demoUrl: 'https://tuytu.tech',
@@ -18,12 +22,14 @@ export const projects = [
   },
   {
     id: 2,
+    slug: 'data-insight-ai',
+    group: 'main',
     title: 'DataInsight AI',
     description: {
       es: 'Plataforma web que convierte un CSV en un informe sin escribir código: perfil de cada columna, gráficos que se adaptan a los datos, hallazgos redactados por Claude con sus cifras comprobadas contra los datos, y previsión Holt-Winters con intervalo del 95 % y error medido en backtest (WAPE), o regresión con Random Forest cuando no hay fechas. API en FastAPI con worker Celery, web en Next.js, tests y CI en GitHub Actions.',
       en: 'Web platform that turns a CSV into a report without writing code: a profile of every column, charts that adapt to the data, findings written by Claude with their figures checked against the data, and a Holt-Winters forecast with a 95% interval and error measured by backtesting (WAPE), or Random Forest regression when there are no dates. FastAPI API with a Celery worker, Next.js frontend, tests and CI on GitHub Actions.',
     },
-    technologies: ['Python', 'FastAPI', 'Next.js', 'TypeScript', 'Supabase', 'Celery', 'Claude API', 'statsmodels', 'scikit-learn', 'pandas'],
+    technologies: ['Python', 'FastAPI', 'Next.js', 'TypeScript', 'Supabase', 'PostgreSQL', 'Celery', 'Claude API', 'statsmodels', 'scikit-learn', 'pandas'],
     image: `${import.meta.env.BASE_URL}DataInsightAI-v2.webp`,
     githubUrl: 'https://github.com/BorjaEscolanoMartin/DataInsightAI',
     demoUrl: 'https://data-insight-ai-qbh4.vercel.app/login',
@@ -36,6 +42,8 @@ export const projects = [
   },
   {
     id: 3,
+    slug: 'pets',
+    group: 'main',
     title: {
       es: 'Pets - Plataforma de alojamiento de mascotas',
       en: 'Pets - Pet Boarding Platform',
@@ -44,7 +52,7 @@ export const projects = [
       es: 'Proyecto final de grado, full stack con autenticación, roles de usuario, perfiles, reservas, chat en tiempo real, notificaciones, filtros avanzados, mapas y subida de imágenes.',
       en: 'Final degree project: a full-stack app with authentication, user roles, profiles, bookings, real-time chat, notifications, advanced filters, maps and image uploads.',
     },
-    technologies: ['Laravel', 'React', 'Tailwind CSS', 'Docker', 'Nginx', 'AWS'],
+    technologies: ['Laravel', 'PostgreSQL', 'React', 'Tailwind CSS', 'Docker', 'Nginx', 'AWS'],
     image: `${import.meta.env.BASE_URL}Pets.webp`,
     githubUrl: 'https://github.com/BorjaEscolanoMartin/PlataformaPets',
     demoUrl: null,
@@ -53,6 +61,8 @@ export const projects = [
   },
   {
     id: 4,
+    slug: 'cuadros-de-mando',
+    group: 'main',
     title: {
       es: 'Cuadros de mando de ventas en Power BI y Tableau',
       en: 'Sales Dashboards in Power BI and Tableau',
@@ -61,7 +71,7 @@ export const projects = [
       es: 'Informe de ventas y rentabilidad en Power BI Desktop con medidas DAX (Utilidad, Margen), limpieza de datos con Power Query y visuales por país, continente y periodo (mapa, gráficos y tarjetas KPI). Dashboard y story equivalentes construidos en Tableau y publicados en Tableau Public.',
       en: 'Sales and profitability report in Power BI Desktop with DAX measures (Profit, Margin), data cleaning with Power Query and visuals by country, continent and period (map, charts and KPI cards). Equivalent dashboard and story built in Tableau and published on Tableau Public.',
     },
-    technologies: ['Power BI', 'DAX', 'Power Query', 'Tableau', 'Excel'],
+    technologies: ['Power BI', 'DAX', 'Power Query', 'Tableau', 'Excel', 'SQL'],
     image: `${import.meta.env.BASE_URL}PowerBI.webp`,
     githubUrl: 'https://github.com/BorjaEscolanoMartin/powerbi-ventas-globales',
     demoUrl: 'https://public.tableau.com/app/profile/borja.escolano/viz/Supertienda-BEM/Dashboard1',
@@ -75,6 +85,8 @@ export const projects = [
   },
   {
     id: 5,
+    slug: 'chatbot-rag',
+    group: 'main',
     title: {
       es: 'Chatbot RAG con LangChain',
       en: 'RAG Chatbot with LangChain',
@@ -96,6 +108,8 @@ export const projects = [
   },
   {
     id: 6,
+    slug: 'yolo',
+    group: 'lab',
     title: {
       es: 'Detección de objetos con YOLO',
       en: 'Object Detection with YOLO',
@@ -113,6 +127,8 @@ export const projects = [
   },
   {
     id: 7,
+    slug: 'email-automation',
+    group: 'lab',
     title: {
       es: 'Email Automation Matrícula',
       en: 'Enrolment Email Automation',
@@ -130,6 +146,8 @@ export const projects = [
   },
   {
     id: 8,
+    slug: 'domotica-llm',
+    group: 'lab',
     title: {
       es: 'Plataforma Domótica con LLM',
       en: 'LLM-Powered Smart Home Platform',
@@ -147,6 +165,8 @@ export const projects = [
   },
   {
     id: 9,
+    slug: 'iris-ml',
+    group: 'lab',
     title: 'Iris ML Prediction',
     description: {
       es: 'Clasificador de la especie Iris con red neuronal Keras. Doble frontend con Gradio y Streamlit sobre un núcleo de predicción compartido. Modelo completamente reproducible vía train.py.',
