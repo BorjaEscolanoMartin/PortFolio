@@ -1,7 +1,9 @@
-// src/data/projects.js
+// src/data/projects.ts
 // Translatable fields are `{ es, en }`; shared ones (technologies, urls, images, categories) are plain values.
 // `status` is a key: 'completed' | 'in-progress' | 'coming-soon' (labels live in src/i18n/ui.jsx).
-export const projects = [
+import type { Project } from './types'
+
+export const projects: Project[] = [
   {
     id: 1,
     title: 'TuyTu Tech',
