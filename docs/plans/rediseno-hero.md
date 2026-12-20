@@ -172,6 +172,46 @@ Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
 10. Clave nueva `portfolio-pause-animations`, sin migrar la del lab · el lab nunca se publicó · ninguna.
 11. Pausa global solo para los efectos del hero (no hay otros) · alcance mínimo · un contexto genérico para futuros efectos (es el mismo provider, así que ya vale).
 
+## Lista de revisión visual (A6)
+
+Cómo abrirlos lado a lado, a la misma anchura:
+- Lab: `cd ~/proyectos/lab-efectos && npm run dev` → `http://localhost:5173/demos/hero-intro/`.
+- Portfolio: `npm run build && npm run preview` → `http://localhost:4173/PortFolio/?lang=es`.
+- Anchuras: 375, 768, 1024, 1280, 1440, 1920 y 2560 px. Recargar con caché vacía para ver la entrada desde el principio.
+
+Entrada y efectos (lo mismo que en el lab):
+- [ ] Primer fotograma: no aparece nada del hero antes de que empiece la entrada (sin parpadeo de texto o foto).
+- [ ] Orden y ritmo de la entrada: resplandor, nombre revelado por bloques, foto, textos y línea de la palabra.
+- [ ] «BEM_DEV»: tamaño, peso (Ryver Sans Black), posición y que no se corte a ninguna anchura.
+- [ ] Palabra que rota: ritmo de escritura y borrado, cursor y que la línea no salte de altura.
+- [ ] Estela de código sobre la foto: grosor, halo y opacidad, y el código en JetBrains Mono (en español en los dos idiomas, D2).
+- [ ] Resplandor: color, tamaño y posición.
+- [ ] Colores (`--color-bg`, `--color-accent`, `--color-ink`, `--color-muted`) y tipografías iguales a las del lab.
+
+Diferencias propias del Portfolio:
+- [ ] Antetítulo «● Disponible…»: el punto en el color de acento y bien alineado (ahora es un `<span>` y no `::before`).
+- [ ] Credencial: longitud en español e inglés («VOCATIONAL MASTER'S · AI & Big Data · 2026»), que no se parta mal en móvil.
+- [ ] Botones del hero en mayúsculas, con el mismo aspecto que en el lab.
+- [ ] El hero ocupa toda la pantalla bajo la cabecera de 64 px (móvil) y 72 px (desde 1024 px).
+
+Cabecera:
+- [ ] Botón «Pausar animaciones»: aspecto del icono de pausa y de reproducir, estado pulsado (`aria-pressed`), foco con el teclado y `title` al pasar el ratón.
+- [ ] Desde 1280 px, icono y texto; por debajo, solo el icono (C3, provisional).
+- [ ] Huecos más estrechos de la cabecera (L34): que no se vea apretada a 320, 375, 1024 y 1280 px, en ES y EN.
+- [ ] Icono de marca en línea (`bem-dev-header.svg`) y favicons nuevos en la pestaña (también al añadir a la pantalla de inicio en iOS).
+- [ ] Por encima de 1280 px, la cabecera es una caja de 1280 px sobre un hero a sangre (DD1): ver si se acepta así hasta el rediseño de la cabecera.
+
+Anchura completa y desplazamiento:
+- [ ] Hero a sangre a 1440, 1920 y 2560 px; el resto de secciones y el pie siguen en su contenedor de 1280 px.
+- [ ] Con barra de desplazamiento clásica (Windows, o macOS con «mostrar siempre»): el tamaño del nombre y algunos anchos de `hero.css` usan `100vw`; comprobar que no hay scroll horizontal y que el nombre no se corta por la derecha.
+- [ ] P3: al navegar a una sección desde la cabecera, los 8 px que tapa la cabecera de 72 px.
+
+Estados:
+- [ ] Pausado (botón pulsado y al recargar): todo aparece en su estado final, la palabra quieta y la estela parada.
+- [ ] Movimiento reducido (sistema o DevTools): sin entrada, ni rotación, ni estela; todo visible.
+- [ ] Cambio de idioma a mitad de la entrada y después: la palabra pasa a la lista del idioma sin saltos.
+- [ ] Sin JavaScript: el hero se ve entero (la marca no se pone).
+
 ## Registro
 
 - L1 (2026-12-20) Plan aprobado con las decisiones D0–D4 y los ajustes A1–A6. Escrita la corrección de CLAUDE.md (punto 0 y «Review workflow»); además se corrige «Pure JSX/JavaScript — no TypeScript» en Key Notes, que ya no es cierto (hay `tsconfig.json` y `npm run typecheck`).
@@ -357,3 +397,74 @@ Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
   - El commit del «●» es `9041886` (`fix(hero): hide the eyebrow dot from screen readers`).
   - Borrado: `git rm` de los tres. Antes, un grep en todo el repo (fuera de `docs/plans`) no encontró ninguna referencia, ni tampoco en `CLAUDE.md`. Después: build 0, ninguno de los tres en `dist/`, y suite completa con 36 ficheros y 303 tests.
   - Revisión: borrado APROBADO (`3364e46`). Registro: CAMBIOS, aplicados: el punto 5 dice ahora que la prueba de StrictMode se ajustó en L44, y el punto 7 dice que `favicon-32.png` se borró en L51.
+- L52 (2026-12-20) El usuario, al aprobar el grupo 12–14:
+  > Grupo 12–14 aprobado, salvo una cosa: en el commit 13 cambiaste una aserción de un test con commit. Eso es ESCALAR (CLAUDE.md y revisor.md), aunque el test fuera del commit 12: decido yo. Enséñame el diff de esa aserción, el motivo, y confírmame que el test sigue comprobando lo mismo o algo más estricto. Y añade al registro del plan que el revisor no lo escaló, para tenerlo presente.
+  >
+  > Desactiva la revisión automática de gentle-ai en este clon: gentle-ai review mode disable --scope clone. El flujo con el revisor sigue igual.
+  >
+  > Después, sigue con el grupo 15–16: dame los comandos de instalación de Playwright (versión exacta 1.65.1, como en el lab) y para hasta que los ejecute.
+
+  - Para tenerlo presente: el revisor no escaló el cambio de una aserción con commit (`heroEffects.test.jsx`, commit 13, `wordRotate: word.instance` → `wordRotate: entry.options.wordRotate`). Lo aceptó con CAMBIOS (pidió que el mensaje del commit lo dijera), cuando debía ser ESCALAR. Toda aserción con commit que cambie se escala al usuario, venga del commit que venga.
+  - El usuario decide sobre esa aserción; queda pendiente de su respuesta.
+  - Revisión automática de gentle-ai desactivada en este clon (`gentle-ai review mode disable --scope clone`; estado: off, decidido por clone_local). Antes, su arranque se había parado sin crear nada (`lens_context_budget_exceeded`: la rama entera no cabía).
+  - Playwright: el lab tiene `@playwright/test` 1.65.1 instalado.
+- L53 (2026-12-20) El usuario, tras la instalación:
+  > Instalación hecha.
+  >
+  > Cambio de aserción aceptado con tus dos refuerzos (stand.destroy() llega a word.instance.destroy, y wordRotate como objectContaining con pause, resume y destroy), en un commit test(hero) antes del 15. Antes, comprueba una cosa: al desmontar el hero, ¿la palabra puede destruirse dos veces (por el intermediario de la entrada y por su propio useEffect del idioma)? Confirma que el destroy() de word-rotate es idempotente o que solo uno de los dos la destruye, y que un test lo cubre.
+  >
+  > La entrada L52 del registro va en el siguiente commit de docs. Después sigue con el grupo 15–16 y para al terminar con la lista de revisión visual.
+
+  - Comprobado en el código:
+    - `Hero.jsx` no tiene un efecto propio que destruya la palabra: `useEffect([words])` solo llama a `setWords`, que destruye la palabra anterior antes de crear la nueva (una vez por instancia).
+    - La entrada real no destruye nunca la palabra: `hero-intro.ts` solo llama a `wordRotate.resume()` (178, 197), y su `destroy()` destruye el nombre.
+    - Al desmontar, la destruye solo `heroEffects.destroy()`.
+    - El `destroy()` de word-rotate es idempotente (`if (destroyed) return`, `word-rotate.ts:200`), pero ningún test del lab lo cubre: queda como posible pendiente del lab, junto a P1 y P2, y no se toca desde aquí.
+    - Ningún test cubría que la entrada destruyera su intermediario.
+  - Refuerzos aceptados, en `heroEffects.test.jsx`:
+    - `wordRotate: expect.objectContaining({ pause, resume, destroy })`;
+    - `stand.destroy()` llega a `word.instance.destroy`.
+    - Mutaciones: con el `destroy` del intermediario vacío, el test de opciones falla (1 de 10); sin `destroy` (fallo también de typecheck), fallan el de opciones y el nuevo (2 de 10). Deshechas, `cmp` OK.
+  - Rojo nuevo, «destroys the word once, even when the entry has destroyed its stand-in»: la entrada destruye su intermediario y después `effects.destroy()`; la palabra debe destruirse una sola vez. Hoy se destruye 2 veces (1 de 10, por aserción).
+  - Verde previsto: un `destroyWord()` en `heroEffects` con un indicador por instancia (se reinicia en `setWords`), usado por el intermediario, `setWords` y `destroy`.
+  - Commits previstos: `test(hero): pin the word stand-in's interface` (los dos refuerzos) y `fix(hero): destroy the word once` (la guarda con su test).
+- L54 (2026-12-20) Revisión del rojo de L53: APROBADO.
+  - Hecho el commit de los refuerzos, `6dda790 test(hero): pin the word stand-in's interface`. Solo entraron los dos refuerzos: el test nuevo se quedó fuera del stage.
+  - Verde: `destroyWord()` en `heroEffects`, con el indicador `wordDestroyed`, que se reinicia al crear la palabra nueva en `setWords`. Lo usan el intermediario, `setWords` y `destroy`; ya no queda ninguna otra llamada a `word.destroy()`.
+  - Alternativa descartada: fiarse de que el `destroy()` de word-rotate es idempotente. Lo es, pero ningún test del lab lo cubre, y el intermediario abre un segundo camino legal para destruir la palabra. Con la guarda, `heroEffects` garantiza por sí mismo que solo uno de los caminos la destruye.
+  - Mutación: sin el reinicio en `setWords`, falla «pauses, resumes and destroys the current word». Deshecha, `cmp` OK.
+  - Comprobaciones: lint 0, typecheck 0 y suite completa en verde (36 ficheros, 304 tests).
+  - `package.json` y `package-lock.json` (Playwright) no entran en este commit.
+- L55 (2026-12-21) Commit de la guarda hecho (`bba26f1 fix(hero): destroy the word once`, revisor APROBADO). Commit 15, el humo e2e.
+  - Instalación hecha por el usuario: `@playwright/test` 1.65.1 exacta en `package.json` y `package-lock.json`.
+  - Ficheros:
+    - `playwright.config.js`: como el del lab, con un solo proyecto Chromium a 1280×800 (las anchuras de la cabecera se fijan en cada test). `webServer` hace build y `vite preview` en el 4173, comprueba `/PortFolio/` y nunca reutiliza un servidor.
+    - `e2e/hero.spec.js`.
+    - Script `test:e2e`.
+    - `.gitignore`: `test-results/` y `playwright-report/`.
+  - Rojo: con la prueba escrita, Vitest la cogía en el proyecto `app` («Playwright Test did not expect test.beforeEach() to be called here»: 1 fichero falla, 36 pasan). Verde: `e2e/**` excluido del proyecto `app`. Suite: 36 ficheros, 304 tests.
+  - Tests (10, todos en verde, 8 s), sin ningún error de consola en ninguno (`afterEach`):
+    - la entrada se ve y termina: la marca estuvo puesta (lo registra un `MutationObserver` instalado antes de que cargue la página), aparece la cobertura del nombre, y después no quedan marca ni coberturas; hay 1 canvas y 1 palabra;
+    - la pausa se guarda (`aria-pressed`, `localStorage` a `'true'`) y la siguiente visita arranca pausada: sin marca, sin coberturas y con el canvas;
+    - al cambiar a inglés, la frase para lectores de pantalla está en inglés y la palabra llega a «end-to-end», que no está en la lista española;
+    - ningún control de la cabecera se sale de la pantalla, sin scroll horizontal, a 375, 1024 y 1280 px, en ES y en EN (L33);
+    - a 375 px, el botón de la cabecera se llama «Pausar animaciones» (L34).
+  - Un fallo del propio test, corregido: el script de inicio observaba `<html>` antes de que existiera, y ahora observa `document`.
+  - Mutaciones (cada una en rojo, restaurada con `cmp`):
+    - sin la guarda de la pausa en el script del `<head>`: falla el test de la pausa;
+    - sin `setWords` en `Hero.jsx`: falla el del idioma;
+    - el texto del botón visible en todos los tamaños: fallan 3 de las 6 de la cabecera;
+    - `immediate: true` en `heroEffects`: falla el de la entrada.
+  - CI: `ci.yml` no se toca. Cambiar el CI es una decisión de entrega que el usuario no ha aprobado expresamente. El punto 2 dio el coste (`npx playwright install --with-deps chromium`, 1-2 min más). Queda como pregunta al final del grupo.
+  - Lint 0 y typecheck 0.
+- L56 (2026-12-21) Revisión del commit 15: APROBADO, con tres notas que no bloquean:
+  - el título del test de la pausa prometía «no entry», pero lo que de verdad se comprueba es que no hay marca: título cambiado;
+  - el comentario del `MutationObserver` estaba en mal sitio: movido;
+  - si alguna vez falla la comprobación de la cobertura del nombre por muestreo, registrarla con el mismo observador que la marca.
+
+  Fallo mío al hacer el commit: al cambiar el título metí un apóstrofo dentro de una cadena con comillas simples, y el commit se hizo aunque lint había fallado (no encadené las comprobaciones con el commit). El commit `7f8b390` no compila: lint falla y Playwright no encuentra tests. Arreglado en `e7a49db fix(e2e): quote the pause test title`, comprobado antes del commit: lint 0, e2e 10 de 10, suite con 36 ficheros y 304 tests. A partir de ahora, el commit solo se hace si las comprobaciones han pasado (`set -e`). Queda pendiente del usuario si se juntan los dos commits (reescribir historia local).
+- L57 (2026-12-21) Commit 16, docs:
+  - `README.md`: hero animado y botón de pausa (sustituyen al «tech stack visual» que quitó D1); GSAP, OGL y Playwright en el stack; Vite 8 y TypeScript (antes decía Vite 6, que ya era incorrecto); comandos `typecheck` y `test:e2e`; el CI ya ejecuta también la comprobación de tipos; estructura con `effects/`, `lib/`, `e2e/` y `projects.ts`.
+  - `CLAUDE.md` (no versionado): `test:e2e`; el `@theme` y la regla de nombres `--color-*` / `--text-*`; el icono de marca en línea y los favicons; los dos proyectos de Vitest y `e2e/`; sección Motion nueva; quitada la referencia a las filas de iconos del hero.
+  - Lista de revisión visual (A6), en su propio apartado del plan.
+  - Revisión: CAMBIOS (5, de documentación), aplicados. README: `motion/` en el árbol. CLAUDE.md: `heroCode.ts` en Data y en Motion como copia del lab, y Key Notes ya no limita TypeScript a datos e i18n. A6: con movimiento reducido tampoco hay estela, y el punto del `100vw` se refiere al tamaño del nombre y a algunos anchos, no al hero entero.
