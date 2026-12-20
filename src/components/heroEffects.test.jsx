@@ -137,6 +137,13 @@ describe('startHeroEffects', () => {
     instances.forEach((instance) => expect(instance.resume).toHaveBeenCalledTimes(1));
   });
 
+  it('destroys the word once, even when the entry has destroyed its stand-in', () => {
+    const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
+    byEffect('heroIntro').options.wordRotate.destroy();
+    effects.destroy();
+    expect(byEffect('wordRotate').instance.destroy).toHaveBeenCalledTimes(1);
+  });
+
   it('destroys the entry, the word and the trail (the entry owns the name)', () => {
     const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
     effects.destroy();

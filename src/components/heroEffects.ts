@@ -49,6 +49,14 @@ export function startHeroEffects(elements: HeroElements, options: HeroEffectsOpt
 
   // Created and paused: the entry resumes it when its line has faded in.
   let word = wordRotate(line, { words: options.words });
+  // Destroyed once: by the entry through its stand-in, by setWords or by destroy, whichever
+  // comes first.
+  let wordDestroyed = false;
+  const destroyWord = () => {
+    if (wordDestroyed) return;
+    wordDestroyed = true;
+    word.destroy();
+  };
   word.pause();
   /** The word has been let go: by the entry, or by the user resuming the animations. */
   let released = false;
@@ -63,7 +71,7 @@ export function startHeroEffects(elements: HeroElements, options: HeroEffectsOpt
       if (!paused) word.resume();
     },
     destroy() {
-      word.destroy();
+      destroyWord();
     },
   };
   const trail = codeTrail(figure, {
@@ -106,15 +114,16 @@ export function startHeroEffects(elements: HeroElements, options: HeroEffectsOpt
     setWords(words) {
       if (destroyed) return;
       // React has already rendered the line's new visible part (Hero.jsx keys it by language).
-      word.destroy();
+      destroyWord();
       word = wordRotate(line, { words });
+      wordDestroyed = false;
       if (!released || paused) word.pause();
     },
     destroy() {
       destroyed = true;
       // The entry owns the name and destroys it.
       entry.destroy();
-      word.destroy();
+      destroyWord();
       trail.destroy();
     },
   };
