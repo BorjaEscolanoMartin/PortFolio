@@ -8,7 +8,7 @@ update this list (path and md5). `md5sum -c` from the repository root checks
 that nothing drifted:
 
 ```bash
-awk '/^[0-9a-f]{32}  src\//' src/effects/LAB_ORIGIN.md | md5sum -c
+awk '/^[0-9a-f]{32}  (src|public)\//' src/effects/LAB_ORIGIN.md | md5sum -c
 ```
 
 ## Portfolio-owned files (not from the lab)
@@ -30,7 +30,22 @@ Five helpers have no unit tests in the lab (`effect`, `prefers-reduced-motion`,
 `fonts-ready`, `is-in-viewport`, `measure-lines`); they are covered indirectly
 by the effect tests.
 
+## Adapted, not copied
+
+- `src/components/hero.css` adapts `demos/hero-intro/hero.css`. Differences: only the
+  hero rules (no `body`, `*`, `a`, `.visually-hidden` or `.site-header` rules; the
+  Portfolio keeps its own header and uses Tailwind's `sr-only`); colours and fonts from
+  the `@theme` in `src/index.css` instead of the lab's `--brand-*` variables; Ryver Sans
+  keeps the Portfolio's own `@font-face` rules; `.hero` sets the background, text colour
+  and font the lab sets on `body`; `.hero__button` adds `text-transform: uppercase`. `--site-header-height` follows the
+  Portfolio header: 4rem, and 4.5rem from 1024 px, where it is 72 px. The hero is full
+  width, as in the lab (no `max-w-7xl`).
+- `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
+  texts from `src/i18n/ui.jsx`.
+
 ## Copied files (md5)
+
+`public/borja.webp` comes from `demos/code-trail/borja.webp`.
 
 ```
 c52e4c2ccd347df80abce41e34f38d31  src/effects/block-reveal/block-reveal.test.ts
@@ -73,4 +88,5 @@ e184e3903628cc09fa4e6f2882c33550  src/lib/on-visibility-change.ts
 560d7732cb1a7f8b4f3361286e63dcda  src/lib/prefers-no-hover.test.ts
 1296b2fdf1f39fc1a08d9dd9d9b4dce9  src/lib/prefers-no-hover.ts
 c0859ffeb7fc475381988336c524eebb  src/lib/prefers-reduced-motion.ts
+06f678339ed956325189c4fc01345200  public/borja.webp
 ```

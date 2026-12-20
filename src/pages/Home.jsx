@@ -9,27 +9,13 @@ import Contact from "../components/Contact";
 export default function Home() {
   return (
     <>
-      {/* Contenedor con fondo unificado para Hero y TechStack */}
-      <div 
-        className="relative"
-        style={{
-          backgroundImage: `url("${import.meta.env.BASE_URL}fondo.webp")`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      >
-        <section id="inicio" className="scroll-mt-16">
-          <Hero />
-        </section>
-        
-        {/* Degradado de transición hacia abajo */}
-        <div 
-          className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none"
-          style={{
-            background: 'linear-gradient(to bottom, transparent 0%, rgba(0,0,0,0.8) 100%)'
-          }}
-        ></div>      </div>
+      {/* Full width; the hero paints its own background (plan C4). */}
+      <section id="inicio">
+        <Hero />
+      </section>
+
+      {/* The other sections keep the 1280 px container until their own redesign. */}
+      <div className="max-w-7xl mx-auto">
 
       {/* Línea separadora con gradiente mejorada */}
       <div className="px-6">
@@ -91,6 +77,7 @@ export default function Home() {
         <section id="contacto" className="scroll-mt-2">
           <Contact />
         </section>
+      </div>
       </div>
     </>
   );
