@@ -44,7 +44,7 @@ test('plays the entry and ends it: the mark goes, the name reveal runs, the trai
   await expect(hero(page).locator('[data-word-rotate-word]')).toHaveCount(1)
 })
 
-test('saves "Pausar animaciones": the next visit starts paused, without the head script's mark', async ({ page }) => {
+test('saves "Pausar animaciones": the next visit starts paused, without the head script mark', async ({ page }) => {
   await page.goto(PAGE)
   const pause = page.getByRole('button', { name: 'Pausar animaciones' })
   await expect(pause).toHaveAttribute('aria-pressed', 'false')
