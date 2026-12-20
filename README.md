@@ -66,7 +66,7 @@ npm run preview
 npm run deploy
 ```
 
-Cada push y pull request ejecuta lint, comprobación de tipos, tests y build en GitHub Actions
+Cada push y pull request ejecuta lint, comprobación de tipos, tests, build y la prueba de humo e2e (Playwright) en GitHub Actions
 (`.github/workflows/ci.yml`).
 
 ---
