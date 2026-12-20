@@ -43,11 +43,18 @@ by the effect tests.
   width, as in the lab (no `max-w-7xl`).
 - `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
   texts from `src/i18n/ui.jsx`.
+- The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
+  `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
+  (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep
+  the Portfolio's names (`/fonts/RyverSans Black.ttf`…); the fontsource path is
+  `./node_modules/…` from the project root; the favicons are at the root of `public/`, not in
+  `brand/`.
 
 ## Copied files (md5)
 
 `public/borja.webp` comes from `demos/code-trail/borja.webp`. `src/data/heroCode.ts` is
-`demos/hero-intro/code.ts`, renamed.
+`demos/hero-intro/code.ts`, renamed. The three favicons in `public/` come from
+`demos/hero-intro/brand/`.
 
 ```
 c52e4c2ccd347df80abce41e34f38d31  src/effects/block-reveal/block-reveal.test.ts
@@ -92,4 +99,7 @@ e184e3903628cc09fa4e6f2882c33550  src/lib/on-visibility-change.ts
 c0859ffeb7fc475381988336c524eebb  src/lib/prefers-reduced-motion.ts
 06f678339ed956325189c4fc01345200  public/borja.webp
 4dbe3bb3601b11ef713df8b71548544d  src/data/heroCode.ts
+a563a408d6f6d027bdd0bac3e70b8c8a  public/bem-dev-favicon-small.svg
+f78a6e59640c56d43974032062bef4c4  public/bem-dev.ico
+fb133bc97d06ba2b70e1f9d41df8fdf7  public/bem-dev-180.png
 ```

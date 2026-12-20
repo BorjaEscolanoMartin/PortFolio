@@ -12,10 +12,51 @@
     <meta name="author" content="Borja Escolano Martín" />
     <link rel="canonical" href="https://borjaescolanomartin.github.io/PortFolio/" />
 
-    <!-- Favicons -->
-    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
-    <link rel="icon" type="image/webp" href="./IconoB.webp" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <!--
+      Page mechanism, not an effect (from lab-efectos' hero-intro demo): marks the document so
+      the CSS hides the hero entry's pieces from the first frame. Without JavaScript it never
+      runs and everything shows. The attribute is HERO_INTRO_PENDING_ATTR
+      (src/effects/hero-intro/mark.ts) and the key PAUSE_ANIMATIONS_KEY
+      (src/motion/pauseAnimations.js).
+    -->
+    <script>
+      (() => {
+        // With reduced motion there is no entry to wait for: nothing is hidden.
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        // "Pausar animaciones" saved as on: the entry shows its final state at once.
+        let paused = false;
+        try {
+          paused = localStorage.getItem('portfolio-pause-animations') === 'true';
+        } catch {
+          // Storage unavailable: counts as not paused, as in PauseAnimationsProvider.
+        }
+        if (paused) return;
+        const root = document.documentElement;
+        root.setAttribute('data-hero-intro-pending', '');
+        // Safety net: if the entry has not started by now, show everything.
+        setTimeout(() => {
+          if (root.hasAttribute('data-hero-intro-pending')) root.removeAttribute('data-hero-intro-pending');
+        }, 2500);
+      })();
+    </script>
+    <!-- The Ryver Sans weights shown at load, so the final font is there as early as possible. -->
+    <link rel="preload" href="./fonts/RyverSans Black.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/RyverSans Bold.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/Ryver Sans.ttf" as="font" type="font/ttf" crossorigin />
+    <link rel="preload" href="./fonts/RyverSans Medium.ttf" as="font" type="font/ttf" crossorigin />
+    <!-- JetBrains Mono (the hero's code trail and labels): Vite gives it the same hashed name as the CSS. -->
+    <link
+      rel="preload"
+      href="./node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+
+    <!-- Favicons: small SVG first; .ico (holds 32 px) as fallback, "32x32" so Chrome keeps the SVG; 180 px PNG for iOS. -->
+    <link rel="icon" href="./bem-dev-favicon-small.svg" type="image/svg+xml" />
+    <link rel="icon" href="./bem-dev.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="./bem-dev-180.png" />
 
     <!-- Open Graph / Facebook / LinkedIn / WhatsApp -->
     <meta property="og:type" content="website" />
