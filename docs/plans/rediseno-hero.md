@@ -1,0 +1,156 @@
+# Plan: integrar el hero del lab (695825b) en el Portfolio
+
+Rama: `feat/rediseno-hero` (desde `master` 48758c5). Origen: `~/proyectos/lab-efectos` en `695825b`, `demos/hero-intro` (solo lectura).
+Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el revisor: las decisiones están en «Decisiones aprobadas» y el avance, en «Registro».
+
+## Decisiones aprobadas (2026-12-20)
+
+- D0. Punto 0: se acepta el texto corregido de CLAUDE.md, más una sección «Review workflow». Aplicado (CLAUDE.md no está versionado).
+- D1. 11.7: se quitan los laterales y las filas de iconos de tecnologías.
+- D2. 11.4: el código de la estela (`HERO_CODE`) queda en español en los dos idiomas.
+- D3. El resto del punto 11, como se recomienda (11.1, 11.2, 11.3, 11.5, 11.6, 11.8, 11.9, 11.10, 11.11). Humo e2e con Playwright: sí (commit 15).
+- D4. El repositorio sigue siendo público.
+
+## Ajustes aprobados
+
+- A1. Versiones exactas del lab (`package-lock.json` del lab): `@playwright/test@1.65.1` (no la 1.66.1, publicada hoy), `gsap@3.15.1`, `ogl@1.0.11`, `@fontsource/jetbrains-mono@5.3.0`.
+- A2. `restoreMocks` solo para `src/effects/` y `src/lib/`: un proyecto aparte en `vitest.config.js`. Los tests existentes pasan sin cambios.
+- A3. Si ESLint marca algo en las copias del lab, no se arregla en la copia: se escala.
+- A4. Ningún borrado de ficheros sin aprobación del usuario, uno a uno.
+- A5. Commit 12 incluye un test con los efectos reales montados que cambia de idioma y alterna la pausa varias veces: sin errores de React en la consola, una sola palabra, un solo canvas y la entrada terminada.
+- A6. Al final, una lista de revisión visual para comparar el hero del Portfolio con el del lab.
+- A7. El plan va en un commit propio (`docs: add the hero integration plan`) antes del commit 1, no junto a las dependencias.
+
+## Forma de trabajar
+
+- Este plan se lleva al día como registro (sección «Registro»).
+- En cada rojo y antes de cada commit se llama al subagente `revisor` con la tarea, la decisión del plan, el diff y la salida de los tests. APROBADO: se sigue. CAMBIOS: se corrige y se vuelve a pedir revisión. ESCALAR: se para y se pregunta al usuario, con la pregunta en un párrafo aparte.
+- Paradas: para instalar (se dan los comandos), al terminar cada grupo de commits (1–3, 4–7, 8–11, 12–14, 15–16) con un resumen breve, y ante cualquier push, merge o borrado.
+- Nunca se hace push.
+
+---
+
+# Plan original (con los ajustes integrados)
+
+Hechos comprobados: `master`, `rediseno` y `feat/rediseno-hero` apuntan al mismo commit (48758c5); el lab está limpio en 695825b; CLAUDE.md no está versionado (`cf59159 chore: stop tracking`).
+
+## 0. CLAUDE.md: referencias que no existen (ninguna rama, ningún worktree) — HECHO (D0)
+
+- L16-17 «CI runs lint, test and build»: el CI también ejecuta `npm run typecheck`, que falta en la lista de comandos (L7-14).
+- L25-35: no existen las «motion islands», el bloque «Código» (01) ni el bloque «Trayectoria» (02), ni `BlockLabel`, `SectionDivider` ni `data-block`. El orden real es Hero, Sobre mí, Competencias, Experiencia, Proyectos, Contacto (`Home.jsx`, `NAV_LINKS` de `Header.jsx`).
+- L37: el orden de las anclas no es el real (ver la línea anterior).
+- L39-64 (sección Motion entera): no existen `src/motion/` (`gsap.js`, `MotionIsland.jsx`, `LenisRoot`, `HeadingRevealsMotion`, `MagneticMotion`, `ProjectsMotion`, `projectsMotionBridge.js`, `TechUsageMotion`, `HeroBlobs`, `heroWebGLSupport.js`, `scrollLock.js`) ni `usePrefersReducedMotion`. Hoy no hay ni gsap, ni lenis, ni ogl en `package.json`.
+- L82: `src/i18n/localize.js` ahora es `localize.ts`.
+- L100: `projects.js` ahora es `projects.ts` (con `types.ts`).
+- L104-106: no existe `StackMarquee`. El Hero muestra filas de iconos (`#tecnologias`) con los 5 primeros elementos de cada grupo.
+- L109-114: no existen `techAliases.js`, `stackStats.js` ni `stackStats.test.js`, ni el radar «Huella de stack» ni el gráfico «Tecnologías más usadas».
+- L120-122: `index.css` empieza por `@import "tailwindcss";`, sin `source("..")` ni `@source not`.
+- L123-129: no hay bloque `@theme` ni tokens. Los componentes usan `text-white`, `gray-*` y `lime-*`.
+- L130-138: no existen `src/theme.test.js` ni `src/theme-usage.test.jsx`, ni el contorno base de `:focus-visible`.
+- L159-163: no existe `mockMatchMedia`: `test-utils.jsx` solo exporta `renderInLanguage`, y `setupTests.js` no instala ningún `matchMedia`.
+- L164-167: no hay islas lazy ni ScrollTrigger que precargar o eliminar.
+
+Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
+- Commands: añadir `npm run typecheck  # tsc --noEmit`; CI: «runs lint, typecheck, test and build».
+- Architecture: `App.jsx → Header + Home.jsx + Footer` / `Home.jsx → Hero, About, Skills, Experience, Projects, Contact`; anclas `#inicio, #sobre-mi, #competencias, #experiencia, #proyectos, #contacto`.
+- Motion: borrar la sección hasta que exista; se reescribirá en el commit de docs de este plan (efectos del lab).
+- Data: `projects.ts` (+`types.ts`); `skills.js` «(Skills.jsx, and the first 5 items of each group for the Hero's icon rows)»; quitar `techAliases`/`stackStats`.
+- Styling: «`index.css` imports Tailwind and declares the Ryver Sans `@font-face`s; no `@theme` tokens or guard tests yet».
+- Testing: quitar `mockMatchMedia` y las islas lazy.
+
+## 1. Inventario (lab → Portfolio)
+
+- Efectos: `src/effects/{hero-intro (hero-intro.ts, mark.ts), block-reveal, word-rotate (+ word-rotate.css), code-trail (code-trail, code-layer, renderer, ogl-renderer, fake-renderer, mask-size)}` → la misma ruta en el Portfolio. `constellation` queda fuera.
+- Helpers que importan (14): `effect, prefers-reduced-motion, prefers-no-hover, image-shown, pausable-timeout, fonts-ready, is-in-viewport, load-font, measure-lines, on-enter-viewport, on-resize, min-height-box, on-viewport-change, on-visibility-change` → `src/lib/`. Así los imports `../../lib/...` no cambian y los ficheros son idénticos byte a byte. No hacen falta `on-enter-visible`, `on-size-change`, `on-media-change` ni `on-fonts-loaded`.
+- Demo: `index.html` (cabecera, marcado y script de `<head>`) → `Header.jsx`, `Hero.jsx` e `index.html`; `main.ts` → hook de React; `hero.css` → CSS del hero (punto 6); `code.ts` → `src/data/heroCode.ts`; `trail.ts` → constantes del hook (22, 50, 30). Fuera: `?debug`, `?delay` y los parámetros de URL.
+- Foto: `demos/code-trail/borja.webp` (1200×2344, distinta de `Yop.webp`) → `public/borja.webp`.
+- Fuentes: los 6 TTF de Ryver Sans son idénticos (md5) a los de `public/fonts/`, así que se reutilizan sin copiarlos. JetBrains Mono llega con `@fontsource/jetbrains-mono`.
+- Icono y favicons: el `<svg>` de `bem-dev-header.svg` va en línea en `Header.jsx` (sustituye a `IconoB.webp`); `bem-dev-favicon-small.svg`, `bem-dev.ico` y `bem-dev-180.png` → `public/`, en lugar de `favicon-32.png`, `IconoB.webp` y `apple-touch-icon.png` (ver punto 11).
+
+## 2. Cómo llega el código
+
+- Copia literal con `cp`, más `src/effects/LAB_ORIGIN.md`: repositorio, commit `695825b`, lista de ficheros copiados con su md5 y la regla «no editar aquí: se cambia en el lab y se vuelve a copiar».
+- Tests unitarios: sí, se copian (6 de efectos y 9 de helpers). Son la red que avisa si algo del Portfolio (versión de jsdom, Vitest 4 frente a 5) rompe un efecto. Riesgo: el lab usa `restoreMocks: true` en Vitest y el Portfolio no; se arregla con un proyecto aparte en `vitest.config.js` solo para `src/effects/` y `src/lib/` (A2), sin tocar las copias ni los tests existentes. Si ESLint marca algo en las copias, se escala (A3).
+- e2e (94 tests de estos 4 efectos, más `canvas-frames.ts`): recomiendo que se queden en el lab, porque prueban el efecto en su demo y aquí no aportan nada. Para el Portfolio, una prueba de humo pequeña con Playwright (5-6 tests): la entrada termina y quita la marca, aparece el canvas, la pausa se guarda, el cambio de idioma cambia la lista y no hay errores en consola. Coste: devDep `@playwright/test`, unos 150 MB de Chromium en local y 1-2 min más de CI (`npx playwright install --with-deps chromium`, build y preview en `/PortFolio/`). Alternativa: solo el lab, coste 0, pero la integración (WebGL, base, fuentes) queda sin probar.
+
+## 3. Compatibilidad TypeScript
+
+- Diferencias: el lab usa `target`/`lib` ES2023, `noUnusedLocals`/`noUnusedParameters`, `allowImportingTsExtensions` y `allowArbitraryExtensions`, sin `strict`. El Portfolio usa ES2022, `strict: true`, `jsx`, `allowJs` y `resolveJsonModule`.
+- Comprobado con el `tsc` 6.0.3 del Portfolio y su `tsconfig` (en el scratchpad, sin tocar ningún repo): los 4 efectos, `code.ts` y sus 6 tests compilan con 0 errores. No usan APIs de ES2023 (solo `.at()`, que es ES2022) ni imports con extensión `.ts`.
+- Queda por verificar al copiar: ESLint (`tseslint.configs.recommended`) sobre las copias, y los tests con Vitest 4 y jsdom 29.
+
+## 4. Dependencias (versiones instaladas en el lab)
+
+- Commit 1: `npm install --save-exact gsap@3.15.1 ogl@1.0.11 @fontsource/jetbrains-mono@5.3.0` (A1)
+- Commit 15: `npm install --save-exact -D @playwright/test@1.65.1 && npx playwright install chromium` (A1, D3)
+
+## 5. React
+
+- Un hook `useHeroEffects(refs)` en `Hero.jsx`, con un `useEffect` que crea, en la misma tarea y en este orden: `wordRotate` (en pausa), `codeTrail`, `blockReveal(name, {trigger:'manual'})` y `heroIntro(..., {immediate: paused})`. La limpieza llama a `destroy()` de los cuatro. Los efectos llegan por `import()` dinámico, así que gsap y ogl van en un chunk aparte (la red de 2500 ms del script de `<head>` cubre la espera).
+- StrictMode (solo en desarrollo): montar, destruir y volver a montar. El primer `destroy()` adelanta los fundidos a su final y quita la marca; el segundo montaje crea instancias nuevas sobre un DOM limpio, porque `destroy` quita canvas, coberturas y listeners. Prueba: renderizar `<StrictMode><Hero/></StrictMode>` con los efectos simulados (`vi.mock`) y comprobar 2 `create` y 1 `destroy` por efecto, una sola instancia viva y que la marca ya no está. Otro test, con los efectos reales en jsdom (con `matchMedia` simulado), comprueba que tras el doble montaje queda exactamente un `<canvas>` o ninguno.
+- Idioma: `wordRotate` vive en su propio `useEffect([lang])`, y la línea lleva `key={lang}` para que React cree un nodo nuevo y la limpieza destruya el viejo sin pelearse con React por el texto. Como `heroIntro` guarda la instancia de la palabra que recibe, le paso un envoltorio estable (`pause`/`resume`/`destroy`) que reenvía a la instancia actual y recuerda si la entrada ya hizo `resume()`. La palabra nueva nace en pausa y se reanuda solo si la entrada ya la soltó y no hay pausa global.
+- «Pausar animaciones»: un `PauseAnimationsProvider` en `main.jsx` con `{ paused, toggle }`, que lee y escribe `localStorage['portfolio-pause-animations']` (`"true"`/`"false"`, con `try/catch` como en el lab). El botón va en `Header`, con `aria-pressed`; el hook del Hero, en un `useEffect([paused])`, llama a `pause()`/`resume()` en la entrada, la palabra y la estela. El script de `<head>` lee la misma clave: un test lee `index.html` y comprueba que contiene la clave y `HERO_INTRO_PENDING_ATTR`, el sustituto del e2e del lab.
+
+## 6. Estilos
+
+- Recomendación: portar `hero.css` (448 líneas) como `src/components/hero.css`, importado desde `Hero.jsx`, con las clases BEM del lab (`.hero__*`, `.site-header__*`), sin traducirlo a utilidades de Tailwind. Así sigue siendo diffable con el lab y conserva los `clamp()`/`calc()` de la maqueta revisada a ojo. Los colores `--brand-*` pasan a un `@theme` de `index.css` (`--color-base: #0b0d09`, `--color-accent: #a3e635`…) y `hero.css` usa esas variables. Los `@font-face` de Ryver Sans existentes se quedan; se añaden las caras de reserva de JetBrains Mono y `@import '@fontsource/jetbrains-mono/400.css'`.
+- Alternativa: reescribirlo todo en utilidades de Tailwind. Más idiomático, pero se pierde el diff con el lab y se vuelve a abrir la revisión visual.
+
+## 7. Rutas bajo /PortFolio/
+
+- Comprobado en `dist/`: Vite reescribe `url('/fonts/…')` de `index.css` a `/PortFolio/fonts/…`, así que las fuentes de `public/` siguen funcionando.
+- Foto: `src={`${import.meta.env.BASE_URL}borja.webp`}`, como el resto de imágenes. Es del mismo origen, así que la textura WebGL no necesita CORS.
+- Precargas y favicons en `index.html` con rutas relativas (`./fonts/RyverSans Black.ttf`, `./bem-dev.ico`), como ya hace con `./favicon-32.png`. La precarga de JetBrains Mono apunta a `./node_modules/@fontsource/...woff2` para que Vite le dé el mismo hash que al CSS (como en el lab); se verifica en `dist/`.
+- El código de la estela es un módulo TS (`heroCode.ts`) empaquetado, sin ninguna petición.
+
+## 8. Textos ES/EN (en `ui.jsx`, `hero` y `nav`)
+
+- Nuevos: `hero.title` (las dos partes: «Desarrollador Full-Stack ·» / «Datos e IA aplicada»), `hero.linePrefix` («Construyo» / «I build»), `hero.words` (5 por idioma), `hero.lineSentence` (frase para lectores de pantalla), `hero.credential`, `nav.pauseAnimations`, `hero.photoAlt` nuevo y `/github`, `/linkedin` y `/email`.
+- Se van: `scrollDown`, `followMe`, `subtitle` y `description`. Las traducciones EN las propongo yo y las revisas tú.
+- `HERO_CODE`: español en las dos lenguas (decisión 11.4).
+
+## 9. Tests existentes que cambian (no los toco ahora)
+
+- `Hero.test.jsx`: «renders in English» busca `SCROLL DOWN`, `FOLLOW ME` y `Go to contact`, que desaparecen con los laterales, y el alt `Photo of Borja Escolano`. Los nombres de enlace `Ver proyectos`/`Descargar CV` cambian si el texto pasa a «VER PROYECTOS →» (punto 11.6). Además, al montar efectos en jsdom, `matchMedia`, `IntersectionObserver` y `ResizeObserver` no existen: o se simulan en `setupTests.js` (con movimiento reducido = efectos inertes) o los tests revientan. Siguen valiendo: el h1, los ficheros de CV y el test de Footer.
+- `Home.test.jsx`: renderiza el Hero, así que le afecta lo mismo de jsdom. Su aserción (`fondo-ondas.svg`) no cambia, salvo que el nuevo hero sustituya a `fondo.webp`.
+- `Header.test.jsx`: sus aserciones (idioma, navegación, menú móvil) siguen valiendo; solo se añade la cobertura del botón de pausa y del icono en línea.
+- `indexHtml.test.js`: sigue valiendo; se le añaden el script de `<head>` y los favicons.
+- `LanguageContext.test.jsx`: no cambia.
+
+## 10. Commits (uno por cambio, en orden)
+
+0. `docs: add the hero integration plan` (este documento, en un commit propio, A7)
+1. `chore(deps): add gsap, ogl and jetbrains-mono` (versiones exactas, A1)
+2. `test: add an effects project with restoreMocks and stub matchMedia/observers` (A2: proyecto aparte para `src/effects/` y `src/lib/`; los tests existentes no cambian)
+3. `feat(lib): copy effect helpers from lab-efectos` (+ tests + `LAB_ORIGIN.md`)
+4. `feat(effects): copy block-reveal` · 5. `word-rotate` · 6. `code-trail` · 7. `hero-intro` (cada uno con sus tests)
+8. `feat(i18n): add redesigned hero texts`
+9. `feat(motion): add pause-animations preference` (provider + localStorage + tests)
+10. `feat(header): add brand icon and pause control`
+11. `feat(hero): redesigned markup and styles` (sin efectos; actualiza `Hero.test`)
+12. `feat(hero): run the entry, trail and word rotation` (hook + StrictMode + test A5)
+13. `feat(hero): rotate words in the active language`
+14. `feat(html): head mark script, font preloads and favicons`
+15. `test(e2e): smoke the hero with Playwright` (aprobado, D3)
+16. `docs: describe the hero effects` (sección Motion de CLAUDE.md, que no está versionado, y documentación versionada si hace falta) + lista de revisión visual (A6)
+
+## 11. Decisiones que no salen del lab (recomendación · motivo · alternativa)
+
+1. Helpers en `src/lib/` · copia idéntica al lab · `src/effects/lib/` con los imports editados.
+2. Efectos por `import()` dinámico · gsap y ogl fuera del bundle inicial · import estático, que arranca antes pero pesa más en la primera carga.
+3. e2e: humo mínimo aquí y el resto en el lab · (punto 2) · solo el lab.
+4. `HERO_CODE` en español también en EN · es «código», con identificadores en español y el mismo dato · traducirlo (`name`, `role`…) con un `heroCode.en`.
+5. CSS BEM portado + `@theme` · (punto 6) · todo en Tailwind.
+6. Botones en mayúsculas con `text-transform` y flechas `aria-hidden` · los nombres accesibles siguen siendo «Ver proyectos»/«Descargar CV» · texto literal en mayúsculas.
+7. Se quitan los laterales (teléfono, «Desliza abajo», «Sígueme») y las filas de iconos `#tecnologias` · la maqueta del lab no los tiene · conservarlos debajo del hero.
+8. Favicons del lab en lugar de `IconoB.webp`/`favicon-32.png` · marca coherente con el icono nuevo · mantener los actuales.
+9. Licencia de Ryver Sans: el lab la marca como pendiente, y esos mismos ficheros ya se publican hoy en gh-pages · revisarla antes de fusionar · cambiar de fuente.
+10. Clave nueva `portfolio-pause-animations`, sin migrar la del lab · el lab nunca se publicó · ninguna.
+11. Pausa global solo para los efectos del hero (no hay otros) · alcance mínimo · un contexto genérico para futuros efectos (es el mismo provider, así que ya vale).
+
+## Registro
+
+- L1 (2026-12-20) Plan aprobado con las decisiones D0–D4 y los ajustes A1–A6. Escrita la corrección de CLAUDE.md (punto 0 y «Review workflow»); además se corrige «Pure JSX/JavaScript — no TypeScript» en Key Notes, que ya no es cierto (hay `tsconfig.json` y `npm run typecheck`).
+- L2 (2026-12-20) A1 verificado en el lab: `package-lock.json` y `node_modules` tienen `@playwright/test` 1.65.1, `gsap` 3.15.1, `ogl` 1.0.11 y `@fontsource/jetbrains-mono` 5.3.0. El lab usa Vitest ^5.1.0; el Portfolio, ^4.1.11.
+- L3 (2026-12-20) Parada para instalar: comandos del commit 1 entregados al usuario. Siguiente: commit 1.
+- L4 (2026-12-20) Instalación del commit 1 hecha por el usuario: `package.json` fija `gsap` 3.15.1, `ogl` 1.0.11 y `@fontsource/jetbrains-mono` 5.3.0 (comprobado también en `package-lock.json`). Ajuste A7: el plan va antes, en el commit 0.
