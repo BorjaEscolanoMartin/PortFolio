@@ -28,3 +28,7 @@ CLAUDE.md
 
 # Windows/WSL NTFS alternate data streams
 *:Zone.Identifier
+
+# Playwright
+/test-results/
+/playwright-report/
