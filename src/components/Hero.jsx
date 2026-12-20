@@ -46,6 +46,8 @@ function useHeroEffects(rootRef, words) {
 
   useEffect(() => {
     wordsRef.current = words;
+    // A language change after the effects started: the line rotates the new words.
+    effectsRef.current?.setWords(words);
   }, [words]);
 
   useEffect(() => {
@@ -76,7 +78,7 @@ function useHeroEffects(rootRef, words) {
 }
 
 export default function Hero() {
-  const { t } = useLanguage();
+  const { lang, t } = useLanguage();
   const { hero } = t;
   const rootRef = useRef(null);
   useHeroEffects(rootRef, hero.words);
@@ -96,8 +98,12 @@ export default function Hero() {
         </h1>
         <p className="hero__line" data-hero-text data-word-rotate>
           <span className="sr-only">{hero.lineSentence}</span>
-          {/* One aria-hidden wrapper for the whole visible line, so the prefix is not read twice. */}
-          <span aria-hidden="true">
+          {/*
+            One aria-hidden wrapper for the whole visible line, so the prefix is not read twice.
+            Keyed by language: word-rotate rewrites the word's text, so a new language gets new
+            nodes and React never updates text the effect has changed.
+          */}
+          <span aria-hidden="true" key={lang}>
             {hero.linePrefix} <span data-word-rotate-word>{hero.words[0]}</span>
             <span data-word-rotate-cursor></span>
           </span>

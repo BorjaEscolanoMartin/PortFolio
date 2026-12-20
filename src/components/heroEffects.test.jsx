@@ -83,10 +83,18 @@ describe('startHeroEffects', () => {
       name: name.instance,
       figure: elements.figure,
       texts: elements.texts,
-      wordRotate: word.instance,
+      wordRotate: entry.options.wordRotate,
       wordLine: elements.line,
       immediate: false,
     });
+    // The entry gets a stable stand-in for the word, which forwards to the current instance
+    // (the language can replace it, commit 13).
+    const stand = entry.options.wordRotate;
+    expect(stand).not.toBe(word.instance);
+    stand.resume();
+    expect(word.instance.resume).toHaveBeenCalledTimes(1);
+    stand.pause();
+    expect(word.instance.pause).toHaveBeenCalledTimes(2);
   });
 
   it('starts paused: the entry shows its final state at once and the trail is paused', () => {
@@ -128,5 +136,79 @@ describe('startHeroEffects', () => {
       expect(byEffect(effect).instance.destroy, effect).toHaveBeenCalledTimes(1);
     }
     expect(byEffect('blockReveal').instance.destroy).not.toHaveBeenCalled();
+  });
+
+  describe('setWords (the language changed)', () => {
+    const EN = ['interfaces', 'end-to-end web products'];
+    const words = () => calls.filter((call) => call.effect === 'wordRotate');
+    function wordAt(index) {
+      const call = words()[index];
+      expect(call, `word instance ${index} was not created`).toBeDefined();
+      return call;
+    }
+
+    it('replaces the word with one in the new words, on the same line, held until the entry releases it', () => {
+      const elements = heroElements();
+      const effects = startHeroEffects(elements, { paused: false, words: WORDS });
+      const [first] = words();
+
+      effects.setWords(EN);
+      expect(words()).toHaveLength(2);
+      const second = wordAt(1);
+      expect(first.instance.destroy).toHaveBeenCalledTimes(1);
+      expect(second.el).toBe(elements.line);
+      expect(second.options).toEqual({ words: EN });
+      // The entry has not released the word yet: the new one waits too.
+      expect(second.instance.pause).toHaveBeenCalledTimes(1);
+      expect(second.instance.resume).not.toHaveBeenCalled();
+
+      // The entry releases the word through its stand-in: it reaches the new instance.
+      byEffect('heroIntro').options.wordRotate.resume();
+      expect(second.instance.resume).toHaveBeenCalledTimes(1);
+      expect(first.instance.resume).not.toHaveBeenCalled();
+    });
+
+    it('keeps the new word rotating when the entry had already released the old one', () => {
+      const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
+      byEffect('heroIntro').options.wordRotate.resume();
+      effects.setWords(EN);
+      const second = wordAt(1);
+      expect(second.instance.pause).not.toHaveBeenCalled();
+    });
+
+    it('keeps the new word still while the animations are paused, and resumes it after', () => {
+      const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
+      byEffect('heroIntro').options.wordRotate.resume();
+      effects.setPaused(true);
+      effects.setWords(EN);
+      const second = wordAt(1);
+      expect(second.instance.pause).toHaveBeenCalledTimes(1);
+      effects.setPaused(false);
+      expect(second.instance.resume).toHaveBeenCalledTimes(1);
+    });
+
+    it('creates no word and touches none after destroy', () => {
+      const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
+      const [first] = words();
+      effects.destroy();
+      effects.setWords(EN);
+      expect(words()).toHaveLength(1);
+      expect(first.instance.destroy).toHaveBeenCalledTimes(1);
+    });
+
+    it('pauses, resumes and destroys the current word, not the replaced one', () => {
+      const effects = startHeroEffects(heroElements(), { paused: false, words: WORDS });
+      const [first] = words();
+      effects.setWords(EN);
+      const second = wordAt(1);
+      const firstCalls = [first.instance.pause.mock.calls.length, first.instance.resume.mock.calls.length];
+      effects.setPaused(true);
+      effects.setPaused(false);
+      effects.destroy();
+      expect([first.instance.pause.mock.calls.length, first.instance.resume.mock.calls.length]).toEqual(firstCalls);
+      expect(first.instance.destroy).toHaveBeenCalledTimes(1);
+      expect(second.instance.destroy).toHaveBeenCalledTimes(1);
+      expect(second.instance.resume).toHaveBeenCalledTimes(1);
+    });
   });
 });
