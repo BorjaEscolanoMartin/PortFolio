@@ -99,6 +99,17 @@ describe('Hero redesign (lab-efectos hero-intro)', () => {
     expect(screen.getByRole('link', { name: '/email' })).toHaveAttribute('href', '#contacto');
   });
 
+  it('hides the eyebrow dot from screen readers', () => {
+    const { container } = render(<Hero />);
+    const eyebrow = container.querySelector('.hero__eyebrow');
+    const dot = [...eyebrow.querySelectorAll('[aria-hidden="true"]')].find((el) => el.textContent.includes('●'));
+    expect(dot).toBeDefined();
+    // What a screen reader gets: the eyebrow without its aria-hidden parts.
+    const read = eyebrow.cloneNode(true);
+    read.querySelectorAll('[aria-hidden="true"]').forEach((el) => el.remove());
+    expect(read.textContent).toBe('Disponible para incorporación inmediata');
+  });
+
   it('has no side rails and no technology icon rows (decision 11.7)', () => {
     const { container } = render(<Hero />);
     expect(container.querySelector('#tecnologias')).toBeNull();

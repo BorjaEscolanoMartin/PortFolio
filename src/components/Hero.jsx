@@ -16,6 +16,8 @@ export default function Hero() {
       <div className="hero__glow" data-hero-glow aria-hidden="true"></div>
       <div className="hero__content">
         <p className="hero__eyebrow" data-hero-text>
+          {/* The dot is decoration: screen readers skip it (in the lab it is CSS ::before content). */}
+          <span aria-hidden="true">● </span>
           {hero.available}
         </p>
         <h1 className="hero__title" data-hero-text>
