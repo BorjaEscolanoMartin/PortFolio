@@ -1,0 +1,13 @@
+/*
+ * Blink of the cursor during the hold. Only the effect sets the attribute, so without
+ * JavaScript, with reduced motion or while paused the cursor stays steady (see NOTES.md).
+ */
+[data-word-rotate-cursor][data-word-rotate-blink] {
+  animation: word-rotate-blink 1s step-end infinite;
+}
+
+@keyframes word-rotate-blink {
+  50% {
+    opacity: 0;
+  }
+}

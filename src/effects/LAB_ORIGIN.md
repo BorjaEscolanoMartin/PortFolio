@@ -35,6 +35,9 @@ by the effect tests.
 ```
 c52e4c2ccd347df80abce41e34f38d31  src/effects/block-reveal/block-reveal.test.ts
 aea5723e238df1a322200b22b5d7e42b  src/effects/block-reveal/block-reveal.ts
+b7c237f24ade7dab65da35349eeeb6a6  src/effects/word-rotate/word-rotate.css
+ab35002ebdd635738c22312f5b90877f  src/effects/word-rotate/word-rotate.test.ts
+20a4cdd5f6e8418e11489929e5e806a4  src/effects/word-rotate/word-rotate.ts
 c2f844a6ad729281528f7cdd30f3ba47  src/lib/effect.ts
 c8c9d13b94d6cce16a1c06bd297ec23f  src/lib/fonts-ready.ts
 335953280c1d97f5e3512f2a5707f239  src/lib/image-shown.test.ts
