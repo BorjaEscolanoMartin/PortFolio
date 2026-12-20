@@ -38,6 +38,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 - C3 (provisional). Botón de pausa en la cabecera, por encima de `xl` (1280 px): icono y texto; por debajo, solo el icono. Se revisa cuando la cabecera pase a los tres capítulos (Trabajo, Trayectoria, Contacto), sin «HABLEMOS». Lo definitivo, decidido por el usuario: el botón está siempre visible en la cabecera y nunca dentro del menú móvil; en móvil, solo el icono de pausa/reproducir, con el nombre accesible «Pausar animaciones» y `aria-pressed` (L33).
 
 - C4 (aprobado por el usuario en L39; aplicado en 1be498f). Fondo del hero. Antes del commit 11 el hero iba dentro de un contenedor de `Home.jsx` con `fondo.webp` de fondo y un degradado hacia abajo. El hero del lab se pinta sobre `#0b0d09` (el mismo color que usa code-trail para su capa) con su resplandor y su grano, sin imagen de fondo. Propuesta: el hero lleva su propio fondo `var(--color-bg)` y se quita ese contenedor de `Home.jsx`, así que `fondo.webp` deja de usarse. Alternativa: conservar el contenedor con `fondo.webp` detrás de un hero transparente, que ya no coincide con el lab y deja la capa de code-trail de otro color que la página.
+- C5 (usuario, al aprobar el grupo 8–11). Commit pequeño nuevo en el grupo 12–14, el primero: el «●» antes de «Disponible…» va en un `<span aria-hidden="true">` para que los lectores de pantalla no lo lean, con su test (el nombre accesible del antetítulo no incluye el «●»). En el lab lo pone `.hero__eyebrow::before`; esa regla sale de `hero.css` y la diferencia se anota en `LAB_ORIGIN.md`.
 
 ## Decisiones de diseño
 
@@ -110,8 +111,8 @@ Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
 ## 5. React
 
 - Un hook `useHeroEffects(refs)` en `Hero.jsx`, con un `useEffect` que crea, en la misma tarea y en este orden: `wordRotate` (en pausa), `codeTrail`, `blockReveal(name, {trigger:'manual'})` y `heroIntro(..., {immediate: paused})`. La limpieza llama a `destroy()` de los cuatro. Los efectos llegan por `import()` dinámico, así que gsap y ogl van en un chunk aparte (la red de 2500 ms del script de `<head>` cubre la espera).
-- StrictMode (solo en desarrollo): montar, destruir y volver a montar. El primer `destroy()` adelanta los fundidos a su final y quita la marca; el segundo montaje crea instancias nuevas sobre un DOM limpio, porque `destroy` quita canvas, coberturas y listeners. Prueba: renderizar `<StrictMode><Hero/></StrictMode>` con los efectos simulados (`vi.mock`) y comprobar 2 `create` y 1 `destroy` por efecto, una sola instancia viva y que la marca ya no está. Otro test, con los efectos reales en jsdom (con `matchMedia` simulado), comprueba que tras el doble montaje queda exactamente un `<canvas>` o ninguno.
-- Idioma: `wordRotate` vive en su propio `useEffect([lang])`, y la línea lleva `key={lang}` para que React cree un nodo nuevo y la limpieza destruya el viejo sin pelearse con React por el texto. Como `heroIntro` guarda la instancia de la palabra que recibe, le paso un envoltorio estable (`pause`/`resume`/`destroy`) que reenvía a la instancia actual y recuerda si la entrada ya hizo `resume()`. La palabra nueva nace en pausa y se reanuda solo si la entrada ya la soltó y no hay pausa global.
+- StrictMode (solo en desarrollo; ajustado en L44: el primer montaje de StrictMode no llega a crear efectos, así que se comprueba una sola instancia viva): montar, destruir y volver a montar. El primer `destroy()` adelanta los fundidos a su final y quita la marca; el segundo montaje crea instancias nuevas sobre un DOM limpio, porque `destroy` quita canvas, coberturas y listeners. Prueba: renderizar `<StrictMode><Hero/></StrictMode>` con los efectos simulados (`vi.mock`) y comprobar 2 `create` y 1 `destroy` por efecto, una sola instancia viva y que la marca ya no está. Otro test, con los efectos reales en jsdom (con `matchMedia` simulado), comprueba que tras el doble montaje queda exactamente un `<canvas>` o ninguno.
+- Idioma (ajustado en L46: la `key` va en el `<span aria-hidden>` de dentro de la línea y `heroEffects` tiene `setWords`): `wordRotate` vive en su propio `useEffect([lang])`, y la línea lleva `key={lang}` para que React cree un nodo nuevo y la limpieza destruya el viejo sin pelearse con React por el texto. Como `heroIntro` guarda la instancia de la palabra que recibe, le paso un envoltorio estable (`pause`/`resume`/`destroy`) que reenvía a la instancia actual y recuerda si la entrada ya hizo `resume()`. La palabra nueva nace en pausa y se reanuda solo si la entrada ya la soltó y no hay pausa global.
 - «Pausar animaciones»: un `PauseAnimationsProvider` en `main.jsx` con `{ paused, toggle }`, que lee y escribe `localStorage['portfolio-pause-animations']` (`"true"`/`"false"`, con `try/catch` como en el lab). El botón va en `Header`, con `aria-pressed`; el hook del Hero, en un `useEffect([paused])`, llama a `pause()`/`resume()` en la entrada, la palabra y la estela. El script de `<head>` lee la misma clave: un test lee `index.html` y comprueba que contiene la clave y `HERO_INTRO_PENDING_ATTR`, el sustituto del e2e del lab.
 
 ## 6. Estilos
@@ -123,7 +124,7 @@ Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
 
 - Comprobado en `dist/`: Vite reescribe `url('/fonts/…')` de `index.css` a `/PortFolio/fonts/…`, así que las fuentes de `public/` siguen funcionando.
 - Foto: `src={`${import.meta.env.BASE_URL}borja.webp`}`, como el resto de imágenes. Es del mismo origen, así que la textura WebGL no necesita CORS.
-- Precargas y favicons en `index.html` con rutas relativas (`./fonts/RyverSans Black.ttf`, `./bem-dev.ico`), como ya hace con `./favicon-32.png`. La precarga de JetBrains Mono apunta a `./node_modules/@fontsource/...woff2` para que Vite le dé el mismo hash que al CSS (como en el lab); se verifica en `dist/`.
+- Precargas y favicons en `index.html` con rutas relativas (`./fonts/RyverSans Black.ttf`, `./bem-dev.ico`), como ya hacía con `./favicon-32.png` (borrado en L51). La precarga de JetBrains Mono apunta a `./node_modules/@fontsource/...woff2` para que Vite le dé el mismo hash que al CSS (como en el lab); se verifica en `dist/`.
 - El código de la estela es un módulo TS (`heroCode.ts`) empaquetado, sin ninguna petición.
 
 ## 8. Textos ES/EN (en `ui.jsx`, `hero` y `nav`)
@@ -240,4 +241,119 @@ Texto propuesto (sustituye a las líneas citadas; el resto sigue igual):
   - Navegador: el hero empieza en 0, mide todo el ancho y acaba en el borde inferior de la pantalla a 860, 1024, 1280, 1440, 1920 y 2560. El nombre empieza entre 4 y 16 px por debajo de la cabecera. «Sobre mí» y el pie miden 1280 px desde 1440. No hay scroll horizontal.
   - Para la lista visual A6: a más de 1280 px la cabecera es una caja negra de 1280 px sobre un hero a sangre.
 - L40 (2026-12-20) Commit 11 `1be498f` (revisor APROBADO: rojo de `App.test.jsx` verificado por mutación, llaves de `hero.css` correctas). Después, `96d6b96` `chore: remove unused hero assets`, con los cuatro borrados aprobados (revisor APROBADO). Ninguno aparece en ningún fichero del repo, incluidos tests, README, metadatos de `index.html`, scripts y CSS; solo se nombran en este plan. `CLAUDE.md` (sin versionar) ya no dice que el fondo del hero sea `fondo.webp`. Comprobaciones: lint 0, typecheck 0, 273 tests (89 + 184), build 0. Para la lista visual A6, además de lo anotado: el nombre con barra de scroll clásica (`100vw`) y la cabecera de 1280 px sobre el hero a sangre. Fin del grupo 8–11.
+- L41 (2026-12-20) El usuario aprueba el grupo 8–11. Pide además, literal:
+  > Añade al grupo 12–14 un commit pequeño: el «●» antes de «Disponible…» en un span con aria-hidden="true", para que los lectores de pantalla no lo lean. Con su test (el nombre accesible del antetítulo no incluye el «●»).
+  >
+  > En el grupo 12–14, para y pregúntame antes de borrar los favicons e iconos que queden sin uso (IconoB.webp, favicon-32.png, apple-touch-icon.png…): dame la lista comprobada contra todo el repo.
+  >
+  > Al terminar el grupo, en el resumen confírmame expresamente: el test de StrictMode, el test con los efectos reales cambiando de idioma y alternando la pausa sin errores de React, la clave portfolio-pause-animations en el script del <head>, y que la precarga de JetBrains Mono apunta a un fichero que existe en dist/.
 
+  Rojo de C5 en `Hero.test.jsx`: hay un `[aria-hidden="true"]` con «●» dentro del antetítulo, y el antetítulo sin sus partes `aria-hidden` dice exactamente «Disponible para incorporación inmediata». Falla 1 de 12 en una aserción (`expected undefined to be defined`), porque hoy el «●» es contenido generado por CSS (`::before`).
+
+- L42 (2026-12-20) C5, verde (rojo: revisor APROBADO). El antetítulo lleva `<span aria-hidden="true">● </span>` delante del texto, dentro del mismo `[data-hero-text]`, así que la entrada lo desvanece con él. Sale `.hero__eyebrow::before` de `hero.css` y la diferencia queda anotada en su comentario de cabecera y en `LAB_ORIGIN.md`. En el CSS de `dist` no queda `eyebrow:before`. Comprobaciones: app 90/90, lint 0, build 0.
+- L43 (2026-12-20) C5 hecho (`9041886`, revisor APROBADO). Commit 12, rojo:
+  - Sustitutos de jsdom (C1) en `setupBrowserApis.js`, solo para el proyecto `app` (`setupFiles` del proyecto). Vitest concatena los `setupFiles` de la raíz y los del proyecto: con los dos en la lista, `setupTests.js` se ejecutaba dos veces, así que el proyecto solo añade el fichero nuevo. Comprobado con una sonda: en `app` se ejecuta una vez y `matchMedia` existe; en `effects` no existe. Cubren `matchMedia` (nunca coincide), `IntersectionObserver`/`ResizeObserver` (no hacen nada), `document.fonts` (listas al momento), `img.decode` y un contexto 2D que solo mide texto. WebGL sigue sin existir.
+  - `src/data/heroCode.ts`: copia idéntica de `demos/hero-intro/code.ts` (md5 en `LAB_ORIGIN.md`, 42 en total).
+  - `src/components/heroEffects.ts`, de momento solo con la forma de la API, para que el rojo falle en aserciones: `startHeroEffects(elements, { paused, words })` → `{ setPaused, destroy }`.
+  - `heroEffects.test.jsx`, con los cuatro efectos sustituidos por registradores: orden del lab y palabra pausada antes de crear la entrada; opciones (22/50/30 de `trail.ts` y `HERO_CODE`; nombre `trigger: 'manual'`; la entrada sin opciones de tiempo, por la nota de L20); arranque en pausa; `setPaused` sin repetir; `destroy` de entrada, palabra y estela. Falla 4 de 4 por aserción.
+  - `Hero.effects.test.jsx`, con `heroEffects` sustituido: piezas, palabras en español y estado de pausa; StrictMode deja exactamente una instancia viva y el desmontaje la destruye; desmontar antes de que carguen no arranca nada; arranque en pausa con la clave guardada; el botón pausa y reanuda; una pausa pulsada antes de la carga se aplica. Falla 6 de 7 por aserción; «no arranca nada» ya pasa y queda como fijación.
+  - `Hero.realEffects.test.jsx` (A5): `App` real con sus proveedores bajo StrictMode; marca del script de `<head>` puesta antes; foto dada por cargada; solo el renderer WebGL se sustituye por el `fake-renderer` del lab. Espera al canvas y a que la entrada quite la marca. Alterna EN/ES y la pausa 10 veces y comprueba: ningún `console.error`, una palabra, un canvas, ninguna cobertura del nombre, la marca quitada y las 8 piezas con opacidad 1 o sin opacidad. Falla en la espera del canvas.
+- L44 (2026-12-20) Commit 12, verde. Revisión del rojo: CAMBIOS, todos aplicados:
+  - (1) Arrancar en pausa y luego `setPaused(false)` reanuda entrada, palabra y estela.
+  - (2) La pausa pulsada antes de la carga se prueba con `fireEvent.click` justo después del render, comprobando que todavía no ha arrancado nada.
+  - (3) Fuera la aserción vacía con `?? Infinity`.
+  - (4) Corregido el comentario de `setupBrowserApis.js`, y fuera `fonts.check`.
+
+  Verde:
+  - `heroEffects.ts`: el `start()` de `main.ts` del lab, sin parámetros de URL ni `?debug`.
+  - Hook `useHeroEffects` en `Hero.jsx`: `import()` dinámico, indicador `cancelled`, y palabras y pausa leídas de refs al arrancar; un `useEffect([paused])` llama a `setPaused`.
+  - Dos hallazgos:
+    - (a) Con StrictMode, el segundo `import()`, lanzado mientras el primero sigue pendiente, recibía el módulo real en vez del `vi.mock` (comprobado con una sonda: sin StrictMode se usa el sustituto, con StrictMode no). El módulo se pide una sola vez y se comparte la promesa (`loadHeroEffects`), lo que además evita una segunda petición en el navegador.
+    - (b) `block-reveal` mide líneas con `Range.getClientRects`, que jsdom no tiene. Se añade a `setupBrowserApis.js`: cada texto no vacío cuenta como una línea, así que el nombre tiene una cobertura y A5 comprueba que desaparece.
+  - Desvío del plan (punto 5): con el `import()` dinámico y `cancelled`, el primer montaje de StrictMode nunca crea efectos, así que el test comprueba una sola instancia viva, no «2 create y 1 destroy». La intención no cambia.
+  - El renderer: A5 sustituye solo `ogl-renderer` por el `fake-renderer` del lab (jsdom no tiene WebGL; con el real habría 0 canvas). Hay que decírselo al usuario en el resumen.
+  - Mutaciones:
+    - Sin `cancelled`: StrictMode en rojo. «No arranca nada» sigue en verde, porque al desmontar `rootRef.current` es `null`.
+    - Sin las dos guardas: StrictMode en rojo. «No arranca nada» sigue en verde porque `findHeroElements(null)` lanza y el `catch` lo absorbe.
+    - Sin `setPaused` en el efecto de pausa: rojo en «pauses and resumes».
+    - `paused` del primer render en vez de la ref: rojo en «applies a pause toggled before the effects load».
+  - Comprobaciones:
+    - Lint 0 y typecheck 0.
+    - Suite completa 3 veces: 36 ficheros, 286 tests.
+    - Build: chunk `heroEffects` (146 kB, 51 kB gzip) con gsap y ogl; el `index` no los lleva.
+    - Navegador real (`vite preview`, 1280, `?lang=es`): un canvas, la marca no está (hasta el commit 14 no hay script de `<head>`, así que la entrada toma el camino «tarde» y no anima), la palabra rota y se queda quieta con la pausa, y ningún error de la página. Solo hay avisos de rendimiento del WebGL por software del Chromium sin interfaz.
+- L45 (2026-12-20) Commit 12, revisión del verde: CAMBIOS, aplicados:
+  - (1) El `.catch(() => {})` absorbía también los errores al arrancar los efectos. Ahora `loadHeroEffects().then(start, () => {})` solo silencia un fallo de carga del módulo, y ese fallo vacía la promesa guardada para que otro montaje vuelva a pedirlo. La mutación «sin las dos guardas» ya da rojo (StrictMode, más un rechazo no gestionado que Vitest marca como error).
+  - (2) A5 espera a que la entrada termine sola antes del primer clic: primero hay 1 cobertura y luego ninguna, y las 8 piezas quedan con opacidad 1 o sin opacidad. La mutación `immediate: true` da rojo. Que la palabra rote no se puede ver en jsdom: allí nada está nunca en pantalla, así que no empieza. Lo cubre la prueba en el navegador.
+  - (3) Corregido el comentario del sustituto de `getClientRects`: todas las cajas de un elemento forman una sola línea.
+
+  Comprobaciones: lint 0, typecheck 0, suite completa 3 veces (36 ficheros, 286 tests, sin errores) y build 0.
+  Para el resumen: hasta el commit 13, al cambiar de idioma la palabra sigue rotando las palabras en español (punto 5).
+- L46 (2026-12-20) Commit 12 hecho (`294dda9`, revisor APROBADO tras L45). Commit 13, rojo.
+  - Ajuste del punto 5, por lo que se vio en el commit 12. `heroIntro` guarda el elemento de la línea (está en `texts` y es `wordLine`), así que la `<p data-word-rotate>` no se vuelve a montar. Solo se vuelve a montar el `<span aria-hidden>` de dentro, con `key={lang}`: React pinta la palabra nueva en nodos nuevos y nunca actualiza texto que `wordRotate` ha reescrito. `heroEffects` gana `setWords(words)`, que destruye la palabra actual y crea otra sobre la misma línea. A la entrada se le pasa un envoltorio estable (`pause`/`resume`/`destroy`) que reenvía a la instancia actual y recuerda si la entrada ya soltó la palabra.
+  - `heroEffects.test.jsx`:
+    - Cambia una aserción con commit (commit 12): la entrada ya no recibe la instancia de la palabra, sino el envoltorio. Ahora se comprueba que es otro objeto y que reenvía `resume`/`pause`.
+    - Nuevo bloque `setWords`:
+      - sustituye la palabra en la misma línea, con las palabras nuevas, y la nueva espera hasta que la entrada la suelte;
+      - si la entrada ya la había soltado, la nueva rota;
+      - con la pausa puesta, la nueva queda quieta y se reanuda al quitarla;
+      - pausa, reanudación y destrucción van a la palabra actual y no a la sustituida.
+    - Falla 5 de 8, todos por aserción (`setWords` solo tiene la forma).
+  - `Hero.effects.test.jsx`:
+    - al cambiar de idioma se llama a `setWords` con las palabras en inglés y luego en español, sin arrancar otra vez;
+    - la línea es el mismo nodo y la parte visible, un nodo nuevo con «I build interfaces»;
+    - hay una sola palabra y la frase para lectores de pantalla está en inglés;
+    - fijación: con `?lang=en` arranca con las palabras en inglés y sin `setWords`.
+    - Falla 1 de 9 por aserción.
+- L47 (2026-12-20) Commit 13. Revisión del rojo: CAMBIOS, aplicados:
+  - (1) Test nuevo: el idioma cambia antes de que carguen los efectos (`fireEvent.click` justo después del render y `started` todavía vacío) y arranca con las palabras en inglés, sin `setWords`. Es una fijación: quitar `wordsRef.current = words` lo pone en rojo (y también el de `setWords`); deshecha la mutación, el diff queda vacío.
+  - (2) La URL, `<html lang>` y el título se restauran en el `afterEach`.
+  - (3) Nota «ajustado en L46» en el punto 5.
+  - (5) `setWords` no hace nada después de `destroy()`.
+  - Queda anotado (4): si `setWords` llega a mitad de la entrada, la palabra nueva ve el `style` que la entrada ya ha escrito, así que tras su `destroy()` puede quedar `style=""` en la línea. No hace daño.
+
+  Verde:
+  - `heroEffects.ts`: la palabra es `let`; un envoltorio estable para la entrada; `released`, que pasa a verdadero cuando la entrada suelta la palabra o el usuario quita la pausa; `setWords` destruye la palabra y crea otra en la misma línea, en pausa salvo que ya estuviera suelta y sin pausa.
+  - `Hero.jsx`: `key={lang}` en el `<span aria-hidden>` de la línea, y `useEffect([words])` llama a `setWords`.
+
+  Comprobaciones:
+  - Lint 0 y typecheck 0.
+  - Suite completa 3 veces: 36 ficheros, 293 tests.
+  - Build 0.
+  - Navegador real (1280, `?lang=es` y luego «View in English»): rota en español; tras el cambio, rota «end-to-end web products» y «tested APIs». Una palabra, un canvas, la frase para lectores de pantalla en inglés y ningún error.
+- L48 (2026-12-20) Commit 13, revisión del verde: CAMBIOS, aplicados. (1) Test nuevo «creates no word and touches none after destroy»: tras `destroy()`, `setWords` no crea ninguna palabra y la anterior sigue con un solo `destroy`. Rojo por mutación (quitar la guarda `destroyed`): falla 1 de 9; deshecha, el fichero vuelve a ser idéntico al verde. (2) El `afterEach` de `Hero.effects.test.jsx` restaura la URL que había antes, no `/`, y el fichero ya no acaba con una línea en blanco de más. `src/components`: 58 tests en verde.
+- L49 (2026-12-20) Commit 13 hecho (`383c76c`, revisor APROBADO tras L48). Commit 14, rojo, en `src/indexHtml.test.js`.
+  - Script del `<head>`: se busca el `<script>` en línea del `<head>` que contiene el atributo de `mark.ts` y se ejecuta con `new Function` en jsdom, con temporizadores falsos.
+    - lee `PAUSE_ANIMATIONS_KEY` (`portfolio-pause-animations`) y pone `HERO_INTRO_PENDING_ATTR`; las dos constantes se importan, no se copian;
+    - marca la página y quita la marca a los 2500 ms (a los 2499 sigue puesta);
+    - no la pone con la pausa guardada en `'true'`, sí con cualquier otro valor;
+    - no la pone con movimiento reducido;
+    - si `localStorage` falla, cuenta como sin pausa.
+  - Precargas:
+    - las cuatro de Ryver Sans del lab (Black, Bold, Regular, Medium, en su orden), con las mismas URL que los `@font-face` de `index.css`, `as="font"`, `crossorigin` y el fichero presente en `public/`;
+    - una sola precarga woff2, que es JetBrains Mono latin 400: `/node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2`, el mismo fichero que usa el `400.css` de fontsource. Lo he comprobado con un build de prueba (deshecho): Vite reescribe ese `href` al fichero con hash de `dist/assets`, el mismo que usa el CSS, y antepone `/PortFolio/` a las precargas de `/fonts/`. Que el fichero exista en `dist/` se comprueba en el build, al cerrar el commit.
+  - Favicons del lab, en su orden: SVG pequeño, `.ico` con `sizes="32x32"` y PNG de 180 px. Los tres existen en `public/`.
+  - Resultado: 7 fallan y 4 pasan, todos los fallos por aserción. Dos de los que pasan son fijaciones que hoy pasan sin script (pausa guardada y movimiento reducido); en el verde se comprobarán por mutación.
+- L50 (2026-12-20) Commit 14. Revisión del rojo: CAMBIOS (el test usaba rutas absolutas y el punto 7 pide relativas). Corregido siguiendo el punto 7: las precargas y los favicons son relativos (`./fonts/…` y `./node_modules/@fontsource/…woff2`). El test comprueba que cada precarga de Ryver, leída desde la raíz del sitio, es la misma URL que su `@font-face`. Sigue en rojo igual (7 fallan, 4 pasan).
+
+  Verde:
+  - `index.html`: el script del lab (clave `portfolio-pause-animations`; el comentario ya no remite al NOTES.md del lab), las cuatro precargas de Ryver Sans, la de JetBrains Mono y los tres favicons del lab en lugar de los anteriores.
+  - `public/`: copias byte a byte de `brand/` (`cmp` OK), con sus md5 en LAB_ORIGIN (45 entradas, `md5sum -c` OK).
+  - Mutaciones, cada una con su test en rojo (1 de 11) y deshechas con `cmp` OK: quitar la guarda de la pausa, quitar la del movimiento reducido, `=== 'true'` → `!== null`, 2500 → 2600.
+
+  Comprobaciones:
+  - `dist/index.html`: la precarga woff2 apunta a `/PortFolio/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2`. El fichero existe en `dist/assets` (21168 bytes) y el CSS del índice usa ese mismo nombre.
+  - Navegador real, `vite preview` y `vite` (dev), a 1280:
+    - la marca está puesta al cargar, se ve la cobertura del nombre y al terminar no quedan ni marca ni coberturas, con un canvas;
+    - cada fuente se descarga una sola vez, sin avisos de precarga sin usar y sin errores;
+    - con la pausa guardada, la marca no se pone y no hay cobertura;
+    - los tres favicons responden 200.
+  - Lint 0, typecheck 0 y suite completa 2 veces: 36 ficheros, 303 tests.
+  - No se ha borrado nada: IconoB.webp, favicon-32.png y apple-touch-icon.png esperan la aprobación del usuario.
+  - LAB_ORIGIN: entrada nueva en «Adapted, not copied» para el `<head>` de `index.html` (sugerencia del revisor del verde, APROBADO).
+- L51 (2026-12-20) Commit 14 hecho (`fdce419`, revisor APROBADO). El usuario, al pedirle aprobación para borrar los iconos antiguos:
+  > Borrados aprobados, los tres: public/IconoB.webp, public/favicon-32.png y public/apple-touch-icon.png, en el commit "chore: remove unused favicons". Después, el registro del plan y el resumen del grupo 12–14 con las cuatro confirmaciones. Confírmame también que el commit del «●» con aria-hidden está hecho: no aparece en tu lista.
+
+  - El commit del «●» es `9041886` (`fix(hero): hide the eyebrow dot from screen readers`).
+  - Borrado: `git rm` de los tres. Antes, un grep en todo el repo (fuera de `docs/plans`) no encontró ninguna referencia, ni tampoco en `CLAUDE.md`. Después: build 0, ninguno de los tres en `dist/`, y suite completa con 36 ficheros y 303 tests.
+  - Revisión: borrado APROBADO (`3364e46`). Registro: CAMBIOS, aplicados: el punto 5 dice ahora que la prueba de StrictMode se ajustó en L44, y el punto 7 dice que `favicon-32.png` se borró en L51.
