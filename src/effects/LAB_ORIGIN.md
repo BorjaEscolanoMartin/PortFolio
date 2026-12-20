@@ -44,6 +44,9 @@ b92c4fa65b68c054c36a6e1f3aaab40e  src/effects/code-trail/fake-renderer.ts
 7f5fffe68989acaab5ebc476dc34eb8b  src/effects/code-trail/mask-size.ts
 33e49b900a14f4a6bacd50dfd5c1b45f  src/effects/code-trail/ogl-renderer.ts
 996534015aa4e8b197034896ebc9c83c  src/effects/code-trail/renderer.ts
+5702629a6ca3b487399ae47106684f68  src/effects/hero-intro/hero-intro.test.ts
+4d7ae3e57438f091cfd16c2319ece1e3  src/effects/hero-intro/hero-intro.ts
+7ce01b1b3b4b433ab7932421359515c3  src/effects/hero-intro/mark.ts
 b7c237f24ade7dab65da35349eeeb6a6  src/effects/word-rotate/word-rotate.css
 ab35002ebdd635738c22312f5b90877f  src/effects/word-rotate/word-rotate.test.ts
 20a4cdd5f6e8418e11489929e5e806a4  src/effects/word-rotate/word-rotate.ts
