@@ -83,7 +83,13 @@ describe('startHeroEffects', () => {
       name: name.instance,
       figure: elements.figure,
       texts: elements.texts,
-      wordRotate: entry.options.wordRotate,
+      // A stand-in with the word's whole interface (checked below): the language can replace
+      // the word, and the entry keeps what it receives.
+      wordRotate: expect.objectContaining({
+        pause: expect.any(Function),
+        resume: expect.any(Function),
+        destroy: expect.any(Function),
+      }),
       wordLine: elements.line,
       immediate: false,
     });
@@ -95,6 +101,8 @@ describe('startHeroEffects', () => {
     expect(word.instance.resume).toHaveBeenCalledTimes(1);
     stand.pause();
     expect(word.instance.pause).toHaveBeenCalledTimes(2);
+    stand.destroy();
+    expect(word.instance.destroy).toHaveBeenCalledTimes(1);
   });
 
   it('starts paused: the entry shows its final state at once and the trail is paused', () => {
