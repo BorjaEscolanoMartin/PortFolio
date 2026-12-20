@@ -35,6 +35,15 @@ by the effect tests.
 ```
 c52e4c2ccd347df80abce41e34f38d31  src/effects/block-reveal/block-reveal.test.ts
 aea5723e238df1a322200b22b5d7e42b  src/effects/block-reveal/block-reveal.ts
+b5cb0702bdac0d9c75e2d3655297cd71  src/effects/code-trail/code-layer.test.ts
+8e8743a90b372895f095d14606986f94  src/effects/code-trail/code-layer.ts
+22948063864077b6df4f0a715df875ca  src/effects/code-trail/code-trail.test.ts
+d6964b50302136672b91280c7affea8c  src/effects/code-trail/code-trail.ts
+b92c4fa65b68c054c36a6e1f3aaab40e  src/effects/code-trail/fake-renderer.ts
+8cb9632bddfd5f83304efbf016f7471d  src/effects/code-trail/mask-size.test.ts
+7f5fffe68989acaab5ebc476dc34eb8b  src/effects/code-trail/mask-size.ts
+33e49b900a14f4a6bacd50dfd5c1b45f  src/effects/code-trail/ogl-renderer.ts
+996534015aa4e8b197034896ebc9c83c  src/effects/code-trail/renderer.ts
 b7c237f24ade7dab65da35349eeeb6a6  src/effects/word-rotate/word-rotate.css
 ab35002ebdd635738c22312f5b90877f  src/effects/word-rotate/word-rotate.test.ts
 20a4cdd5f6e8418e11489929e5e806a4  src/effects/word-rotate/word-rotate.ts
