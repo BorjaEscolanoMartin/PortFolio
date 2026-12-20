@@ -1,0 +1,68 @@
+// Browser APIs the hero effects use and jsdom does not have, for the `app` test project only
+// (plan C1): the `effects` project runs the lab's copied tests in the environment they were
+// written for, where each test stubs what it needs. Each stub does the least that lets the
+// effects run, and all but getContext are installed only when jsdom lacks the API (jsdom
+// has getContext, but it only logs "Not implemented"): no media query matches, the
+// observers never report, the fonts are ready at once and images decode at once.
+
+if (typeof window.matchMedia !== 'function') {
+  window.matchMedia = (media) => ({
+    media,
+    matches: false,
+    onchange: null,
+    addEventListener() {},
+    removeEventListener() {},
+    addListener() {},
+    removeListener() {},
+    dispatchEvent: () => false,
+  });
+}
+
+class NoopObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords() {
+    return [];
+  }
+}
+if (typeof window.IntersectionObserver !== 'function') window.IntersectionObserver = NoopObserver;
+if (typeof window.ResizeObserver !== 'function') window.ResizeObserver = NoopObserver;
+
+if (!document.fonts) {
+  Object.defineProperty(document, 'fonts', {
+    configurable: true,
+    value: { ready: Promise.resolve(), load: () => Promise.resolve([]) },
+  });
+}
+
+if (typeof HTMLImageElement.prototype.decode !== 'function') {
+  HTMLImageElement.prototype.decode = () => Promise.resolve();
+}
+
+// jsdom has no canvas: getContext() logs "Not implemented" and returns null. A 2D context
+// that only measures text (monospace, 0.6 em per character) is all the effects ask of it;
+// WebGL stays unavailable.
+HTMLCanvasElement.prototype.getContext = function getContext(type) {
+  if (type !== '2d') return null;
+  return {
+    font: '10px monospace',
+    measureText(text) {
+      const size = Number.parseFloat(/(\d+(?:\.\d+)?)px/.exec(this.font)?.[1] ?? '10');
+      return { width: text.length * size * 0.6 };
+    },
+  };
+};
+
+// jsdom has no layout, and Range has no getClientRects(): block-reveal measures the name's
+// lines with it. Every non-blank text node gets one box at the top of its element (8 px per
+// character, 16 px tall), so the boxes of one element make one line and the name gets one
+// cover to reveal.
+if (typeof Range.prototype.getClientRects !== 'function') {
+  Range.prototype.getClientRects = function getClientRects() {
+    const text = this.toString();
+    if (text.trim() === '') return [];
+    const width = text.length * 8;
+    return [{ left: 0, top: 0, right: width, bottom: 16, width, height: 16, x: 0, y: 0 }];
+  };
+}

@@ -1,18 +1,88 @@
 // src/components/Hero.jsx
 // Markup of lab-efectos' hero-intro demo (695825b). The data-* attributes are where the
-// effects (entry, code trail, word rotation) hook on; they are mounted in a later step.
+// effects (entry, code trail, word rotation) hook on; useHeroEffects mounts them.
+import { useEffect, useRef } from 'react';
 import { useLanguage } from '../i18n/useLanguage';
+import { usePauseAnimations } from '../motion/usePauseAnimations';
 import './hero.css';
 
 const GITHUB_URL = 'https://github.com/BorjaEscolanoMartin/';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/borja-escolano-martin/';
 
+/** The effects' module, requested once and shared by every mount (StrictMode mounts twice). */
+let heroEffectsModule = null;
+function loadHeroEffects() {
+  heroEffectsModule ??= import('./heroEffects').catch((error) => {
+    // A failed load is not kept: a later mount asks again.
+    heroEffectsModule = null;
+    throw error;
+  });
+  return heroEffectsModule;
+}
+
+/** The hero's pieces, by the data attributes the effects hook onto. */
+function findHeroElements(root) {
+  return {
+    hero: root,
+    glow: root.querySelector('[data-hero-glow]'),
+    name: root.querySelector('[data-hero-name]'),
+    texts: [...root.querySelectorAll('[data-hero-text]')],
+    line: root.querySelector('[data-word-rotate]'),
+    figure: root.querySelector('[data-code-trail]'),
+  };
+}
+
+/**
+ * Starts the hero's effects once, after the first render, and stops them on unmount. The
+ * effects arrive by dynamic import() (GSAP and OGL in their own chunk); a mount undone before
+ * they arrive (StrictMode's first one, in development) never starts them. The words and the
+ * pause state are read when they start; later pause changes go to the live effects.
+ */
+function useHeroEffects(rootRef, words) {
+  const { paused } = usePauseAnimations();
+  const effectsRef = useRef(null);
+  const pausedRef = useRef(paused);
+  const wordsRef = useRef(words);
+
+  useEffect(() => {
+    wordsRef.current = words;
+  }, [words]);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    effectsRef.current?.setPaused(paused);
+  }, [paused]);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadHeroEffects().then(
+      ({ startHeroEffects }) => {
+        if (cancelled || !rootRef.current) return;
+        effectsRef.current = startHeroEffects(findHeroElements(rootRef.current), {
+          paused: pausedRef.current,
+          words: wordsRef.current,
+        });
+      },
+      // Only a failed load is silenced: the hero stays as written and the head script's
+      // safety net shows anything it hid. An error while starting the effects is not caught.
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+      effectsRef.current?.destroy();
+      effectsRef.current = null;
+    };
+  }, [rootRef]);
+}
+
 export default function Hero() {
   const { t } = useLanguage();
   const { hero } = t;
+  const rootRef = useRef(null);
+  useHeroEffects(rootRef, hero.words);
 
   return (
-    <div className="hero" data-hero>
+    <div className="hero" data-hero ref={rootRef}>
       <div className="hero__glow" data-hero-glow aria-hidden="true"></div>
       <div className="hero__content">
         <p className="hero__eyebrow" data-hero-text>

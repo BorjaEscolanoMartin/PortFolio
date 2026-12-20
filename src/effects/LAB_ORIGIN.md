@@ -46,7 +46,8 @@ by the effect tests.
 
 ## Copied files (md5)
 
-`public/borja.webp` comes from `demos/code-trail/borja.webp`.
+`public/borja.webp` comes from `demos/code-trail/borja.webp`. `src/data/heroCode.ts` is
+`demos/hero-intro/code.ts`, renamed.
 
 ```
 c52e4c2ccd347df80abce41e34f38d31  src/effects/block-reveal/block-reveal.test.ts
@@ -90,4 +91,5 @@ e184e3903628cc09fa4e6f2882c33550  src/lib/on-visibility-change.ts
 1296b2fdf1f39fc1a08d9dd9d9b4dce9  src/lib/prefers-no-hover.ts
 c0859ffeb7fc475381988336c524eebb  src/lib/prefers-reduced-motion.ts
 06f678339ed956325189c4fc01345200  public/borja.webp
+4dbe3bb3601b11ef713df8b71548544d  src/data/heroCode.ts
 ```

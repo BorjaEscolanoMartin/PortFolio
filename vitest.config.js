@@ -17,6 +17,9 @@ export default defineConfig({
         test: {
           name: 'app',
           exclude: [...configDefaults.exclude, ...LAB_CODE],
+          // Added to the root setupFiles (Vitest concatenates them): the browser APIs the
+          // hero effects need and jsdom lacks, for this project only (plan C1).
+          setupFiles: ['./setupBrowserApis.js'],
         },
       },
       {
