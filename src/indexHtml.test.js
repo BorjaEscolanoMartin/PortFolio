@@ -142,3 +142,26 @@ describe('index.html preloads and favicons', () => {
     for (const tag of icons) expect(fs.existsSync(publicFile(attr(tag, 'href'))), attr(tag, 'href')).toBe(true)
   })
 })
+
+describe('index.html without JavaScript', () => {
+  // DOMParser does not run scripts, so it reads the content of <noscript> as elements.
+  const noscript = new DOMParser().parseFromString(html, 'text/html').querySelector('body > noscript')
+
+  it('says who this is and that the page needs JavaScript, in Spanish', () => {
+    expect(noscript).not.toBeNull()
+    expect(noscript.querySelector('h1').textContent).toBe('Borja Escolano Martín')
+    expect(noscript.textContent).toContain(ui.es.hero.titleParts.join(' '))
+    expect(noscript.textContent).toContain('necesita JavaScript')
+  })
+
+  it('links the CV, GitHub and LinkedIn', () => {
+    expect(noscript).not.toBeNull()
+    const hrefs = [...noscript.querySelectorAll('a')].map((link) => link.getAttribute('href'))
+    expect(hrefs).toEqual([
+      `./${ui.es.hero.cvFile}`,
+      'https://github.com/BorjaEscolanoMartin/',
+      'https://www.linkedin.com/in/borja-escolano-martin/',
+    ])
+    expect(fs.existsSync(publicFile(hrefs[0]))).toBe(true)
+  })
+})

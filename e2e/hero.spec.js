@@ -264,3 +264,20 @@ test('the header links go to their sections', async ({ page }) => {
       .toBe(0)
   }
 })
+
+test.describe('without JavaScript', () => {
+  test.use({ javaScriptEnabled: false })
+
+  test('shows who this is and links that work, readable on the page background', async ({ page }) => {
+    await page.goto(PAGE)
+    const title = page.getByRole('heading', { name: 'Borja Escolano Martín' })
+    await expect(title).toBeVisible()
+    await expect(title).toHaveCSS('color', 'rgb(236, 236, 230)')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+    const cv = page.getByRole('link', { name: 'Descargar CV' })
+    await expect(cv).toBeVisible()
+    const url = await cv.evaluate((link) => link.href)
+    const response = await page.request.get(url)
+    expect(response.headers()['content-type']).toContain('application/pdf')
+  })
+})

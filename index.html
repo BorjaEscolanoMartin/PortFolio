@@ -15,7 +15,7 @@
     <!--
       Page mechanism, not an effect (from lab-efectos' hero-intro demo): marks the document so
       the CSS hides the hero entry's pieces from the first frame. Without JavaScript it never
-      runs and everything shows. The attribute is HERO_INTRO_PENDING_ATTR
+      runs, and the page is the <noscript> in the body. The attribute is HERO_INTRO_PENDING_ATTR
       (src/effects/hero-intro/mark.ts) and the key PAUSE_ANIMATIONS_KEY
       (src/motion/pauseAnimations.js).
     -->
@@ -99,6 +99,22 @@
   </head>
   <body>
     <div id="root"></div>
+    <!--
+      React draws the whole page: without JavaScript, this is all there is. The styles are
+      inline because nothing else uses them.
+    -->
+    <noscript>
+      <div style="max-width: 40rem; margin: 0 auto; padding: 4rem 1.5rem; color: #ecece6; line-height: 1.5">
+        <h1 style="font-size: 2rem; font-weight: 900; line-height: 1.1">Borja Escolano Martín</h1>
+        <p style="margin-top: 0.5rem">Desarrollador Full-Stack · Datos e IA aplicada</p>
+        <p style="margin-top: 1.5rem">Esta web necesita JavaScript para mostrarse completa. Sin él, puedes ver esto:</p>
+        <ul style="margin-top: 1rem; color: #a3e635; text-decoration: underline">
+          <li style="padding: 0.25rem 0"><a href="./Borja_Escolano_Martin_CV.pdf">Descargar CV</a></li>
+          <li style="padding: 0.25rem 0"><a href="https://github.com/BorjaEscolanoMartin/">GitHub</a></li>
+          <li style="padding: 0.25rem 0"><a href="https://www.linkedin.com/in/borja-escolano-martin/">LinkedIn</a></li>
+        </ul>
+      </div>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
