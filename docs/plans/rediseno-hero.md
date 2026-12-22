@@ -27,7 +27,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 
 - P2. En el lab, en la misma sesión que P1: añadir a `src/effects/block-reveal/block-reveal.test.ts` un test con el disparador por defecto: llamar a `play()`, dejar que se resuelvan las fuentes y comprobar que no hay revelación hasta entrar en el viewport; su mutación: quitar `if (!manual) return;` de `play()` (L13). Después, volver a copiar `block-reveal.test.ts` (y `block-reveal.ts` si cambia) y actualizar sus md5 en `LAB_ORIGIN.md` (L21).
 
-- P3. La cabecera fija mide 72 px desde 1024 px y tapa 8 px de las demás secciones (anotado por el usuario en L39). Antes del commit 11 era por `<main>` con `pt-16` (64 px). Desde 1be498f `<main>` ya no tiene `pt-16` y el hero deja su propio sitio, así que la causa actual está en los saltos a anclas: `scroll-mt-16` (64 px) en `#sobre-mi`, `#competencias` y `#experiencia` (`src/pages/Home.jsx`), y aún menos sitio en `#proyectos` (`-scroll-mt-4`) y `#contacto` (`scroll-mt-2`). Se revisa con el rediseño de la cabecera o de esas secciones. **Decidido en L59 (DD2), sin aplicar todavía**: la cabecera deja de ser fija y se quita el margen de salto de las cinco secciones.
+- P3. La cabecera fija mide 72 px desde 1024 px y tapa 8 px de las demás secciones (anotado por el usuario en L39). Antes del commit 11 era por `<main>` con `pt-16` (64 px). Desde 1be498f `<main>` ya no tiene `pt-16` y el hero deja su propio sitio, así que la causa actual está en los saltos a anclas: `scroll-mt-16` (64 px) en `#sobre-mi`, `#competencias` y `#experiencia` (`src/pages/Home.jsx`), y aún menos sitio en `#proyectos` (`-scroll-mt-4`) y `#contacto` (`scroll-mt-2`). Se revisa con el rediseño de la cabecera o de esas secciones. **Resuelto (DD2, L62)**: la cabecera ya no es fija y las cinco secciones no tienen margen de salto.
 
 ## Cambios de alcance sobre el plan aprobado
 
@@ -35,7 +35,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 
 - C2. Textos del hero (punto 8). El commit 8 solo añade claves: `hero.titleParts` (en lugar de cambiar `hero.title`), `hero.portraitAlt` (en lugar de cambiar `hero.photoAlt`), `hero.linePrefix`, `hero.words`, `hero.lineSentence`, `hero.credential` y `nav.pauseAnimations`. El texto de la línea superior ya existe (`hero.available`). Las claves antiguas (`title`, `photoAlt`, `scrollDown`, `followMe`, `goToContact`, `subtitle`, `description`) se quitan en el commit 11, junto con el marcado, y `portraitAlt` conserva ese nombre. Motivo: cambiarlas o quitarlas ahora cambiaría `Hero.test.jsx` antes de su parada del commit 11. Alternativa descartada: cambiar `title`/`photoAlt` en el commit 8 y tocar ya `Hero.test.jsx`. Los nombres de enlace `/github`, `/linkedin` y `/email` son iguales en los dos idiomas: van en el marcado del Hero (commit 11), no en `ui.jsx`, aunque el punto 8 los listaba entre los textos. Se le comunica al usuario en la parada de las traducciones.
 
-- C3 (provisional). Botón de pausa en la cabecera, por encima de `xl` (1280 px): icono y texto; por debajo, solo el icono. Se revisa cuando la cabecera pase a los tres capítulos (Trabajo, Trayectoria, Contacto), sin «HABLEMOS». Lo definitivo, decidido por el usuario: el botón está siempre visible en la cabecera y nunca dentro del menú móvil; en móvil, solo el icono de pausa/reproducir, con el nombre accesible «Pausar animaciones» y `aria-pressed` (L33). **Revisada en L59 y aprobada en L60, sin aplicar todavía**: icono y texto desde `md` (768 px); por debajo, solo el icono.
+- C3 (provisional). Botón de pausa en la cabecera, por encima de `xl` (1280 px): icono y texto; por debajo, solo el icono. Se revisa cuando la cabecera pase a los tres capítulos (Trabajo, Trayectoria, Contacto), sin «HABLEMOS». Lo definitivo, decidido por el usuario: el botón está siempre visible en la cabecera y nunca dentro del menú móvil; en móvil, solo el icono de pausa/reproducir, con el nombre accesible «Pausar animaciones» y `aria-pressed` (L33). **Revisada en L59, aprobada en L60 y aplicada (L61); ya no es provisional**: icono y texto desde `md` (768 px); por debajo, solo el icono.
 
 - C4 (aprobado por el usuario en L39; aplicado en 1be498f). Fondo del hero. Antes del commit 11 el hero iba dentro de un contenedor de `Home.jsx` con `fondo.webp` de fondo y un degradado hacia abajo. El hero del lab se pinta sobre `#0b0d09` (el mismo color que usa code-trail para su capa) con su resplandor y su grano, sin imagen de fondo. Propuesta: el hero lleva su propio fondo `var(--color-bg)` y se quita ese contenedor de `Home.jsx`, así que `fondo.webp` deja de usarse. Alternativa: conservar el contenedor con `fondo.webp` detrás de un hero transparente, que ya no coincide con el lab y deja la capa de code-trail de otro color que la página.
 - C5 (usuario, al aprobar el grupo 8–11). Commit pequeño nuevo en el grupo 12–14, el primero: el «●» antes de «Disponible…» va en un `<span aria-hidden="true">` para que los lectores de pantalla no lo lean, con su test (el nombre accesible del antetítulo no incluye el «●»). En el lab lo pone `.hero__eyebrow::before`; esa regla sale de `hero.css` y la diferencia se anota en `LAB_ORIGIN.md`.
@@ -43,7 +43,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 ## Decisiones de diseño
 
 - DD1 (usuario, 2026-12-20). El rediseño es a ancho completo: «la web pasa a ocupar toda la pantalla, se quita el max-w-7xl»; «Primero el hero: ancho completo». El hero va a sangre, de borde a borde de la ventana, y las demás secciones se quedan en su contenedor de 1280 px hasta su rediseño. `hero.css` queda lo más parecido posible al del lab, cuya maquetación se revisó a ojo en viewports reales de hasta 2560 px. Lo único que se adapta es la altura de la cabecera del Portfolio (72 px desde 1024 px) en lugar de los 4rem del lab.
-- Pendiente P3 (también en «Pendientes»): la cabecera mide 72 px desde 1024 px y tapa 8 px de las demás secciones; ya pasaba antes de este rediseño. Decidido en DD2.
+- Pendiente P3 (también en «Pendientes»): la cabecera mide 72 px desde 1024 px y tapa 8 px de las demás secciones; ya pasaba antes de este rediseño. Resuelto con DD2.
 - DD2 (usuario, 2026-12-22; L59). Cabecera nueva: a ancho completo, transparente, encima del hero y con los márgenes de la cabecera del lab. No es fija: se va con el scroll. Contenido: marca (icono + BEM_DEV) · Trabajo · Trayectoria · Contacto · Pausar animaciones · ES/EN, sin «HABLEMOS». Destinos provisionales: `#proyectos`, `#experiencia` y `#contacto`. En móvil, la pausa (solo icono) y el idioma siempre visibles, fuera del menú; los tres enlaces, en el menú. Consecuencias: el hero vuelve a los 4rem de cabecera del lab en todos los anchos (deja de aplicarse la adaptación de 72 px de DD1) y se quita el margen de salto de las anclas (P3).
 - DD3 (usuario, 2026-12-22; L59). Cada capítulo lleva su propia navegación. La barra del capítulo Trabajo incluirá también «Pausar animaciones», con la misma preferencia guardada (`portfolio-pause-animations`, a través de `PauseAnimationsProvider`).
 
@@ -194,25 +194,26 @@ Diferencias propias del Portfolio:
 - [ ] Antetítulo «● Disponible…»: el punto en el color de acento y bien alineado (ahora es un `<span>` y no `::before`).
 - [ ] Credencial: longitud en español e inglés («VOCATIONAL MASTER'S · AI & Big Data · 2026»), que no se parta mal en móvil.
 - [ ] Botones del hero en mayúsculas, con el mismo aspecto que en el lab.
-- [ ] El hero ocupa toda la pantalla bajo la cabecera de 64 px (móvil) y 72 px (desde 1024 px).
+- [ ] El hero ocupa toda la pantalla, con la cabecera de 64 px encima en todos los anchos (DD2).
 
 Cabecera:
 - [ ] Botón «Pausar animaciones»: aspecto del icono de pausa y de reproducir, estado pulsado (`aria-pressed`), foco con el teclado y `title` al pasar el ratón.
-- [ ] Desde 1280 px, icono y texto; por debajo, solo el icono (C3, provisional).
-- [ ] Huecos más estrechos de la cabecera (L34): que no se vea apretada a 320, 375, 1024 y 1280 px, en ES y EN.
+- [ ] Desde 768 px, icono y texto; por debajo, solo el icono (C3).
+- [ ] Que la cabecera no se vea apretada a 320, 375, 768, 1024 y 1280 px, en ES y EN. A 768 px los enlaces se acercan (20 px de hueco) y por debajo de 360 px los botones ES/EN y los huecos son más pequeños (L61).
 - [ ] Icono de marca en línea (`bem-dev-header.svg`) y favicons nuevos en la pestaña (también al añadir a la pantalla de inicio en iOS).
-- [ ] Por encima de 1280 px, la cabecera es una caja de 1280 px sobre un hero a sangre (DD1): ver si se acepta así hasta el rediseño de la cabecera.
+- [ ] Por encima de 1280 px, la cabecera va a sangre, con los márgenes del hero (DD2).
+- [ ] Menú móvil abierto: panel opaco debajo de la barra, por encima del nombre y de la foto.
 
 Anchura completa y desplazamiento:
 - [ ] Hero a sangre a 1440, 1920 y 2560 px; el resto de secciones y el pie siguen en su contenedor de 1280 px.
 - [ ] Con barra de desplazamiento clásica (Windows, o macOS con «mostrar siempre»): el tamaño del nombre y algunos anchos de `hero.css` usan `100vw`; comprobar que no hay scroll horizontal y que el nombre no se corta por la derecha.
-- [ ] P3: al navegar a una sección desde la cabecera, los 8 px que tapa la cabecera de 72 px.
+- [ ] Al navegar a una sección, queda arriba del todo, sin cabecera encima (P3, resuelto).
 
 Estados:
 - [ ] Pausado (botón pulsado y al recargar): todo aparece en su estado final, la palabra quieta y la estela parada.
 - [ ] Movimiento reducido (sistema o DevTools): sin entrada, ni rotación, ni estela; todo visible.
 - [ ] Cambio de idioma a mitad de la entrada y después: la palabra pasa a la lista del idioma sin saltos.
-- [ ] Sin JavaScript: la página sale en blanco, sin cabecera ni hero (`#root` vacío; comprobado en L59). Lo que decía aquí, que el hero se ve entero, vale para el lab, que es HTML estático, y no para el Portfolio.
+- [ ] Sin JavaScript: se ve el `<noscript>` con el nombre, el puesto y los enlaces al CV, GitHub y LinkedIn; ni cabecera ni hero (L62). Revisar el texto.
 
 ## Registro
 
@@ -552,3 +553,10 @@ Estados:
     - e2e nuevo: márgenes laterales y huecos de la barra en los cinco anchos, con sitio para la barra de desplazamiento (rojo APROBADO).
   - Medido en la cabecera real, de 320 a 1300 px, de uno en uno, en ES y EN: el margen derecho es el del lab en todos los anchos.
   - Commit 3, verde: 18 mutaciones de estilo y comportamiento en el navegador, todas en rojo salvo la del hueco de 1rem en móvil, que mostró que el 0.5rem sobraba.
+- L62 (2026-12-22) Commits de la cabecera, 3 a 6:
+  - Commit 3: `7a7ee2f`, APROBADO. Commit 4: `06a8e27 fix(layout): drop the anchor scroll margins`, con el test de los seis ids; rojo: CAMBIOS (1), aplicado: `Math.round(-0.3)` da `-0`, que el test distinguía de `0`. Verde APROBADO.
+  - Commit 5: `29fdbb4 feat(html): add a noscript fallback`, APROBADO. Texto, por revisar por el usuario: «Borja Escolano Martín / Desarrollador Full-Stack · Datos e IA aplicada / Esta web necesita JavaScript para mostrarse completa. Sin él, puedes ver esto:» y los enlaces «Descargar CV», «GitHub» y «LinkedIn». Tres mutaciones, todas en rojo.
+  - Consecuencia de DD2, hasta que cada capítulo lleve su navegación (DD3): fuera del principio de la página no hay menú ni botón de pausa a la vista, y «Sobre mí» y «Competencias» no tienen enlace en la cabecera; sus anclas siguen funcionando.
+  - En este WSL, las conexiones a un puerto local cerrado se quedan colgadas unos 2 minutos, y Playwright hace una al arrancar: `npm run test:e2e` tarda eso de más. No es del proyecto; las pasadas se hicieron contra un `vite preview` ya levantado.
+  - `CLAUDE.md` (no versionado): la navegación de la cabecera, el selector de idioma, `useMobileMenu` y el `<noscript>`.
+  - Commit 6, este registro: CAMBIOS (2, de texto), aplicados: la línea «Sin JavaScript» de A6 y los hashes.
