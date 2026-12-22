@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { render, screen, cleanup, within } from '@testing-library/react';
+import { act, render, screen, cleanup, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import Header from './Header';
 import { LanguageProvider } from '../i18n/LanguageContext';
@@ -44,14 +44,16 @@ describe('Header language switch', () => {
         <Header />
       </LanguageProvider>,
     );
-    expect(screen.getByRole('link', { name: 'SOBRE MÍ' })).toHaveAttribute('href', '#sobre-mi');
+    expect(screen.getByRole('link', { name: 'Trabajo' })).toHaveAttribute('href', '#proyectos');
+    expect(screen.getByRole('link', { name: 'Trayectoria' })).toHaveAttribute('href', '#experiencia');
+    expect(screen.getByRole('link', { name: 'Contacto' })).toHaveAttribute('href', '#contacto');
 
     cleanup();
     renderInLanguage(<Header />, 'en');
 
-    expect(screen.getByRole('link', { name: 'ABOUT' })).toHaveAttribute('href', '#sobre-mi');
-    expect(screen.getByRole('link', { name: 'SKILLS' })).toHaveAttribute('href', '#competencias');
-    expect(screen.getByRole('link', { name: "LET'S TALK" })).toHaveAttribute('href', '#contacto');
+    expect(screen.getByRole('link', { name: 'Work' })).toHaveAttribute('href', '#proyectos');
+    expect(screen.getByRole('link', { name: 'Background' })).toHaveAttribute('href', '#experiencia');
+    expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '#contacto');
   });
 
   it('keeps the mobile switch outside the hamburger menu', async () => {
@@ -62,12 +64,12 @@ describe('Header language switch', () => {
       </LanguageProvider>,
     );
 
-    // Desktop + mobile switches are both in the bar, with the menu closed.
-    expect(screen.getAllByRole('button', { name: 'View in English' })).toHaveLength(2);
+    // One switch for every width, in the bar.
+    expect(screen.getAllByRole('button', { name: 'View in English' })).toHaveLength(1);
 
     await user.click(screen.getByRole('button', { name: 'Menú' }));
 
-    expect(screen.getAllByRole('button', { name: 'View in English' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'View in English' })).toHaveLength(1);
   });
 });
 
@@ -103,15 +105,15 @@ describe('Header brand and pause control', () => {
     expect(icon).toHaveAttribute('focusable', 'false');
   });
 
-  it('has a pause-animations toggle in the desktop and mobile bars, outside the menu', async () => {
+  it('has a pause-animations toggle in the bar, outside the menu', async () => {
     const user = userEvent.setup();
     renderHeader();
 
     const buttons = screen.getAllByRole('button', { name: 'Pausar animaciones' });
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
     for (const button of buttons) {
       expect(button).toHaveAttribute('aria-pressed', 'false');
-      // Icon-only below xl: the icon is decorative and the name stays "Pausar animaciones".
+      // Icon-only below md: the icon is decorative and the name stays "Pausar animaciones".
       expect(button.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     }
 
@@ -122,7 +124,7 @@ describe('Header brand and pause control', () => {
     }
     expect(window.localStorage.getItem(PAUSE_ANIMATIONS_KEY)).toBe('true');
 
-    await user.click(screen.getAllByRole('button', { name: 'Pausar animaciones' })[1]);
+    await user.click(screen.getAllByRole('button', { name: 'Pausar animaciones' })[0]);
 
     for (const button of screen.getAllByRole('button', { name: 'Pausar animaciones' })) {
       expect(button).toHaveAttribute('aria-pressed', 'false');
@@ -130,7 +132,7 @@ describe('Header brand and pause control', () => {
     expect(window.localStorage.getItem(PAUSE_ANIMATIONS_KEY)).toBe('false');
 
     await user.click(screen.getByRole('button', { name: 'Menú' }));
-    expect(screen.getAllByRole('button', { name: 'Pausar animaciones' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Pausar animaciones' })).toHaveLength(1);
   });
 
   it('shows the stored preference and names the toggle in English', () => {
@@ -139,7 +141,7 @@ describe('Header brand and pause control', () => {
     renderHeader();
 
     const buttons = screen.getAllByRole('button', { name: 'Pause animations' });
-    expect(buttons).toHaveLength(2);
+    expect(buttons).toHaveLength(1);
     for (const button of buttons) expect(button).toHaveAttribute('aria-pressed', 'true');
   });
 });
@@ -267,5 +269,47 @@ describe('Header mobile menu', () => {
     await user.tab();
     expect(screen.getByRole('link', { name: 'After the header' })).toHaveFocus();
     expectClosed();
+  });
+
+  it('closes when the window reaches 768 px (48rem), where the links are in the bar', async () => {
+    const queries = [];
+    vi.spyOn(window, 'matchMedia').mockImplementation((media) => {
+      const query = Object.assign(new EventTarget(), { media, matches: false });
+      queries.push(query);
+      return query;
+    });
+    const change = (matches) =>
+      act(() => {
+        for (const query of queries.filter(({ media }) => media === '(width >= 48rem)')) {
+          query.dispatchEvent(Object.assign(new Event('change'), { matches }));
+        }
+      });
+    const user = userEvent.setup();
+    renderHeader();
+    await user.click(menuButton());
+    change(false);
+    expectOpen();
+    change(true);
+    expectClosed();
+  });
+});
+
+describe('Header chapters', () => {
+  const labels = (nav) => within(nav).getAllByRole('link').map((link) => link.textContent);
+
+  it.each([
+    ['es', 'Principal', 'Menú', ['Trabajo', 'Trayectoria', 'Contacto']],
+    ['en', 'Main', 'Menu', ['Work', 'Background', 'Contact']],
+  ])('has the three chapters, and only them, in the bar and in the menu (%s)', async (lang, name, menu, chapters) => {
+    const user = userEvent.setup();
+    renderInLanguage(<Header />, lang);
+    expect(labels(screen.getByRole('navigation', { name }))).toEqual(chapters);
+
+    await user.click(screen.getByRole('button', { name: menu }));
+    const navs = screen.getAllByRole('navigation', { name });
+    expect(navs).toHaveLength(2);
+    for (const nav of navs) expect(labels(nav)).toEqual(chapters);
+    // The brand and the two copies of the chapters: "HABLEMOS" is gone.
+    expect(screen.getAllByRole('link')).toHaveLength(7);
   });
 });

@@ -501,8 +501,8 @@ Estados:
 
   - Decisiones: DD2 y DD3. Sin código todavía: plan entregado, a la espera del usuario.
   - Medido con un prototipo de la cabecera sobre el build actual, en Chromium y con las fuentes reales (el prototipo no está en el repo):
-    - C3: la barra completa, con el texto del botón de pausa, cabe desde 722 px en español y 665 px en inglés. Con una barra de desplazamiento de 17 px harían falta 739 px, así que cabe en `md` (768 px).
-    - Barra móvil: con un hueco de 1rem cabe desde 328 px; con 0.5rem, desde 320 px, justos.
+    - C3: la barra completa, con el texto del botón de pausa, cabe desde 722 px en español y 665 px en inglés. Con una barra de desplazamiento de 17 px harían falta 739 px, así que cabe en `md` (768 px). **Medida errónea, corregida en L61.**
+    - Barra móvil: con un hueco de 1rem cabe desde 328 px; con 0.5rem, desde 320 px, justos. **Medida errónea, corregida en L61.**
     - Hero: ya mide `100svh` en escritorio con la cabecera encima (800 px a 1280×800). Solo cambia `--site-header-height`, de 4.5rem a 4rem desde 1024 px.
     - Anclas sin margen de salto: la sección queda en 0 px y su título entre 68 y 96 px del borde superior (hoy, entre 76 y 160 px), a 375, 1280 y 1440 px.
     - Sin JavaScript, la página sale en blanco (corregido en A6).
@@ -523,7 +523,7 @@ Estados:
   >
   > Sigue con el flujo del revisor. Para si hay que cambiar alguna aserción que no esté en el diff aprobado y al terminar, con capturas a 375, 768, 1280 y 2560 px y del menú abierto. Sin push.
 
-  - Los 722/665 px se midieron con JetBrains Mono a 0.8125rem, sin mayúsculas, que es el estilo del botón de pausa del lab (`.site-header__pause`); el del Portfolio mide hoy 0.75rem, en Ryver Sans negrita, y pasa a ese estilo en el commit 3. Así que 768 sigue valiendo. Se repite la medida sobre la cabecera real.
+  - Los 722/665 px se midieron con JetBrains Mono a 0.8125rem, sin mayúsculas, que es el estilo del botón de pausa del lab (`.site-header__pause`); el del Portfolio mide hoy 0.75rem, en Ryver Sans negrita, y pasa a ese estilo en el commit 3. Así que 768 sigue valiendo (con el ajuste de L61: la medida de 722/665 px era errónea). Se repite la medida sobre la cabecera real.
   - Aserciones aprobadas para `Header.test.jsx` (las únicas existentes que cambian): enlaces «Trabajo» → `#proyectos`, «Trayectoria» → `#experiencia` y «Contacto» → `#contacto`, y en inglés «Work», «Background» y «Contact», en lugar de SOBRE MÍ, ABOUT, SKILLS y LET'S TALK; un selector de idioma y un botón de pausa en lugar de dos (`toHaveLength(1)`, y el índice `[1]` pasa a `[0]`); «Menú» en lugar de «Toggle menu». En `e2e/hero.spec.js`, los anchos pasan de 375, 1024 y 1280 a 320, 375, 768, 1024 y 1280.
   - Menú abierto: desplegable, no diálogo (sin trampa de foco ni bloqueo del scroll); panel opaco (`--color-bg`) debajo de la barra y por encima del hero.
   - Commits:
@@ -535,3 +535,20 @@ Estados:
     6. `docs: close the header redesign` (registro y lista A6 al día: alturas de la cabecera, C3, caja de 1280 px y P3)
   - El cierre al pasar de 768 px va en el commit 3 y no en el 2: en la cabecera actual el menú se usa hasta 1024 px.
   - Revisión del commit 1: CAMBIOS (2), aplicados: el tamaño del botón de pausa era el del lab, no el del Portfolio, y el ajuste 3 no estaba asignado a ningún commit. También se asignan A6 y el texto del `<noscript>`.
+- L61 (2026-12-22) Commits de la cabecera, 1 a 3:
+  - Commit 1: `d1caf33`. Commit 2: `3d628cb` (rojo y verde APROBADOS; 11 mutaciones, todas en rojo).
+  - Commit 3, rojo: CAMBIOS (4), aplicados: esperar a que el menú se cierre a 768 px antes de volver a 375, y comprobar el panel opaco, los márgenes del lab y la letra de los enlaces. Después, APROBADO.
+  - Decisiones que no estaban en el plan, con su alternativa:
+    - Escape se escucha en `document` y no en el botón y el panel: Safari no da el foco a un botón al pulsarlo.
+    - La salida del foco se detecta con `focusin` y no con `focusout`: cambiar de ventana o pasar a la interfaz del navegador no cierra el menú.
+    - El corte de 768 px se escribe `48rem`, en el CSS y en el hook, y no `768px`: la barra se mide en rem, y con una letra mayor en el navegador el corte crece con ella.
+    - Los dos `<nav>` (barra y menú) se llaman «Principal» / «Main» (textos nuevos, por revisar por el usuario); solo uno está visible cada vez.
+    - Los enlaces tienen también el grosor del botón de pausa (400), como el botón del lab.
+    - Botones de 2rem de alto (el del lab mide unos 31 px) y de 2.5rem en móvil.
+  - Corrección de la medida de L59: el prototipo no contaba el margen derecho. Con la cabecera real, la barra completa necesita unos 759 px en español, y con una barra de desplazamiento clásica (17 px) no cabía a 768 px sin comerse el margen; a 320 px, el botón del menú invadía el margen derecho. Arreglo:
+    - el hueco entre enlaces es `clamp(1.25rem, 2.5vw, 2rem)`: 20 px a 768 px y 32 px desde 1280 px. La barra cabe desde unos 735 px y el corte de 768 px se mantiene. Alternativa descartada: subir el corte a 800 px.
+    - el hueco entre las partes es el 1rem del lab en todos los anchos (el 0.5rem que se pensaba para móvil no hace falta);
+    - por debajo de 360 px, huecos de 0.25rem y botones ES/EN de 28 px de ancho.
+    - e2e nuevo: márgenes laterales y huecos de la barra en los cinco anchos, con sitio para la barra de desplazamiento (rojo APROBADO).
+  - Medido en la cabecera real, de 320 a 1300 px, de uno en uno, en ES y EN: el margen derecho es el del lab en todos los anchos.
+  - Commit 3, verde: 18 mutaciones de estilo y comportamiento en el navegador, todas en rojo salvo la del hueco de 1rem en móvil, que mostró que el 0.5rem sobraba.

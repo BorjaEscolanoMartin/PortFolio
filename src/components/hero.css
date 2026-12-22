@@ -1,14 +1,13 @@
 /*
  * Hero styles, adapted from lab-efectos (demos/hero-intro/hero.css at 695825b); not a
  * byte copy. Differences from the lab, listed in src/effects/LAB_ORIGIN.md: only the hero
- * rules (no body, *, a, .visually-hidden or .site-header rules: the Portfolio keeps its own
- * header and uses Tailwind's sr-only); colours and fonts come from the @theme in
+ * rules (no body, *, a or .visually-hidden rules: the Portfolio uses Tailwind's sr-only; the
+ * .site-header rules are adapted in header.css); colours and fonts come from the @theme in
  * src/index.css (--color-bg, --color-accent, --color-ink, --color-muted, --font-sans,
  * --font-mono) instead of the lab's brand variables; Ryver Sans keeps the Portfolio's
  * own @font-face rules; .hero sets the background, text colour and font the lab sets on
- * body; the eyebrow's dot is an aria-hidden span in Hero.jsx, not ::before content;
- * --site-header-height follows the Portfolio header (72 px from 1024 px). "NOTES.md" in
- * the comments is lab-efectos' NOTES.md.
+ * body; the eyebrow's dot is an aria-hidden span in Hero.jsx, not ::before content.
+ * "NOTES.md" in the comments is lab-efectos' NOTES.md.
  */
 @import '@fontsource/jetbrains-mono/400.css';
 
@@ -36,14 +35,8 @@
 }
 
 :root {
-  /*
-   * The header's height; the hero starts its content below it. Portfolio: its header is
-   * 64 px, and 72 px from 1024 px (the "HABLEMOS" button), instead of the lab's 4rem.
-   */
+  /* The header's height; the hero starts its content below it. */
   --site-header-height: 4rem;
-}
-@media (width >= 1024px) {
-  :root { --site-header-height: 4.5rem; }
 }
 
 /*

@@ -70,7 +70,9 @@ test('the language switch makes the line rotate the English words', async ({ pag
   await expect(word).toContainText('end-to-end', { timeout: 15_000 })
 })
 
-for (const width of [375, 1024, 1280]) {
+const HEADER_WIDTHS = [320, 375, 768, 1024, 1280]
+
+for (const width of HEADER_WIDTHS) {
   for (const lang of ['es', 'en']) {
     test(`no header control leaves the screen at ${width} px (${lang})`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 })
@@ -97,3 +99,140 @@ test('at 375 px the header pause button is named "Pausar animaciones"', async ({
   await page.goto(PAGE)
   await expect(page.getByRole('button', { name: 'Pausar animaciones' })).toBeVisible()
 })
+
+for (const width of HEADER_WIDTHS) {
+  for (const lang of ['es', 'en']) {
+    test(`header controls do not overlap and measure at least 24×24 px at ${width} px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(`/PortFolio/?lang=${lang}`)
+      await page.evaluate(() => document.fonts.ready)
+      const boxes = []
+      for (const control of await page.locator('header').locator('a, button').all()) {
+        if (!(await control.isVisible())) continue
+        const name = (await control.getAttribute('aria-label')) ?? (await control.innerText())
+        boxes.push({ name, ...(await control.boundingBox()) })
+      }
+      // Brand, pause, ES and EN, plus the menu button or the three links.
+      expect(boxes).toHaveLength(width < 768 ? 5 : 7)
+      for (const box of boxes) {
+        expect(box.width, `${box.name}: width`).toBeGreaterThanOrEqual(24)
+        expect(box.height, `${box.name}: height`).toBeGreaterThanOrEqual(24)
+      }
+      for (const [i, a] of boxes.entries()) {
+        for (const b of boxes.slice(i + 1)) {
+          const apart =
+            a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y
+          expect(apart, `${a.name} and ${b.name} do not overlap`).toBe(true)
+        }
+      }
+    })
+  }
+}
+
+for (const width of HEADER_WIDTHS) {
+  for (const lang of ['es', 'en']) {
+    test(`the header keeps its side margins and the gaps between its parts at ${width} px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(`/PortFolio/?lang=${lang}`)
+      await page.evaluate(() => document.fonts.ready)
+      const { left, right, gaps } = await page.locator('header').evaluate((header) => {
+        const parts = [...header.children].map((part) => part.getBoundingClientRect()).filter((box) => box.width > 0)
+        return {
+          left: parts[0].left,
+          right: innerWidth - parts.at(-1).right,
+          gaps: parts.slice(1).map((box, i) => box.left - parts[i].right),
+        }
+      })
+      // The lab's clamp(1rem, 4vw, 3rem).
+      const margin = Math.min(Math.max(16, width * 0.04), 48)
+      expect(left).toBeCloseTo(margin, 0)
+      expect(right).toBeCloseTo(margin, 0)
+      // Below 768 px there is one gap, between the brand and the controls: the lab's 16 px, or
+      // at least 4 px on phones under 360 px. From 768 px, two gaps of 16 px and room for a classic scrollbar (17 px), which the
+      // media query counts as part of the width.
+      const spare = gaps.reduce((sum, gap) => sum + gap, 0)
+      expect(spare).toBeGreaterThanOrEqual(width < 360 ? 4 : width < 768 ? 16 : 2 * 16 + 17)
+    })
+  }
+}
+
+test('the header lies over the hero, edge to edge, and scrolls away with the page', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto(PAGE)
+  const header = page.locator('header')
+  expect(await header.boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 64 })
+  expect((await hero(page).boundingBox()).y).toBe(0)
+  await expect(header).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  // The lab's side margins: clamp(1rem, 4vw, 3rem), 48 px here.
+  expect((await header.getByRole('link', { name: 'BEM_DEV' }).boundingBox()).x).toBe(48)
+  const languages = await header.getByRole('button', { name: 'View in English' }).locator('..').boundingBox()
+  expect(languages.x + languages.width).toBeCloseTo(1440 - 48, 0)
+  await page.evaluate(() => window.scrollTo({ top: 300, behavior: 'instant' }))
+  await expect.poll(async () => (await header.boundingBox()).y).toBe(-300)
+})
+
+test('the links and the pause text are in the bar from 768 px, and in the menu or hidden below', async ({ page }) => {
+  await page.goto(PAGE)
+  const pause = page.getByRole('button', { name: 'Pausar animaciones' })
+  const link = page.locator('header').getByRole('link', { name: 'Trabajo' })
+  const menu = page.getByRole('button', { name: 'Menú' })
+  await page.setViewportSize({ width: 768, height: 800 })
+  await expect(pause.getByText('Pausar animaciones')).toBeVisible()
+  await expect(link).toBeVisible()
+  await expect(menu).toBeHidden()
+  await page.setViewportSize({ width: 767, height: 800 })
+  await expect(pause).toBeVisible()
+  await expect(pause.getByText('Pausar animaciones')).toBeHidden()
+  await expect(link).toHaveCount(0)
+  await expect(menu).toBeVisible()
+})
+
+test('at 375 px the open menu covers the hero, without moving it, and closes from 768 px', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 })
+  await page.goto(PAGE)
+  await expect(covers(page)).toHaveCount(0, { timeout: 10_000 })
+  const menu = page.getByRole('button', { name: 'Menú' })
+  const before = await hero(page).boundingBox()
+  await menu.click()
+  await expect(menu).toHaveAttribute('aria-expanded', 'true')
+  for (const name of ['Trabajo', 'Trayectoria', 'Contacto']) {
+    const link = page.locator('header').getByRole('link', { name })
+    await expect(link).toBeVisible()
+    // Nothing of the hero is over the link: the topmost element at its center is the link.
+    expect(await link.evaluate((el) => {
+      const { left, top, width, height } = el.getBoundingClientRect()
+      return document.elementFromPoint(left + width / 2, top + height / 2) === el
+    }), name).toBe(true)
+  }
+  expect(await hero(page).boundingBox()).toEqual(before)
+  // Opaque (--color-bg): the giant name does not show through.
+  const panel = page.locator(`[id="${await menu.getAttribute('aria-controls')}"]`)
+  await expect(panel).toHaveCSS('background-color', 'rgb(11, 13, 9)')
+
+  // By its attribute: from 768 px the button is hidden and has no role. Checked there, before
+  // going back, or the change could be reported when the window is narrow again.
+  const menuButton = page.locator('header button[aria-controls]')
+  await page.setViewportSize({ width: 768, height: 800 })
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+})
+
+for (const width of [375, 1280]) {
+  test(`the links have the pause button's font and size, not forced to upper case, at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await page.goto(PAGE)
+    if (width < 768) await page.getByRole('button', { name: 'Menú' }).click()
+    const font = (locator) =>
+      locator.evaluate((el) => {
+        const { fontFamily, fontSize, fontWeight, textTransform } = getComputedStyle(el)
+        return { fontFamily, fontSize, fontWeight, textTransform }
+      })
+    const pauseFont = await font(page.getByRole('button', { name: 'Pausar animaciones' }))
+    expect(pauseFont.fontFamily).toMatch(/^"?JetBrains Mono"?,/)
+    expect(pauseFont.textTransform).toBe('none')
+    for (const name of ['Trabajo', 'Trayectoria', 'Contacto']) {
+      const link = page.locator('header').getByRole('link', { name })
+      await expect(link).toBeVisible()
+      expect(await font(link), name).toEqual(pauseFont)
+    }
+  })
+}

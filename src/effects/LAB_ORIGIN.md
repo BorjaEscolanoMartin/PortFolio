@@ -33,14 +33,19 @@ by the effect tests.
 ## Adapted, not copied
 
 - `src/components/hero.css` adapts `demos/hero-intro/hero.css`. Differences: only the
-  hero rules (no `body`, `*`, `a`, `.visually-hidden` or `.site-header` rules; the
-  Portfolio keeps its own header and uses Tailwind's `sr-only`); colours and fonts from
+  hero rules (no `body`, `*`, `a` or `.visually-hidden` rules, as the Portfolio uses
+  Tailwind's `sr-only`; the `.site-header` rules are in `header.css`); colours and fonts from
   the `@theme` in `src/index.css` instead of the lab's `--brand-*` variables; Ryver Sans
   keeps the Portfolio's own `@font-face` rules; `.hero` sets the background, text colour
   and font the lab sets on `body`; `.hero__button` adds `text-transform: uppercase`; no
-  `.hero__eyebrow::before` rule: the dot is an `aria-hidden` span in `Hero.jsx`. `--site-header-height` follows the
-  Portfolio header: 4rem, and 4.5rem from 1024 px, where it is 72 px. The hero is full
-  width, as in the lab (no `max-w-7xl`).
+  `.hero__eyebrow::before` rule: the dot is an `aria-hidden` span in `Hero.jsx`.
+  `--site-header-height` is the lab's 4rem. The hero is full width, as in the lab (no
+  `max-w-7xl`).
+- `src/components/header.css` and `Header.jsx` adapt the demo's `.site-header`: same
+  position over the hero, height, side margins, brand and pause button style. Added in the
+  Portfolio: the three links, the language switch, an icon in the pause button (alone below
+  768 px) and the mobile menu. The buttons are 2rem tall, and 2.5rem below 768 px; under
+  360 px the gaps are 0.25rem and the ES/EN buttons narrower, so the bar fits at 320 px.
 - `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
   texts from `src/i18n/ui.jsx`.
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
