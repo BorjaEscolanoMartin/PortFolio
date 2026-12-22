@@ -27,7 +27,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 
 - P2. En el lab, en la misma sesión que P1: añadir a `src/effects/block-reveal/block-reveal.test.ts` un test con el disparador por defecto: llamar a `play()`, dejar que se resuelvan las fuentes y comprobar que no hay revelación hasta entrar en el viewport; su mutación: quitar `if (!manual) return;` de `play()` (L13). Después, volver a copiar `block-reveal.test.ts` (y `block-reveal.ts` si cambia) y actualizar sus md5 en `LAB_ORIGIN.md` (L21).
 
-- P3. La cabecera fija mide 72 px desde 1024 px y tapa 8 px de las demás secciones (anotado por el usuario en L39). Antes del commit 11 era por `<main>` con `pt-16` (64 px). Desde 1be498f `<main>` ya no tiene `pt-16` y el hero deja su propio sitio, así que la causa actual está en los saltos a anclas: `scroll-mt-16` (64 px) en `#sobre-mi`, `#competencias` y `#experiencia` (`src/pages/Home.jsx`), y aún menos sitio en `#proyectos` (`-scroll-mt-4`) y `#contacto` (`scroll-mt-2`). Se revisa con el rediseño de la cabecera o de esas secciones.
+- P3. La cabecera fija mide 72 px desde 1024 px y tapa 8 px de las demás secciones (anotado por el usuario en L39). Antes del commit 11 era por `<main>` con `pt-16` (64 px). Desde 1be498f `<main>` ya no tiene `pt-16` y el hero deja su propio sitio, así que la causa actual está en los saltos a anclas: `scroll-mt-16` (64 px) en `#sobre-mi`, `#competencias` y `#experiencia` (`src/pages/Home.jsx`), y aún menos sitio en `#proyectos` (`-scroll-mt-4`) y `#contacto` (`scroll-mt-2`). Se revisa con el rediseño de la cabecera o de esas secciones. **Decidido en L59 (DD2), sin aplicar todavía**: la cabecera deja de ser fija y se quita el margen de salto de las cinco secciones.
 
 ## Cambios de alcance sobre el plan aprobado
 
@@ -35,7 +35,7 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 
 - C2. Textos del hero (punto 8). El commit 8 solo añade claves: `hero.titleParts` (en lugar de cambiar `hero.title`), `hero.portraitAlt` (en lugar de cambiar `hero.photoAlt`), `hero.linePrefix`, `hero.words`, `hero.lineSentence`, `hero.credential` y `nav.pauseAnimations`. El texto de la línea superior ya existe (`hero.available`). Las claves antiguas (`title`, `photoAlt`, `scrollDown`, `followMe`, `goToContact`, `subtitle`, `description`) se quitan en el commit 11, junto con el marcado, y `portraitAlt` conserva ese nombre. Motivo: cambiarlas o quitarlas ahora cambiaría `Hero.test.jsx` antes de su parada del commit 11. Alternativa descartada: cambiar `title`/`photoAlt` en el commit 8 y tocar ya `Hero.test.jsx`. Los nombres de enlace `/github`, `/linkedin` y `/email` son iguales en los dos idiomas: van en el marcado del Hero (commit 11), no en `ui.jsx`, aunque el punto 8 los listaba entre los textos. Se le comunica al usuario en la parada de las traducciones.
 
-- C3 (provisional). Botón de pausa en la cabecera, por encima de `xl` (1280 px): icono y texto; por debajo, solo el icono. Se revisa cuando la cabecera pase a los tres capítulos (Trabajo, Trayectoria, Contacto), sin «HABLEMOS». Lo definitivo, decidido por el usuario: el botón está siempre visible en la cabecera y nunca dentro del menú móvil; en móvil, solo el icono de pausa/reproducir, con el nombre accesible «Pausar animaciones» y `aria-pressed` (L33).
+- C3 (provisional). Botón de pausa en la cabecera, por encima de `xl` (1280 px): icono y texto; por debajo, solo el icono. Se revisa cuando la cabecera pase a los tres capítulos (Trabajo, Trayectoria, Contacto), sin «HABLEMOS». Lo definitivo, decidido por el usuario: el botón está siempre visible en la cabecera y nunca dentro del menú móvil; en móvil, solo el icono de pausa/reproducir, con el nombre accesible «Pausar animaciones» y `aria-pressed` (L33). **Revisada en L59 y aprobada en L60, sin aplicar todavía**: icono y texto desde `md` (768 px); por debajo, solo el icono.
 
 - C4 (aprobado por el usuario en L39; aplicado en 1be498f). Fondo del hero. Antes del commit 11 el hero iba dentro de un contenedor de `Home.jsx` con `fondo.webp` de fondo y un degradado hacia abajo. El hero del lab se pinta sobre `#0b0d09` (el mismo color que usa code-trail para su capa) con su resplandor y su grano, sin imagen de fondo. Propuesta: el hero lleva su propio fondo `var(--color-bg)` y se quita ese contenedor de `Home.jsx`, así que `fondo.webp` deja de usarse. Alternativa: conservar el contenedor con `fondo.webp` detrás de un hero transparente, que ya no coincide con el lab y deja la capa de code-trail de otro color que la página.
 - C5 (usuario, al aprobar el grupo 8–11). Commit pequeño nuevo en el grupo 12–14, el primero: el «●» antes de «Disponible…» va en un `<span aria-hidden="true">` para que los lectores de pantalla no lo lean, con su test (el nombre accesible del antetítulo no incluye el «●»). En el lab lo pone `.hero__eyebrow::before`; esa regla sale de `hero.css` y la diferencia se anota en `LAB_ORIGIN.md`.
@@ -43,7 +43,9 @@ Estado: **aprobado el 2026-12-20**. Este documento es el registro que lee el rev
 ## Decisiones de diseño
 
 - DD1 (usuario, 2026-12-20). El rediseño es a ancho completo: «la web pasa a ocupar toda la pantalla, se quita el max-w-7xl»; «Primero el hero: ancho completo». El hero va a sangre, de borde a borde de la ventana, y las demás secciones se quedan en su contenedor de 1280 px hasta su rediseño. `hero.css` queda lo más parecido posible al del lab, cuya maquetación se revisó a ojo en viewports reales de hasta 2560 px. Lo único que se adapta es la altura de la cabecera del Portfolio (72 px desde 1024 px) en lugar de los 4rem del lab.
-- Pendiente P3 (también en «Pendientes»): la cabecera mide 72 px desde 1024 px y tapa 8 px de las demás secciones; ya pasaba antes de este rediseño.
+- Pendiente P3 (también en «Pendientes»): la cabecera mide 72 px desde 1024 px y tapa 8 px de las demás secciones; ya pasaba antes de este rediseño. Decidido en DD2.
+- DD2 (usuario, 2026-12-22; L59). Cabecera nueva: a ancho completo, transparente, encima del hero y con los márgenes de la cabecera del lab. No es fija: se va con el scroll. Contenido: marca (icono + BEM_DEV) · Trabajo · Trayectoria · Contacto · Pausar animaciones · ES/EN, sin «HABLEMOS». Destinos provisionales: `#proyectos`, `#experiencia` y `#contacto`. En móvil, la pausa (solo icono) y el idioma siempre visibles, fuera del menú; los tres enlaces, en el menú. Consecuencias: el hero vuelve a los 4rem de cabecera del lab en todos los anchos (deja de aplicarse la adaptación de 72 px de DD1) y se quita el margen de salto de las anclas (P3).
+- DD3 (usuario, 2026-12-22; L59). Cada capítulo lleva su propia navegación. La barra del capítulo Trabajo incluirá también «Pausar animaciones», con la misma preferencia guardada (`portfolio-pause-animations`, a través de `PauseAnimationsProvider`).
 
 ## Forma de trabajar
 
@@ -210,7 +212,7 @@ Estados:
 - [ ] Pausado (botón pulsado y al recargar): todo aparece en su estado final, la palabra quieta y la estela parada.
 - [ ] Movimiento reducido (sistema o DevTools): sin entrada, ni rotación, ni estela; todo visible.
 - [ ] Cambio de idioma a mitad de la entrada y después: la palabra pasa a la lista del idioma sin saltos.
-- [ ] Sin JavaScript: el hero se ve entero (la marca no se pone).
+- [ ] Sin JavaScript: la página sale en blanco, sin cabecera ni hero (`#root` vacío; comprobado en L59). Lo que decía aquí, que el hero se ve entero, vale para el lab, que es HTML estático, y no para el Portfolio.
 
 ## Registro
 
@@ -468,3 +470,68 @@ Estados:
   - `CLAUDE.md` (no versionado): `test:e2e`; el `@theme` y la regla de nombres `--color-*` / `--text-*`; el icono de marca en línea y los favicons; los dos proyectos de Vitest y `e2e/`; sección Motion nueva; quitada la referencia a las filas de iconos del hero.
   - Lista de revisión visual (A6), en su propio apartado del plan.
   - Revisión: CAMBIOS (5, de documentación), aplicados. README: `motion/` en el árbol. CLAUDE.md: `heroCode.ts` en Data y en Motion como copia del lab, y Key Notes ya no limita TypeScript a datos e i18n. A6: con movimiento reducido tampoco hay estela, y el punto del `100vw` se refiere al tamaño del nombre y a algunos anchos, no al hero entero.
+- L58 (2026-12-21) El usuario, al cerrar el grupo 15–16:
+  > Sí: añade el humo e2e al CI (paso con npx playwright install --with-deps chromium, build y los 10 tests), en un commit propio. No juntes 7f8b390 y e7a49db: se quedan como están.
+  >
+  > Añade a la sección "Review workflow" de CLAUDE.md: el revisor ejecuta él mismo lint, typecheck y la suite sobre el contenido exacto del commit (lo preparado con git add), sin fiarse de la salida que recibe; si alguna falla, el veredicto es CAMBIOS. Anota en el registro del plan que el revisor aprobó 7f8b390 con el lint en rojo.
+  >
+  > Después para: voy a hacer la revisión visual.
+
+  - Anotación pedida por el usuario: el revisor aprobó `7f8b390` con el lint en rojo.
+  - Versión del agente (no verificable desde el repo, que solo muestra que entre `7f8b390` y `e7a49db` cambia una línea): el revisor dio APROBADO con lint 0 y 10 de 10 en e2e, pero sobre el árbol de antes de mi último cambio. Después, al aplicar sus notas (el título del test de la pausa), metí el apóstrofo y hice el commit sin volver a pasar por el revisor y sin que pasara lint. Así que el revisor no vio el contenido exacto del commit: aprobó algo distinto de lo que entró (`git diff 7f8b390 e7a49db`: 1 línea). Para tenerlo presente:
+    - el revisor revisa el contenido exacto que va al commit, como pide la regla nueva;
+    - cualquier cambio después de un APROBADO, aunque sea una nota que no bloquea, vuelve a pasar por el revisor;
+    - el commit solo se hace si las comprobaciones pasan.
+  - `7f8b390` y `e7a49db` se quedan como están.
+  - CLAUDE.md, «Review workflow»: antes de un commit, el revisor ejecuta él mismo lint, typecheck y la suite sobre lo preparado con `git add`, sin fiarse de la salida que recibe; si algo falla, CAMBIOS.
+  - CI: después de Build, un paso «Install Playwright Chromium» (`npx playwright install --with-deps chromium`) y otro «E2E smoke» (`npm run test:e2e`, que construye otra vez y sirve `/PortFolio/`). En local, con `CI=true`, pasan 10 de 10. En GitHub Actions no se ha ejecutado: no hay push.
+  - Revisión del commit del CI (el revisor ejecutó lint, typecheck, la suite y el e2e sobre lo preparado con `git add`): CAMBIOS. El README decía que el CI ejecuta lint, tipos, tests y build; ahora añade la prueba de humo e2e, en el mismo commit. También en CLAUDE.md, que no está versionado.
+  - Revisión de nuevo, sobre lo preparado (lint 0, typecheck 0, suite con 36 ficheros y 304 tests, e2e con CI=true 10 de 10): APROBADO. Commit `1c85db8 ci: run the e2e smoke test`. Esta entrada va en el siguiente commit de docs.
+- L59 (2026-12-22) El usuario, tras la revisión visual:
+  > Revisión visual del hero: bien, salvo la cabecera, que sigue siendo la antigua. La cambiamos ya por la diseñada:
+  > - A ancho completo, transparente, encima del hero y con los márgenes de la cabecera del lab. No es fija: se va con el scroll, como en el lab.
+  > - Marca (icono + BEM_DEV) · Trabajo · Trayectoria · Contacto · Pausar animaciones · ES/EN. Sin «HABLEMOS».
+  > - Destinos provisionales: Trabajo → #proyectos, Trayectoria → #experiencia, Contacto → #contacto. Inglés: propón los textos y los reviso.
+  > - Móvil: el botón de pausa (solo icono) y el idioma siempre visibles, fuera del menú; los tres enlaces, en el menú.
+  > - Al dejar de ser fija, revisa la altura del hero (la cabecera va encima de él, como en el lab) y quita el margen de salto de las anclas: resuelve P3.
+  > - Revisa C3: desde qué ancho cabe el texto del botón de pausa.
+  > - Anota en el plan como decisión: cada capítulo lleva su propia navegación, y la barra del capítulo Trabajo incluirá también «Pausar animaciones» con la misma preferencia guardada.
+  >
+  > Antes de escribir código, dame el plan: el menú móvil abierto sobre el hero y su accesibilidad, qué pasa sin JavaScript, los commits y el diff de las aserciones de Header.test.jsx y del humo e2e que tendrían que cambiar (las decido yo). Añade las decisiones al plan, junto con L58. Para ahí.
+
+  - Decisiones: DD2 y DD3. Sin código todavía: plan entregado, a la espera del usuario.
+  - Medido con un prototipo de la cabecera sobre el build actual, en Chromium y con las fuentes reales (el prototipo no está en el repo):
+    - C3: la barra completa, con el texto del botón de pausa, cabe desde 722 px en español y 665 px en inglés. Con una barra de desplazamiento de 17 px harían falta 739 px, así que cabe en `md` (768 px).
+    - Barra móvil: con un hueco de 1rem cabe desde 328 px; con 0.5rem, desde 320 px, justos.
+    - Hero: ya mide `100svh` en escritorio con la cabecera encima (800 px a 1280×800). Solo cambia `--site-header-height`, de 4.5rem a 4rem desde 1024 px.
+    - Anclas sin margen de salto: la sección queda en 0 px y su título entre 68 y 96 px del borde superior (hoy, entre 76 y 160 px), a 375, 1280 y 1440 px.
+    - Sin JavaScript, la página sale en blanco (corregido en A6).
+  - Propuestas pendientes de aprobar: C3 desde 768 px, con el menú por debajo de ese mismo ancho; textos en inglés «Work», «Background» y «Contact»; nombre del botón del menú «Menú» / «Menu» en lugar de «Toggle menu»; un `<noscript>`; y el diff de las aserciones.
+- L60 (2026-12-22) El usuario aprueba el plan de la cabecera:
+  > Plan de la cabecera aprobado, incluido el diff de aserciones de Header.test.jsx y los anchos del e2e.
+  >
+  > Decisiones:
+  > - «Background» para Trayectoria. El <noscript>: sí.
+  > - Los tres enlaces en JetBrains Mono, sin mayúsculas forzadas, con el mismo tamaño que el botón de pausa. Si los 722/665 px se midieron con otra letra, vuelve a medir y dime si 768 sigue valiendo.
+  >
+  > Ajustes:
+  > 1. Parte el commit 2 en dos: primero «fix(header): accessible mobile menu» sobre la cabecera actual (nombre Menú/Menu, aria-expanded, aria-controls, hidden, Escape con vuelta del foco); después la barra nueva.
+  > 2. El menú se cierra también al tocar fuera, cuando el foco sale del botón y del panel, y al pasar de 768 px. Con sus tests.
+  > 3. e2e: a 320, 375, 768, 1024 y 1280 px, los controles visibles de la cabecera no se solapan entre sí, y cada uno (también ES y EN) mide al menos 24×24 px.
+  > 4. Un test de que siguen existiendo los seis ids de sección (inicio, sobre-mi, competencias, experiencia, proyectos, contacto).
+  > 5. Actualiza lo que quede desfasado: el comentario de App.jsx («under the fixed header»), los de hero.css y LAB_ORIGIN.md sobre los 72 px, y las claves de nav en ui.jsx que ya no use nadie.
+  >
+  > Sigue con el flujo del revisor. Para si hay que cambiar alguna aserción que no esté en el diff aprobado y al terminar, con capturas a 375, 768, 1280 y 2560 px y del menú abierto. Sin push.
+
+  - Los 722/665 px se midieron con JetBrains Mono a 0.8125rem, sin mayúsculas, que es el estilo del botón de pausa del lab (`.site-header__pause`); el del Portfolio mide hoy 0.75rem, en Ryver Sans negrita, y pasa a ese estilo en el commit 3. Así que 768 sigue valiendo. Se repite la medida sobre la cabecera real.
+  - Aserciones aprobadas para `Header.test.jsx` (las únicas existentes que cambian): enlaces «Trabajo» → `#proyectos`, «Trayectoria» → `#experiencia` y «Contacto» → `#contacto`, y en inglés «Work», «Background» y «Contact», en lugar de SOBRE MÍ, ABOUT, SKILLS y LET'S TALK; un selector de idioma y un botón de pausa en lugar de dos (`toHaveLength(1)`, y el índice `[1]` pasa a `[0]`); «Menú» en lugar de «Toggle menu». En `e2e/hero.spec.js`, los anchos pasan de 375, 1024 y 1280 a 320, 375, 768, 1024 y 1280.
+  - Menú abierto: desplegable, no diálogo (sin trampa de foco ni bloqueo del scroll); panel opaco (`--color-bg`) debajo de la barra y por encima del hero.
+  - Commits:
+    1. `docs: record the header decisions` (L58–L60, DD2, DD3)
+    2. `fix(header): accessible mobile menu` (cabecera actual: nombre, `aria-expanded`, `aria-controls`, `hidden`, Escape, toque fuera y salida del foco)
+    3. `feat(header): full-width header over the hero` (barra, enlaces, botón de pausa con el estilo del lab, C3, hero a 4rem, cierre del menú al pasar de 768 px, claves de `nav` sin uso, comentarios y `LAB_ORIGIN.md`; e2e: los cinco anchos, sin solapes y 24×24 px como mínimo, también ES y EN)
+    4. `fix(layout): drop the anchor scroll margins` (P3, con el test de los seis ids)
+    5. `feat(html): add a noscript fallback` (en español, como `index.html`: nombre, puesto, aviso de que hace falta JavaScript y enlaces al CV, GitHub y LinkedIn; y corregir el comentario de `index.html` que dice que sin JavaScript se ve todo)
+    6. `docs: close the header redesign` (registro y lista A6 al día: alturas de la cabecera, C3, caja de 1280 px y P3)
+  - El cierre al pasar de 768 px va en el commit 3 y no en el 2: en la cabecera actual el menú se usa hasta 1024 px.
+  - Revisión del commit 1: CAMBIOS (2), aplicados: el tamaño del botón de pausa era el del lab, no el del Portfolio, y el ajuste 3 no estaba asignado a ningún commit. También se asignan A6 y el texto del `<noscript>`.
