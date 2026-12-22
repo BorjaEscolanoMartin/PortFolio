@@ -22,6 +22,7 @@ export const ui = {
       contact: 'CONTACTO',
       cta: 'HABLEMOS',
       pauseAnimations: 'Pausar animaciones',
+      menu: 'Menú',
     },
     hero: {
       available: 'Disponible para incorporación inmediata',
@@ -127,6 +128,7 @@ Un saludo.`,
       contact: 'CONTACT',
       cta: "LET'S TALK",
       pauseAnimations: 'Pause animations',
+      menu: 'Menu',
     },
     hero: {
       available: 'Available to start immediately',
