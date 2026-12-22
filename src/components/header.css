@@ -1,0 +1,113 @@
+/*
+ * Header, adapted from the .site-header rules of lab-efectos (demos/hero-intro/hero.css at
+ * 695825b): laid over the top of the hero, transparent, with the lab's height and margins,
+ * and not fixed, so it scrolls away with the page. The Portfolio adds the links, the
+ * language switch and the mobile menu. Everything fits in one row from 768 px (48rem, as the sizes are in rem; measured:
+ * 735 px in Spanish, plus a scrollbar); below that the links go in the menu and the pause
+ * button shows only its icon (plan C3 and DD2). --site-header-height is in hero.css.
+ */
+.site-header {
+  /* The buttons' height, shared so they line up. */
+  --control-height: 2.5rem;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: var(--site-header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  color: var(--color-ink);
+}
+.site-header :is(a, button) { transition: color 150ms, border-color 150ms; }
+.site-header :is(a, button):hover { color: var(--color-accent); }
+.site-header :is(a, button):focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+.site-header__brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  font: 900 1.125rem/1 var(--font-sans);
+  letter-spacing: 0.02em;
+}
+/* Fixed size, so the icon takes its place before anything paints. */
+.site-header__icon { flex: none; width: 1.75rem; height: 1.75rem; }
+
+/* The links and the pause button's text: same font and size (plan L60). */
+.site-header__nav,
+.site-header__menu,
+.site-header__pause {
+  font: 400 0.8125rem/1 var(--font-mono);
+  /* Whole-pixel advances would change its width with the size (see the lab's NOTES.md). */
+  text-rendering: geometricPrecision;
+}
+/* Closer together near 768 px, where the row just fits. */
+.site-header__nav { display: none; gap: clamp(1.25rem, 2.5vw, 2rem); }
+.site-header__nav a { padding: 0.5rem 0; }
+
+.site-header__controls { flex: none; display: flex; align-items: center; gap: 0.5rem; }
+.site-header__pause,
+.site-header__menu-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-width: var(--control-height);
+  height: var(--control-height);
+  cursor: pointer;
+}
+.site-header__pause { border: 1px solid rgb(236 236 230 / 0.3); border-radius: 999px; }
+.site-header__pause[aria-pressed='true'] { border-color: var(--color-accent); color: var(--color-accent); }
+.site-header__pause-text { display: none; }
+
+.site-header__languages {
+  display: flex;
+  padding: 2px;
+  border: 1px solid rgb(236 236 230 / 0.3);
+  border-radius: 999px;
+}
+.site-header__languages button {
+  /* The switch is as tall as the other buttons: less its padding and border. */
+  height: calc(var(--control-height) - 6px);
+  min-width: 2.125rem;
+  border-radius: 999px;
+  font: 700 0.75rem/1 var(--font-sans);
+  cursor: pointer;
+}
+.site-header__languages button[aria-pressed='true'] { background: var(--color-accent); color: var(--color-bg); }
+
+/* Over the hero, right below the bar, and opaque: the giant name is behind it. */
+.site-header__menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  display: grid;
+  padding: 0.5rem clamp(1rem, 4vw, 3rem) 1rem;
+  background: var(--color-bg);
+  border-bottom: 1px solid rgb(236 236 230 / 0.3);
+}
+.site-header__menu[hidden] { display: none; }
+.site-header__menu a { padding: 1rem 0; }
+
+/* The narrowest phones (320 px): closer and narrower controls, so the side margin stays. */
+@media (width < 22.5rem) {
+  .site-header { gap: 0.25rem; }
+  .site-header__controls { gap: 0.25rem; }
+  .site-header__languages button { min-width: 1.75rem; }
+}
+
+/* Same cut as WIDE_HEADER in useMobileMenu.js. */
+@media (width >= 48rem) {
+  .site-header { --control-height: 2rem; }
+  .site-header__nav { display: flex; }
+  .site-header__pause { padding: 0 0.875rem; }
+  .site-header__pause-text { display: inline; }
+  .site-header__menu-button,
+  .site-header__menu { display: none; }
+}

@@ -1,0 +1,367 @@
+/*
+ * Hero styles, adapted from lab-efectos (demos/hero-intro/hero.css at 695825b); not a
+ * byte copy. Differences from the lab, listed in src/effects/LAB_ORIGIN.md: only the hero
+ * rules (no body, *, a or .visually-hidden rules: the Portfolio uses Tailwind's sr-only; the
+ * .site-header rules are adapted in header.css); colours and fonts come from the @theme in
+ * src/index.css (--color-bg, --color-accent, --color-ink, --color-muted, --font-sans,
+ * --font-mono) instead of the lab's brand variables; Ryver Sans keeps the Portfolio's
+ * own @font-face rules; .hero sets the background, text colour and font the lab sets on
+ * body; the eyebrow's dot is an aria-hidden span in Hero.jsx, not ::before content.
+ * "NOTES.md" in the comments is lab-efectos' NOTES.md.
+ */
+@import '@fontsource/jetbrains-mono/400.css';
+
+/*
+ * Fallbacks for JetBrains Mono (0.6 em per character), each scaled to that advance with
+ * size-adjust, so the text keeps its width when the web font arrives. local() takes the full
+ * name and the PostScript name. Noto Sans Mono, Liberation Mono and Courier New already
+ * advance 0.6 em and need none (see NOTES.md).
+ */
+@font-face {
+  font-family: 'JetBrains Mono fallback DejaVu';
+  src: local('DejaVu Sans Mono'), local('DejaVuSansMono');
+  size-adjust: 99.65%;
+}
+@font-face {
+  font-family: 'JetBrains Mono fallback Consolas';
+  /* Its full name and its PostScript name are both 'Consolas'. */
+  src: local('Consolas');
+  size-adjust: 109.13%;
+}
+@font-face {
+  font-family: 'JetBrains Mono fallback Menlo';
+  src: local('Menlo Regular'), local('Menlo-Regular');
+  size-adjust: 99.65%;
+}
+
+:root {
+  /* The header's height; the hero starts its content below it. */
+  --site-header-height: 4rem;
+}
+
+/*
+ * While the head script's mark is on, the entry's pieces are hidden without leaving the
+ * layout (never display: none), so the name can measure its lines and nothing jumps.
+ */
+[data-hero-intro-pending] :is([data-hero-glow], [data-hero-name], [data-hero-figure], [data-hero-text]) {
+  opacity: 0;
+}
+
+/*
+ * Hero (direction A): the giant name in a band across the top, the text block right below
+ * it on the left, and the figure in front of the name with its center at 75 % of the
+ * width (see NOTES.md).
+ */
+.hero {
+  /* Side margin of the page; the name starts on it and fills the width between them. */
+  --hero-gutter: clamp(1rem, 4vw, 3rem);
+  /*
+   * The figure's size, here so the text block can end before it: the photo's aspect ratio
+   * (its width and height attributes) and its height.
+   */
+  --figure-ratio: calc(1200 / 2344);
+  /*
+   * 88svh, but never so tall that the text block (which ends before the figure) gets
+   * narrower than 13em of the title at its 2.25rem minimum: the second term is the height
+   * at which the block's max-width is exactly that (see NOTES.md).
+   */
+  --figure-height: clamp(
+    26rem,
+    min(88svh, (75vw - var(--hero-gutter) - 1.5rem - 13 * 2.25rem) * 2 / var(--figure-ratio)),
+    80rem
+  );
+  /*
+   * 0.232 makes "BEM_DEV" span the usable width (measured with Ryver Sans Black); on
+   * desktop the name takes 96 % of it, so the hero fits short screens (see NOTES.md).
+   */
+  --hero-name-full-size: calc((100vw - 2 * var(--hero-gutter)) * 0.232);
+  --hero-name-size: calc(var(--hero-name-full-size) * 0.96);
+  /* Gap below the name's line box (see .hero__content). */
+  --hero-name-gap: calc(var(--hero-name-size) * 0.03 + 2rem);
+  --hero-pad-top: calc(var(--site-header-height) + clamp(0.25rem, 1vw, 1rem));
+  /* Also bounded by the height: short screens give the text block room (see NOTES.md). */
+  --hero-pad-bottom: clamp(1.5rem, min(5vw, 6.3svh), 5rem);
+  /* Sizes of the text block's small elements, shared with the height left for the block. */
+  --hero-small-size: clamp(0.8125rem, 0.9vw, 1.0625rem);
+  --hero-action-size: clamp(0.875rem, 0.95vw, 1.125rem);
+  /* Set on body in the lab: the Portfolio's body keeps its own (see the header comment). */
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 400 1rem/1.5 var(--font-sans);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  /*
+   * At least the first screen (the header is laid over it, not added to it), and taller
+   * when the name and the text do not fit: nothing may overlap the name.
+   */
+  min-height: 100svh;
+  padding: var(--hero-pad-top) var(--hero-gutter) var(--hero-pad-bottom);
+}
+
+/* Grain over the whole hero, below the content. */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero__glow {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 60% at 75% 60%, rgb(163 230 53 / 0.22), transparent 70%),
+    radial-gradient(ellipse 35% 35% at 20% 85%, rgb(163 230 53 / 0.07), transparent 70%);
+}
+
+.hero__content {
+  position: relative;
+  z-index: 2;
+  grid-column: 1 / -1;
+  /*
+   * Ends 1.5rem before the figure's left edge, so its box never covers the figure and
+   * code-trail gets the pointer over the whole photo. 100 % is the hero's content width;
+   * the figure's left edge is measured from the hero's padding edge, one gutter before it.
+   */
+  max-width: calc(75% + var(--hero-gutter) / 2 - var(--figure-height) * var(--figure-ratio) / 2 - 1.5rem);
+  /* The row below the name, right under it: what is left of the height stays below the text. */
+  grid-row: 2;
+  align-self: start;
+  display: grid;
+  gap: clamp(1.25rem, 1.6vw, 2rem);
+  justify-items: start;
+  /*
+   * Gap below the name's line box: the "_" hangs about 0.022em below it (line-height 0.8),
+   * so 0.03em covers it and 2rem is left between the ink and the text.
+   */
+  padding-top: var(--hero-name-gap);
+}
+
+.hero__eyebrow {
+  margin: 0;
+  font: 400 var(--hero-small-size)/1.4 var(--font-mono);
+  /* Whole-pixel advances would change its width with the size (see NOTES.md). */
+  text-rendering: geometricPrecision;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.hero__title {
+  margin: 0;
+  font: 700 clamp(2.25rem, 4vw, 5.5rem) / 1.05 var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+.hero__line {
+  margin: 0;
+  font: 500 clamp(1.25rem, 1.8vw, 2.5rem) / 1.3 var(--font-sans);
+  color: var(--color-ink);
+}
+.hero__line [data-word-rotate-word] { color: var(--color-accent); }
+/* Block cursor: a filled box as tall as the text, right after the word. */
+.hero__line [data-word-rotate-cursor] {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.08em;
+  vertical-align: -0.12em;
+  background: var(--color-accent);
+}
+
+.hero__credential {
+  margin: 0;
+  font: 400 var(--hero-small-size)/1.5 var(--font-mono);
+  /* Whole-pixel advances would change its width with the size (see NOTES.md). */
+  text-rendering: geometricPrecision;
+  color: var(--color-muted);
+  letter-spacing: 0.04em;
+}
+
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.hero__button {
+  display: inline-block;
+  padding: 0.875rem 1.25rem;
+  font: 700 var(--hero-action-size)/1 var(--font-sans);
+  letter-spacing: 0.06em;
+  /* Portfolio: upper case from CSS, so the accessible names stay "Ver proyectos"/"Descargar CV" (plan 11.6). */
+  text-transform: uppercase;
+  text-decoration: none;
+  border: 1px solid rgb(236 236 230 / 0.35);
+}
+.hero__button--primary { background: var(--color-accent); color: var(--color-bg); border-color: var(--color-accent); }
+
+.hero__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font: 400 var(--hero-action-size)/1.5 var(--font-mono);
+  /* Whole-pixel advances would change its width with the size (see NOTES.md). */
+  text-rendering: geometricPrecision;
+}
+.hero__links a { color: var(--color-muted); text-decoration: none; }
+.hero__links a:hover { color: var(--color-accent); }
+
+/* The name and the figure are placed on the hero's grid directly. */
+.hero__visual { display: contents; }
+
+.hero__name {
+  position: relative;
+  z-index: 0;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: start;
+  margin: 0;
+  font: 900 var(--hero-name-size) / 0.8 var(--font-sans);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--color-accent);
+  --block-reveal-cover: var(--color-accent);
+}
+
+/*
+ * On the bottom edge, as tall as most of the visible height, with its center at 75 % of the
+ * width. Placed with left and width, never a transform: the entry animates the figure's
+ * transform and its destroy() writes `translate: none`.
+ */
+.hero__figure {
+  position: absolute;
+  z-index: 1;
+  left: calc(75% - var(--figure-height) * var(--figure-ratio) / 2);
+  bottom: 0;
+  width: calc(var(--figure-height) * var(--figure-ratio));
+  height: var(--figure-height);
+}
+/* The intrinsic size (width/height attributes) gives the box before the photo loads. */
+.hero__figure img { display: block; width: auto; height: 100%; }
+
+/*
+ * Desktop: the title, the animated line and the gap between the text block's elements
+ * grow with the height left for the block, so it fills the first screen (see NOTES.md).
+ * That height is the screen minus the hero's top padding, the name's line box, the gap
+ * below it, the bottom padding, the elements whose size does not depend on it (eyebrow
+ * and credential: 1.4 + 1.5 lines of the small size; buttons: one line, 1.75rem of
+ * padding and 2px of border; links: 1.5 lines) and 1.75rem left over.
+ *
+ * The title's size is the one it has in two lines: the room shared out as title
+ * 2 × 1.05 × u, line 1.3 × 0.5u and five gaps of 0.3u (4.25u in all), at least 2.25rem
+ * and capped so "Desarrollador Full-Stack ·" (about 12.5em) fits the block. At that size
+ * it goes in one line when the whole title (22.2em measured, 22.6em with a margin) fits
+ * the block too; the room its second line would take then goes to the line and the gaps.
+ */
+/* Same cut as the stacked layout below: 860px (see NOTES.md). */
+@media (width >= 860px) {
+  .hero {
+    --hero-text-fixed: calc(2.9 * var(--hero-small-size) + 2.5 * var(--hero-action-size) + 1.75rem + 2px);
+    --hero-text-room: calc(
+      100svh - var(--hero-pad-top) - 0.8 * var(--hero-name-size) - var(--hero-name-gap)
+      - var(--hero-pad-bottom) - var(--hero-text-fixed) - 1.75rem
+    );
+    /* The text block's width: it ends 1.5rem before the figure (see .hero__content). */
+    --hero-text-width: calc(75vw - var(--hero-gutter) - var(--figure-height) * var(--figure-ratio) / 2 - 1.5rem);
+    --hero-title-size: max(2.25rem, min(var(--hero-text-room) / 4.25, var(--hero-text-width) / 13));
+    /* 1 when the whole title fits the block in one line at that size, else 0. */
+    --hero-title-one-line: max(0, sign(var(--hero-text-width) - 22.6 * var(--hero-title-size)));
+    /* What the title's lines leave, shared out as line 1.3 × 0.5r and five gaps of 0.3r. */
+    --hero-text-rest: calc(
+      (var(--hero-text-room) - (2 - var(--hero-title-one-line)) * 1.05 * var(--hero-title-size)) / 2.15
+    );
+  }
+  /* At most 2rem: what is left of the height stays as space below the text. */
+  .hero__content { gap: max(0.75rem, min(0.3 * var(--hero-text-rest), 2rem)); }
+  /*
+   * Its two halves never wrap, so the only break is after the "·"; in two lines, a
+   * max-width of 13em forces it there.
+   */
+  .hero__title {
+    font-size: var(--hero-title-size);
+    max-width: calc(13em + var(--hero-title-one-line) * 100vw);
+  }
+  .hero__title-part { white-space: nowrap; }
+  /*
+   * At most 75 % of the title, and small enough for its longest phrase ("Construyo
+   * productos web completos" and the cursor, 17.07em measured, 17.5em with a margin) to fit
+   * the block in one row.
+   */
+  .hero__line {
+    font-size: max(
+      1.25rem,
+      min(0.5 * var(--hero-text-rest), 0.75 * var(--hero-title-size), var(--hero-text-width) / 17.5)
+    );
+  }
+}
+
+/*
+ * Browsers without sign(): the sizes above that depend on the one-line flag stop applying,
+ * so these fixed rules replace them. The title always takes two lines broken after the "·",
+ * and the sizes are simple clamps, held by the block's width so nothing overflows it.
+ */
+/* sign() returns a number, so it is tested inside a length: `top: sign(1px)` is never valid. */
+@supports not (top: calc(1px * sign(1px))) {
+  @media (width >= 860px) {
+    .hero__content { gap: clamp(0.75rem, 1.6vw, 2rem); }
+    .hero__title {
+      font-size: clamp(2.25rem, min(4vw, var(--hero-text-width) / 13), 5.5rem);
+      max-width: 13em;
+    }
+    .hero__line { font-size: clamp(1.25rem, min(1.8vw, var(--hero-text-width) / 17.5), 2.5rem); }
+  }
+}
+
+/*
+ * Stacked (mobile and narrow windows): the name on top, the figure below it, centered and
+ * overlapping it, then the text. Below 860px the text block would get narrower than 13em of the title at its minimum even
+ * with the figure at 26rem (from 843px on it fits; 860px leaves a margin), so the hero is
+ * stacked. Same cut as the desktop sizes above (see NOTES.md).
+ */
+@media (width < 860px) {
+  .hero {
+    /* The whole usable width, as before: the 96 % is a desktop choice. */
+    --hero-name-size: var(--hero-name-full-size);
+    --hero-pad-bottom: clamp(2.5rem, 5vw, 5rem);
+    /*
+     * The figure's width, read by the figure and by the glow's center: 78 % of the usable
+     * width, in vw because the glow's position cannot take the grid area's percentage.
+     */
+    --hero-figure-mobile-width: min(320px, 0.78 * (100vw - 2 * var(--hero-gutter)));
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    min-height: 0;
+  }
+  .hero__figure {
+    position: relative;
+    grid-row: 2;
+    left: auto;
+    bottom: auto;
+    justify-self: center;
+    width: var(--hero-figure-mobile-width);
+    height: auto;
+    margin-top: calc(var(--hero-name-size) * -0.8);
+  }
+  .hero__figure img { width: 100%; height: auto; }
+  /*
+   * The lime glow centered on the figure: at 50 % across and at the figure's vertical
+   * center. The figure starts at the hero's top padding (its negative margin takes back the
+   * name's row), and its height comes from its width and the photo's aspect ratio.
+   */
+  .hero__glow {
+    --glow-y: calc(var(--hero-pad-top) + var(--hero-figure-mobile-width) / var(--figure-ratio) / 2);
+    background:
+      radial-gradient(ellipse 45% 60% at 50% var(--glow-y), rgb(163 230 53 / 0.22), transparent 70%),
+      radial-gradient(ellipse 35% 35% at 20% 85%, rgb(163 230 53 / 0.07), transparent 70%);
+  }
+  .hero__content { grid-row: 3; max-width: none; padding-top: 1.5rem; }
+}

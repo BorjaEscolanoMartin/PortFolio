@@ -10,10 +10,11 @@ Sitio web personal desarrollado con React 19 y Vite, desplegado en GitHub Pages.
 
 | Capa | Tecnologías |
 |------|-------------|
-| Frontend | React 19, JavaScript, Vite 6 |
+| Frontend | React 19, JavaScript y TypeScript, Vite 8 |
 | Estilos | Tailwind CSS 4 |
+| Animación | GSAP, OGL (WebGL) |
 | Iconos | React Icons |
-| Testing | Vitest, Testing Library |
+| Testing | Vitest, Testing Library, Playwright |
 | CI | GitHub Actions |
 | Despliegue | GitHub Pages (gh-pages) |
 
@@ -25,7 +26,8 @@ Sitio web personal desarrollado con React 19 y Vite, desplegado en GitHub Pages.
 - Secciones: Hero, Sobre mí, Competencias, Experiencia, Proyectos, Contacto
 - Filtro de proyectos por categoría (Web / Datos e IA)
 - Sección Competencias con 5 grupos (Frontend · Backend y bases de datos · Datos y BI · IA y Machine Learning · DevOps y herramientas)
-- Tech stack visual en el Hero derivado de los mismos datos de competencias
+- Hero animado: entrada por pasos, nombre revelado por bloques, palabra que rota y estela de código en WebGL sobre la foto
+- Botón «Pausar animaciones» en la cabecera, que se recuerda entre visitas; con movimiento reducido no hay animaciones
 - Descarga directa del CV en PDF
 - Navegación por anclas sin router
 - Metadatos SEO y Open Graph (imagen de compartición propia, JSON-LD `Person`)
@@ -44,6 +46,13 @@ npm run dev
 # Ejecutar los tests
 npm test
 
+# Comprobar tipos
+npm run typecheck
+
+# Prueba de humo e2e (Playwright, contra el build)
+npx playwright install chromium   # la primera vez
+npm run test:e2e
+
 # Lint
 npm run lint
 
@@ -57,7 +66,7 @@ npm run preview
 npm run deploy
 ```
 
-Cada push y pull request ejecuta lint, tests y build en GitHub Actions
+Cada push y pull request ejecuta lint, comprobación de tipos, tests, build y la prueba de humo e2e (Playwright) en GitHub Actions
 (`.github/workflows/ci.yml`).
 
 ---
@@ -68,7 +77,7 @@ Cada push y pull request ejecuta lint, tests y build en GitHub Actions
 src/
 ├── components/
 │   ├── Header.jsx
-│   ├── Hero.jsx        # Presentación + tech stack (derivado de data/skills.js)
+│   ├── Hero.jsx        # Presentación animada (efectos en heroEffects.ts y effects/)
 │   ├── About.jsx       # Sobre mí, formación e idiomas
 │   ├── Skills.jsx       # Competencias (grupos de tecnologías)
 │   ├── Experience.jsx  # Experiencia laboral
@@ -76,13 +85,17 @@ src/
 │   ├── Contact.jsx     # Formulario de contacto
 │   └── Footer.jsx
 ├── data/
-│   ├── projects.js     # Datos de los proyectos
+│   ├── projects.ts     # Datos de los proyectos
 │   ├── skills.js       # Grupos de competencias
 │   └── education.js    # Formación e idiomas
+├── effects/             # Efectos del hero, copiados de lab-efectos (ver LAB_ORIGIN.md)
+├── lib/                 # Utilidades de esos efectos
+├── motion/              # «Pausar animaciones»: contexto y preferencia guardada
 ├── pages/
 │   └── Home.jsx         # Composición de secciones
 └── App.jsx
-public/                  # Assets estáticos (WebP, CV, fuentes, og-image)
+e2e/                     # Prueba de humo con Playwright
+public/                  # Assets estáticos (WebP, CV, fuentes, favicons, og-image)
 ```
 
 ---

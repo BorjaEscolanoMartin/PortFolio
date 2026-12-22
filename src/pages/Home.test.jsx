@@ -12,4 +12,12 @@ describe('Home', () => {
     expect(fondo.style.backgroundImage).toMatch(/fondo-ondas\.svg/)
     expect(fondo.style.backgroundRepeat).toBe('repeat-y')
   })
+
+  it.each(['inicio', 'sobre-mi', 'competencias', 'experiencia', 'proyectos', 'contacto'])(
+    'has one section with the id %s, so shared links keep working',
+    (id) => {
+      const { container } = render(<Home />)
+      expect(container.querySelectorAll(`section[id="${id}"]`)).toHaveLength(1)
+    },
+  )
 })

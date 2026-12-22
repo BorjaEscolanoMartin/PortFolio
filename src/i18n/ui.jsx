@@ -14,31 +14,25 @@ export const ui = {
     },
     languageSwitch,
     nav: {
-      home: 'INICIO',
-      about: 'SOBRE MÍ',
-      skills: 'COMPETENCIAS',
-      experience: 'EXPERIENCIA',
-      projects: 'PROYECTOS',
-      contact: 'CONTACTO',
-      cta: 'HABLEMOS',
+      label: 'Principal',
+      work: 'Trabajo',
+      background: 'Trayectoria',
+      contact: 'Contacto',
+      pauseAnimations: 'Pausar animaciones',
+      menu: 'Menú',
     },
     hero: {
-      scrollDown: 'DESLIZA ABAJO',
-      followMe: 'SÍGUEME',
-      goToContact: 'Ir a contacto',
       available: 'Disponible para incorporación inmediata',
-      title: (
-        <>
-          Desarrollador <span className="whitespace-nowrap">Full-Stack</span>
-        </>
-      ),
-      subtitle: 'IA aplicada · Máster de FP en IA y Big Data',
-      description:
-        'Aplicaciones web de principio a fin con React, TypeScript y Python (FastAPI), combinadas con datos e IA: análisis con SQL y Power BI, modelos de machine learning e integración de LLM. Con tests, CI y revisión de código en cada cambio.',
       viewProjects: 'Ver proyectos',
       downloadCv: 'Descargar CV',
       cvFile: 'Borja_Escolano_Martin_CV.pdf',
-      photoAlt: 'Foto de Borja Escolano, desarrollador full-stack y analista de datos',
+      titleParts: ['Desarrollador Full-Stack ·', 'Datos e IA aplicada'],
+      linePrefix: 'Construyo',
+      words: ['interfaces', 'productos web completos', 'APIs con tests', 'análisis de datos', 'soluciones con IA'],
+      lineSentence:
+        'Construyo interfaces, productos web completos, APIs con tests, análisis de datos y soluciones con IA.',
+      credential: 'MÁSTER FP · Inteligencia Artificial y Big Data · 2026',
+      portraitAlt: 'Retrato de Borja Escolano',
     },
     about: {
       title: 'SOBRE MÍ',
@@ -123,31 +117,24 @@ Un saludo.`,
     },
     languageSwitch,
     nav: {
-      home: 'HOME',
-      about: 'ABOUT',
-      skills: 'SKILLS',
-      experience: 'EXPERIENCE',
-      projects: 'PROJECTS',
-      contact: 'CONTACT',
-      cta: "LET'S TALK",
+      label: 'Main',
+      work: 'Work',
+      background: 'Background',
+      contact: 'Contact',
+      pauseAnimations: 'Pause animations',
+      menu: 'Menu',
     },
     hero: {
-      scrollDown: 'SCROLL DOWN',
-      followMe: 'FOLLOW ME',
-      goToContact: 'Go to contact',
       available: 'Available to start immediately',
-      title: (
-        <>
-          <span className="whitespace-nowrap">Full-Stack</span> Developer
-        </>
-      ),
-      subtitle: "Applied AI · Vocational Master's in AI & Big Data",
-      description:
-        'End-to-end web applications with React, TypeScript and Python (FastAPI), combined with data and AI: analysis with SQL and Power BI, machine learning models and LLM integration. With tests, CI and code review on every change.',
       viewProjects: 'View projects',
       downloadCv: 'Download CV',
       cvFile: 'Borja_Escolano_Martin_CV_EN.pdf',
-      photoAlt: 'Photo of Borja Escolano, full-stack developer and data analyst',
+      titleParts: ['Full-Stack Developer ·', 'Data & Applied AI'],
+      linePrefix: 'I build',
+      words: ['interfaces', 'end-to-end web products', 'tested APIs', 'data analytics', 'AI solutions'],
+      lineSentence: 'I build interfaces, end-to-end web products, tested APIs, data analytics and AI solutions.',
+      credential: "VOCATIONAL MASTER'S · AI & Big Data · 2026",
+      portraitAlt: 'Portrait of Borja Escolano',
     },
     about: {
       title: 'ABOUT ME',

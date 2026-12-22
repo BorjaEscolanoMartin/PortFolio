@@ -32,3 +32,10 @@ jobs:
 
       - name: Build
         run: npm run build
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      # Builds again and serves the build under /PortFolio/ (playwright.config.js).
+      - name: E2E smoke
+        run: npm run test:e2e

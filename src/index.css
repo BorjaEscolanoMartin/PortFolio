@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Copied lab code, its tests and the plans mention class names that must not reach the production CSS. */
+@source not "./effects";
+@source not "./lib";
+@source not "../docs";
+
+/* Hero palette and fonts (from lab-efectos' hero-intro); src/components/hero.css uses these variables. */
+@theme {
+  --color-bg: #0b0d09;
+  --color-accent: #a3e635;
+  --color-ink: #ecece6;
+  --color-muted: #9a9c92;
+  --font-sans: 'Ryver Sans', system-ui, sans-serif;
+  /* The fallback faces in hero.css match JetBrains Mono's advance, so its late arrival moves nothing. */
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono fallback DejaVu', 'JetBrains Mono fallback Consolas',
+    'JetBrains Mono fallback Menlo', ui-monospace, monospace;
+}
+
 /* Ryver Sans Font Faces */
 @font-face {
   font-family: 'Ryver Sans';
