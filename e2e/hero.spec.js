@@ -236,3 +236,31 @@ for (const width of [375, 1280]) {
     }
   })
 }
+
+for (const width of [375, 1280]) {
+  test(`every anchor leaves its section at the top of the window at ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    // Without the page's smooth scrolling, each jump is immediate.
+    await page.goto(PAGE)
+    await page.addStyleTag({ content: 'html, body { scroll-behavior: auto !important }' })
+    const tops = {}
+    for (const id of ['sobre-mi', 'competencias', 'experiencia', 'proyectos', 'contacto']) {
+      tops[id] = await page.evaluate((hash) => {
+        location.hash = hash
+        // + 0: a top of -0.3 rounds to -0, which toEqual tells apart from 0.
+        return Math.round(document.getElementById(hash).getBoundingClientRect().top) + 0
+      }, id)
+    }
+    expect(tops).toEqual({ 'sobre-mi': 0, competencias: 0, experiencia: 0, proyectos: 0, contacto: 0 })
+  })
+}
+
+test('the header links go to their sections', async ({ page }) => {
+  for (const [name, id] of [['Trabajo', 'proyectos'], ['Trayectoria', 'experiencia'], ['Contacto', 'contacto']]) {
+    await page.goto(PAGE)
+    await page.locator('header').getByRole('link', { name }).click()
+    await expect
+      .poll(() => page.locator(`#${id}`).evaluate((section) => Math.round(section.getBoundingClientRect().top) + 0))
+      .toBe(0)
+  }
+})

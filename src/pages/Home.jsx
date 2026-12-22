@@ -58,23 +58,23 @@ export default function Home() {
           }}
         ></div>
           
-        <section id="sobre-mi" className="scroll-mt-16">
+        <section id="sobre-mi">
           <About />
         </section>
 
-        <section id="competencias" className="scroll-mt-16">
+        <section id="competencias">
           <Skills />
         </section>
 
-        <section id="experiencia" className="scroll-mt-16">
+        <section id="experiencia">
           <Experience />
         </section>
 
-        <section id="proyectos" className="-scroll-mt-4">
+        <section id="proyectos">
           <Projects />
         </section>
         
-        <section id="contacto" className="scroll-mt-2">
+        <section id="contacto">
           <Contact />
         </section>
       </div>
