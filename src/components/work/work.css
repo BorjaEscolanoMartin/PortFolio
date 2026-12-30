@@ -28,6 +28,10 @@
   font-weight: 700;
 }
 
+/* The chapter's word, behind the constellation; only on desktop. The entry fades it in, so it is out
+   of the constellation, on its own element. */
+.work .word { display: none; }
+
 /* The constellation. The effect never positions anything: it only measures. */
 .work .constellation {
   --bg: var(--color-bg);
@@ -434,6 +438,36 @@
 
 /* Desktop: the measures go with the room over the chapter's bar, so that everything grows together. */
 @media (min-width: 860px) {
+  .work .scene {
+    position: relative;
+    container-type: inline-size;
+    /* It cuts the word by the bottom edge; `clip` does not make it a scroll container. */
+    overflow: clip;
+  }
+
+  .work .word {
+    position: absolute;
+    inset: auto auto 0 0;
+    display: block;
+    margin: 0;
+    color: #fff;
+    opacity: 0.035;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .work .word-text {
+    /* As wide as the scene, by its letters: measured with Ryver Sans Black for TRABAJO_ and WORK_,
+       whose letters do not have the same width. */
+    --size: calc(100cqi / (0.885 + 0.475 * var(--letters)));
+    display: block;
+    font: 900 var(--size) / 0.8 var(--font-sans);
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    /* 11 % of its height, which is 0.8 em, goes under the edge. */
+    margin-bottom: -0.088em;
+  }
+
   /* In line with the constellation. */
   .work .work-title {
     max-width: calc(var(--free) * 1.85);

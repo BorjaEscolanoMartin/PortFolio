@@ -16,6 +16,6 @@ describe('WorkChapter when its effects do not load', () => {
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.getByRole('button', { name: 'React · 2' })).toBeVisible();
     expect(screen.getAllByRole('link')).toHaveLength(9);
-    expect(container.querySelectorAll('[data-state], [aria-pressed], [style]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-state], [aria-pressed], [style]:not(.word-text)')).toHaveLength(0);
   });
 });

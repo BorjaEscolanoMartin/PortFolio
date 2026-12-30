@@ -105,6 +105,18 @@ describe('WorkChapter: the constellation', () => {
     });
   });
 
+  it.each([['es', 'TRABAJO_', '8'], ['en', 'WORK_', '5']])('has its word behind, only for the eye, sized by its letters (%s)', (lang, word, letters) => {
+    const { container } = renderInLanguage(<WorkChapter />, lang);
+    const element = container.querySelector('.word');
+    // Where workEffects.ts looks for it.
+    expect(element).toHaveAttribute('data-word');
+    expect(element).toHaveTextContent(word);
+    expect(element).toHaveAttribute('aria-hidden', 'true');
+    expect(element.querySelector('.word-text').style.getPropertyValue('--letters')).toBe(letters);
+    // The effect writes on the word itself.
+    expect(element).not.toHaveAttribute('style');
+  });
+
   it('gives each capture its image and its real size, so that nothing moves when it loads', () => {
     const { container } = renderInLanguage(<WorkChapter />, 'es');
     const windows = all(container, '[data-project]');
@@ -120,6 +132,6 @@ describe('WorkChapter: the constellation', () => {
   it('leaves to the effect the attributes that it writes', () => {
     const { container } = renderInLanguage(<WorkChapter />, 'es');
     expect(all(container, '[data-tech]')).toHaveLength(49);
-    expect(all(container, '[aria-pressed], [data-state], [data-selection], [style]')).toEqual([]);
+    expect(all(container, '[aria-pressed], [data-state], [data-selection], [style]:not(.word-text)')).toEqual([]);
   });
 });

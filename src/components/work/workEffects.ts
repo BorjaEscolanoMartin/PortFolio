@@ -20,6 +20,7 @@ export interface WorkEffects {
 
 export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions): WorkEffects {
   const constellationEl = root.querySelector<HTMLElement>('[data-constellation]')!;
+  const word = root.querySelector<HTMLElement>('[data-word]') ?? undefined;
   let paused = options.paused;
   let destroyed = false;
   /** The entry has been seen, or has been given up: a new constellation must not play it. */
@@ -28,6 +29,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions)
   function startStars() {
     entered ||= paused || isInViewport(constellationEl);
     const stars = constellation(constellationEl, {
+      background: word,
       deps: {
         // For the effect, a root in view has no entry. If it is not, the ring of the main stack
         // stops at the observer's first report.

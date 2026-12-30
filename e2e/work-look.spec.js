@@ -245,6 +245,52 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
   })
 }
 
+for (const [lang, word] of [['es', 'TRABAJO_'], ['en', 'WORK_']]) {
+  for (const [width, height] of SIZES) {
+    test(`${word} fills the width behind the projects, cut by the bottom edge, at ${width}×${height}`, async ({ page }) => {
+      await open(page, { width, height, lang })
+      const element = page.locator('.word')
+      await expect(element).toHaveText(word)
+      await expect(element).toHaveCSS('opacity', '0.035')
+      const letters = element.locator('.word-text')
+      const { family, weight, size, line, spacing, text, box, scene } = await letters.evaluate((el) => {
+        /** Of the letters: the box can be as wide as the scene whatever their size. */
+        const textBox = (el) => {
+          const range = document.createRange()
+          range.selectNodeContents(el)
+          return range.getBoundingClientRect()
+        }
+        const style = getComputedStyle(el)
+        const plain = (rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height })
+        return {
+          family: style.fontFamily, weight: style.fontWeight, size: Number.parseFloat(style.fontSize),
+          line: Number.parseFloat(style.lineHeight), spacing: Number.parseFloat(style.letterSpacing),
+          text: plain(textBox(el)), box: plain(el.getBoundingClientRect()), scene: plain(el.closest('.scene').getBoundingClientRect()),
+        }
+      })
+      expect(family).toMatch(/^"?Ryver Sans/)
+      expect(weight).toBe('900')
+      expect(line / size).toBeCloseTo(0.8, 2)
+      expect(spacing / size).toBeCloseTo(-0.045, 3)
+      expect(text.left).toBeCloseTo(scene.left, 0)
+      const room = scene.right - scene.left
+      expect((text.right - text.left) / room).toBeGreaterThan(0.95)
+      expect((text.right - text.left) / room).toBeLessThanOrEqual(1)
+      expect((box.bottom - scene.bottom) / box.height).toBeCloseTo(0.11, 2)
+      await expect(page.locator('.scene')).toHaveCSS('overflow-y', 'clip')
+      // Behind the pieces.
+      const covered = await page.evaluate(() => {
+        document.querySelector('.word-text').style.pointerEvents = 'auto'
+        return [...document.querySelectorAll('[data-tech], [data-mini]')].filter((piece) => {
+          const { left, top, width, height } = piece.getBoundingClientRect()
+          return !piece.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+        }).length
+      })
+      expect(covered).toBe(0)
+    })
+  }
+}
+
 test('on mobile the layout is the one it had: no word, and each project in its box', async ({ page }) => {
   await open(page, { width: 390, height: 844 })
   await expect(page.locator('.word')).toBeHidden()

@@ -18,7 +18,15 @@ export default function WorkChapter() {
       <h2 id={HEADING_ID} className="work-title">
         {t.work.title}
       </h2>
-      <Constellation labelledBy={HEADING_ID} />
+      <div className="scene">
+        <p className="word" data-word aria-hidden="true">
+          {/* The size goes with the letters (work.css). The effect writes on the parent. */}
+          <span className="word-text" style={{ '--letters': t.work.word.length }}>
+            {t.work.word}
+          </span>
+        </p>
+        <Constellation labelledBy={HEADING_ID} />
+      </div>
     </div>
   );
 }

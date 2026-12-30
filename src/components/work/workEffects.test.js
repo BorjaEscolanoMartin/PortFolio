@@ -23,7 +23,7 @@ vi.mock('../../lib/on-enter-visible', () => ({
 
 function start(options = { paused: false }) {
   const root = document.createElement('div');
-  root.innerHTML = '<div data-constellation></div>';
+  root.innerHTML = '<p data-word></p><div data-constellation></div>';
   return { root, effects: startWorkEffects(root, options) };
 }
 /** Whether an instance would play its entry: only if its root is not seen when it is made. */
@@ -41,6 +41,13 @@ describe('startWorkEffects', () => {
     expect(made).toHaveLength(1);
     expect(made[0].root).toBe(root.querySelector('[data-constellation]'));
     expect(made[0].pause).not.toHaveBeenCalled();
+  });
+
+  it('brings the word in with the entry, also after a change of language', () => {
+    const { root, effects } = start();
+    effects.refreshTexts();
+    expect(made).toHaveLength(2);
+    for (const { options } of made) expect(options.background).toBe(root.querySelector('[data-word]'));
   });
 
   it('starts paused when the animations are paused', () => {

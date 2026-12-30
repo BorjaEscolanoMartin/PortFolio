@@ -71,6 +71,8 @@ by the effect tests.
   In the windows, on desktop: the frame is only the miniature's, which has the lab's journey shape and
   no address; the label is out of it, in Ryver Sans Bold, with the number (or its ✓) dark on the
   accent; larger dots in the bar, and the four captures of the lab fill their cells.
+  The word behind is in Ryver Sans Black, at the bottom left and cut by the edge, also out of the
+  journey; its size comes from its letters, as in English they are fewer.
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
   (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep
