@@ -20,10 +20,7 @@ export default function WorkChapter() {
       </h2>
       <div className="scene">
         <p className="word" data-word aria-hidden="true">
-          {/* The size goes with the letters (work.css). The effect writes on the parent. */}
-          <span className="word-text" style={{ '--letters': t.work.word.length }}>
-            {t.work.word}
-          </span>
+          {t.work.word}
         </p>
         <Constellation labelledBy={HEADING_ID} />
       </div>

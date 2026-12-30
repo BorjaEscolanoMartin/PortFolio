@@ -447,28 +447,24 @@
 
   .work .word {
     position: absolute;
-    inset: auto auto 0 0;
+    bottom: 0;
+    left: 50%;
     display: block;
-    margin: 0;
+    /* 11 % of its height, which is 0.8 em, goes under the edge. The left one centres the letters as
+       they are drawn: from their start to their middle, measured with Ryver Sans Black. */
+    margin: 0 0 -0.088em -2.1015em;
+    /* TRABAJO takes nine tenths of the width; WORK has the same letter, so it is no taller. */
+    font: 900 21.35cqi / 0.8 var(--font-sans);
+    letter-spacing: -0.045em;
+    white-space: nowrap;
     color: #fff;
     opacity: 0.035;
     pointer-events: none;
     user-select: none;
   }
 
-  .work .word-text {
-    /* As wide as the scene, by its letters: measured with Ryver Sans Black for TRABAJO_ and WORK_,
-       whose letters do not have the same width. */
-    --size: calc(100cqi / (0.885 + 0.475 * var(--letters)));
-    display: block;
-    font: 900 var(--size) / 0.8 var(--font-sans);
-    letter-spacing: -0.045em;
-    white-space: nowrap;
-    /* 11 % of its height, which is 0.8 em, goes under the edge. */
-    margin-bottom: -0.088em;
-  }
+  .work .word:lang(en) { margin-left: -1.399em; }
 
-  /* In line with the constellation. */
   .work .work-title {
     max-width: calc(var(--free) * 1.85);
     padding-inline: 20px;

@@ -37,7 +37,7 @@ export const ui = {
     work: {
       title: 'Stack y proyectos',
       // Behind the constellation, only for the eye.
-      word: 'TRABAJO_',
+      word: 'TRABAJO',
       // "3 de 8": how many technologies of an area are lit during a selection.
       countOf: 'de',
       technologies: 'Tecnologías',
@@ -148,7 +148,7 @@ Un saludo.`,
     },
     work: {
       title: 'Stack and projects',
-      word: 'WORK_',
+      word: 'WORK',
       countOf: 'of',
       technologies: 'Technologies',
       projects: 'Projects',

@@ -27,6 +27,10 @@ Estado: **aprobado por el usuario el 2026-12-30**, con D1 a D10 según la recome
   - Lo que el encargo no fija sale del recorrido del lab, ya aprobado (`chapter.css`): ancho máximo de `free × 1.85` y miniaturas de proporción 1.495. Se enseña al usuario en la parada.
   - Tiene que caber a 1024 × 600, 1366 × 650, 1920 × 1000 y 2560 × 1271, en los dos idiomas y durante una selección, con las líneas en el centro de los puntos. Los estados de selección no cambian.
 - U13 (2026-12-30). Parada 1 aprobada. El arreglo del ancla de la URL al abrir la web va en este bloque, en su propio commit y con su e2e. El límite de 15 s, solo en `effects`.
+- U14 (2026-12-30). Aspecto aprobado, con las decisiones de L13 y L14, y dos cambios, cada uno en su commit y antes de seguir:
+  - Palabra de fondo sin «_»: TRABAJO y WORK, centradas a lo ancho de la pantalla, con el mismo margen a los dos lados y sin cortarse por ellos. TRABAJO conserva el tamaño de letra que tenía con el «_» (cerca del 90 % del ancho) y WORK usa el mismo, así que ocupa cerca del 60 %: más grande, subiría por detrás del stack. El margen se mide en la tinta de las letras, no en su caja, con 2 px de tolerancia. El corte por abajo se queda igual.
+  - El título «Stack y proyectos» deja de verse, en escritorio y en móvil, sin nada en su lugar ni hueco. El `h2` sigue en el HTML para lectores de pantalla, y la frase queda solo en la barra del capítulo.
+- U15 (2026-12-30). No se guarda trabajo en `git stash`: si hay que apartar algo, se pregunta. El que hay se recupera con `apply` y no se borra.
 - U10. La fluidez es un límite conocido: no se trabaja en ella, pero no se empeora.
 
 Se trabaja como con el hero: copias byte a byte de los efectos (`LAB_ORIGIN.md`), demo adaptada, revisor en cada rojo y antes de cada commit, parada al final de cada bloque, sin push. Ningún borrado sin preguntar.
@@ -69,7 +73,7 @@ En una copia fuera del repositorio, sin instalar nada (jsdom 31 se tomó del `no
 Tres detalles que la copia directa rompería:
 - El CSS del lab escribe un texto: «· Toca otra vez para abrir» (`content`). Pasa a `attr(data-tap-hint)` para poder traducirlo.
 - El reset de Tailwind quita las viñetas de las listas y el tamaño y la negrita de `h2` y `h3`, y cambia `box-sizing`. Se repone en `work.css` y se compara a ojo con el lab.
-- El tamaño de `TRABAJO_` cuenta con 8 letras. En inglés es `WORK_`, con 5: el tamaño sale del número de letras.
+- La palabra de fondo es `TRABAJO`, o `WORK` en inglés, con el mismo tamaño de letra (U14).
 
 **Datos nuevos:**
 - `src/data/stack.ts`: las 49 tecnologías con `id`, `name` (igual que en `projects.ts`), `area` y `main`. Áreas: Frontend 8, Backend e infra 12, Datos 10, IA 13 y Automatización 6. Stack principal, como en la demo: React, TypeScript, FastAPI, Python, SQL, pandas, scikit-learn, Power BI y LangChain. El id de YOLO es `ultralytics`.
@@ -182,8 +186,8 @@ Tecnologías destacadas y direcciones, iguales en los dos idiomas, como en el an
 
 | Dónde | Español | Inglés |
 |---|---|---|
-| Título de la sección, y barra al entrar | Stack y proyectos | Stack and projects |
-| Palabra de fondo (decorativa) | TRABAJO_ | WORK_ |
+| Título de la sección (solo para lectores de pantalla, U14), y barra al entrar | Stack y proyectos | Stack and projects |
+| Palabra de fondo (decorativa) | TRABAJO | WORK |
 | Áreas | Frontend · Backend e infra · Datos · IA · Automatización | Frontend · Backend & infra · Data · AI · Automation |
 | Contador durante una selección | 3 de 8 | 3 of 8 |
 | Barra, entre dos proyectos | Siguiente: 02 DataInsight AI · comparten TypeScript | Next: 02 DataInsight AI · both use TypeScript |
@@ -266,7 +270,7 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 | `src/pages/Home.test.jsx` | Los seis ids siguen igual. Se añade que `proyectos` va justo después de `inicio` | 7 |
 | `src/i18n/ui.test.jsx` | Se añade que las claves del capítulo son las mismas en los dos idiomas | 7 |
 | `e2e/hero.spec.js` | Habrá dos botones «Pausar animaciones»: sus búsquedas (líneas 49, 56, 100, 176 y 229) se limitan a la cabecera. Las capas de `block-reveal` (39, 41, 59, 64 y 193) se cuentan solo en el hero, porque los títulos del recorrido también las usan | 9 y 10 |
-| `WorkChapter.test.jsx` y `WorkChapter.failedLoad.test.jsx` | Por U12: el ✓ se quita al leer una etiqueta, y el recuento de `style` excluye `.word-text`, donde React escribe `--letters` | U12 |
+| `WorkChapter.test.jsx` y `WorkChapter.failedLoad.test.jsx` | Por U12: el ✓ se quita al leer una etiqueta. El recuento de `style` vuelve a no excluir nada (U14) | U12, U14 |
 | `e2e/work.spec.js` (cambio de idioma) | Por U12: con la letra nueva, «Automatización · 6» cabe en una línea a 900 px. Se estrecha ese título para que siga ocupando dos; las aserciones no cambian | U12 |
 | `src/data/projects.model.test.ts` | El test de la línea 74 pasa a pedir SQL en Pets y no en Cuadros de mando. Diff aprobado por el usuario | 5 |
 | `src/components/Projects.test.jsx` | Se retira con el componente. Pasan a los tests nuevos: capturas que existen, TuyTu sin «Código», informe, estados e inglés. Se pierden los del filtro (D4) | 16 y 17 |
@@ -306,3 +310,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - L12 (2026-12-30). Parada 1 aprobada (U13). El aspecto de la constelación (U12) va antes que el resto del bloque 2, con una parada propia al acabarlo. Los tests ya escritos del ancla, las paradas y el recorrido esperan en `git stash`.
 - L13 (2026-12-30). U12 en tres commits: stack, ventanas y palabra. Rojo: CAMBIOS en la primera ronda y APROBADO en la segunda. Lecturas del encargo: «normal» en los títulos es el peso, y siguen en mayúsculas; «escritorio» empieza en 860 px, donde salen las cinco columnas; en móvil la ventana conserva su caja y su dirección, y la letra sigue a 14 px. A 1024 y a 1366 px, «Cuadros de mando» ocupa dos líneas bajo su miniatura. La barra de cada ventana queda fuera del nombre accesible de su enlace. Mutaciones, todas en rojo y deshechas: punto sobre el nombre, título en dos líneas, etiqueta fuera de su ventana, fila sobre el stack, palabra delante de las piezas, otro ancho máximo y miniatura a 16/10.
 - L14 (2026-12-30). Verde de U12, primera ronda: CAMBIOS. Entre 860 y 1023 px, un título pasaba a dos líneas al seleccionar y las líneas quedaban a unos 15 px de sus puntos (56 líneas a 860 px); el test lo descartaba. Ahora los títulos reservan esas dos líneas, las columnas no dependen de su contenido y el test mira también la selección a 860, 900, 960 y 1023 px. En móvil, el stack principal conserva su tamaño durante una selección: antes los nombres cambiaban de fila.
+- L15 (2026-12-30). U14, rojo: CAMBIOS (la caja del texto no es la tinta de las letras) y corregido. El centro de cada palabra es una medida propia, porque T, O, W y K dejan aire distinto a los lados. En capturas de los cuatro tamaños, los dos márgenes se diferencian en 2 px como mucho. Hasta que esté la barra del capítulo, «Stack y proyectos» no se ve en ningún sitio.

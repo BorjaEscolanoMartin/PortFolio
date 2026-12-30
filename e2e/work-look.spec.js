@@ -245,50 +245,81 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
   })
 }
 
-for (const [lang, word] of [['es', 'TRABAJO_'], ['en', 'WORK_']]) {
-  for (const [width, height] of SIZES) {
-    test(`${word} fills the width behind the projects, cut by the bottom edge, at ${width}×${height}`, async ({ page }) => {
+/** The first and last columns and rows with something drawn: the boxes of the letters have air of their own. */
+const inkOf = (page) =>
+  page.locator('.word').evaluate((el) => {
+    const range = document.createRange()
+    range.selectNodeContents(el)
+    const box = range.getBoundingClientRect()
+    const style = getComputedStyle(el)
+    const margin = 50
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.ceil(box.width) + margin * 3
+    canvas.height = Math.ceil(Number.parseFloat(style.fontSize) * 1.5)
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+    context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
+    context.letterSpacing = style.letterSpacing
+    context.fillText(el.textContent, margin, Number.parseFloat(style.fontSize))
+    const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height)
+    let [first, last, top, bottom] = [width, -1, height, -1]
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (data[(y * width + x) * 4 + 3] <= 128) continue
+        first = Math.min(first, x)
+        last = Math.max(last, x)
+        top = Math.min(top, y)
+        bottom = Math.max(bottom, y)
+      }
+    }
+    return { left: box.left + first - margin, right: box.left + last + 1 - margin, height: bottom - top + 1 }
+  })
+
+for (const [width, height] of SIZES) {
+  test(`the word is centred behind the projects, whole, and cut only by the bottom edge, at ${width}×${height}`, async ({ page }) => {
+    const heights = []
+    for (const [lang, word] of [['es', 'TRABAJO'], ['en', 'WORK']]) {
       await open(page, { width, height, lang })
       const element = page.locator('.word')
       await expect(element).toHaveText(word)
       await expect(element).toHaveCSS('opacity', '0.035')
-      const letters = element.locator('.word-text')
-      const { family, weight, size, line, spacing, text, box, scene } = await letters.evaluate((el) => {
-        /** Of the letters: the box can be as wide as the scene whatever their size. */
-        const textBox = (el) => {
-          const range = document.createRange()
-          range.selectNodeContents(el)
-          return range.getBoundingClientRect()
-        }
+      const { family, weight, size, line, spacing, box, scene } = await element.evaluate((el) => {
         const style = getComputedStyle(el)
-        const plain = (rect) => ({ left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom, height: rect.height })
+        const plain = (rect) => ({ bottom: rect.bottom, height: rect.height })
         return {
           family: style.fontFamily, weight: style.fontWeight, size: Number.parseFloat(style.fontSize),
           line: Number.parseFloat(style.lineHeight), spacing: Number.parseFloat(style.letterSpacing),
-          text: plain(textBox(el)), box: plain(el.getBoundingClientRect()), scene: plain(el.closest('.scene').getBoundingClientRect()),
+          box: plain(el.getBoundingClientRect()), scene: plain(el.closest('.scene').getBoundingClientRect()),
         }
       })
       expect(family).toMatch(/^"?Ryver Sans/)
       expect(weight).toBe('900')
       expect(line / size).toBeCloseTo(0.8, 2)
       expect(spacing / size).toBeCloseTo(-0.045, 3)
-      expect(text.left).toBeCloseTo(scene.left, 0)
-      const room = scene.right - scene.left
-      expect((text.right - text.left) / room).toBeGreaterThan(0.95)
-      expect((text.right - text.left) / room).toBeLessThanOrEqual(1)
+
+      // The same margin on both sides of the screen, and nothing cut by them.
+      const ink = await inkOf(page)
+      const screen = await page.evaluate(() => document.documentElement.clientWidth)
+      expect(ink.left, word).toBeGreaterThan(0)
+      expect(ink.right, word).toBeLessThan(screen)
+      expect(Math.abs(ink.left - (screen - ink.right)), `${word}: the two margins`).toBeLessThanOrEqual(2)
+      if (lang === 'es') expect((ink.right - ink.left) / screen, 'as wide as it was').toBeCloseTo(0.9, 1)
+      heights.push(ink.height)
+
       expect((box.bottom - scene.bottom) / box.height).toBeCloseTo(0.11, 2)
       await expect(page.locator('.scene')).toHaveCSS('overflow-y', 'clip')
       // Behind the pieces.
       const covered = await page.evaluate(() => {
-        document.querySelector('.word-text').style.pointerEvents = 'auto'
+        document.querySelector('.word').style.pointerEvents = 'auto'
         return [...document.querySelectorAll('[data-tech], [data-mini]')].filter((piece) => {
           const { left, top, width, height } = piece.getBoundingClientRect()
           return !piece.contains(document.elementFromPoint(left + width / 2, top + height / 2))
         }).length
       })
       expect(covered).toBe(0)
-    })
-  }
+    }
+    // WORK has the same letter, not a larger one: it would go up behind the stack.
+    expect(Math.abs(heights[1] - heights[0]), 'the two heights').toBeLessThanOrEqual(1)
+  })
 }
 
 test('on mobile the layout is the one it had: no word, and each project in its box', async ({ page }) => {
