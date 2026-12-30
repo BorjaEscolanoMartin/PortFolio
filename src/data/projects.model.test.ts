@@ -71,8 +71,9 @@ describe('modelo de datos de proyectos', () => {
       },
     )
 
-    it("cuadros-de-mando incluye 'SQL' en technologies", () => {
-      expect(technologiesOf('cuadros-de-mando')).toContain('SQL')
+    it("pets incluye 'SQL' en technologies y cuadros-de-mando no", () => {
+      expect(technologiesOf('pets')).toContain('SQL')
+      expect(technologiesOf('cuadros-de-mando')).not.toContain('SQL')
     })
   })
 })
