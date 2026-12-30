@@ -53,7 +53,7 @@ const projectLink = (slug) => ({
 
 function WindowBar({ address }) {
   return (
-    <span className="window-bar">
+    <span className="window-bar" aria-hidden="true">
       <span className="window-dots"></span>
       <span className="window-address">{address}</span>
     </span>
@@ -64,7 +64,11 @@ function ProjectWindow({ stop, lang, tapHint }) {
   const label = (
     // The hint is written by the CSS, on mobile, once the project has been tapped.
     <span className="window-label" data-window-label data-tap-hint={` · ${tapHint}`}>
-      <span className="window-number">{stop.number}</span>{' '}
+      <span className="window-mark">
+        <span className="window-number">{stop.number}</span>
+        {/* It takes the place of the number once the journey has passed (data-passed on the item). */}
+        <span className="window-check" aria-hidden="true">✓</span>
+      </span>{' '}
       <span className="window-name">{localize(stop.name, lang)}</span>
     </span>
   );
@@ -72,22 +76,26 @@ function ProjectWindow({ stop, lang, tapHint }) {
   if (stop.projects.length === 1) {
     return (
       <a className="window" {...projectLink(stop.id)}>
-        <WindowBar address={stop.address} />
-        {/* The label already names the link. */}
-        <Capture slug={stop.id} alt="" />
+        <span className="mini" data-mini>
+          <WindowBar address={stop.address} />
+          {/* The label already names the link. */}
+          <Capture slug={stop.id} alt="" />
+        </span>
         {label}
       </a>
     );
   }
   return (
     <div className="window" data-project-group>
-      <WindowBar address={stop.address} />
-      <span className="group-shots">
-        {stop.projects.map((slug) => (
-          <a key={slug} className="group-shot" {...projectLink(slug)}>
-            <Capture slug={slug} alt={localize(shortNames[slug], lang)} />
-          </a>
-        ))}
+      <span className="mini" data-mini>
+        <WindowBar address={stop.address} />
+        <span className="group-shots">
+          {stop.projects.map((slug) => (
+            <a key={slug} className="group-shot" {...projectLink(slug)}>
+              <Capture slug={slug} alt={localize(shortNames[slug], lang)} />
+            </a>
+          ))}
+        </span>
       </span>
       {label}
     </div>

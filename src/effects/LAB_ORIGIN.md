@@ -68,6 +68,9 @@ by the effect tests.
   (`data-uses`), from their centre; on desktop, rows, letters and gaps that go with the room over the
   chapter's bar, also out of the journey, and a smaller sway below 1024 px, where the titles keep the room
   of two lines; on mobile, the main stack keeps its size during a selection, so that no name changes row.
+  In the windows, on desktop: the frame is only the miniature's, which has the lab's journey shape and
+  no address; the label is out of it, in Ryver Sans Bold, with the number (or its ✓) dark on the
+  accent; larger dots in the bar, and the four captures of the lab fill their cells.
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
   (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep

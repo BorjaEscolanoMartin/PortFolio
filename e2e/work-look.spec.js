@@ -7,6 +7,7 @@ import { expect, test } from '@playwright/test'
 const BAR = 52
 const SIZES = [[1024, 600], [1366, 650], [1920, 1000], [2560, 1271]]
 const LIME = 'rgb(163, 230, 53)'
+const DARK = 'rgb(11, 13, 9)'
 const clamp = (min, value, max) => Math.min(max, Math.max(min, value))
 
 const stars = (page) => page.locator('[data-constellation]')
@@ -131,6 +132,17 @@ for (const [width, height] of SIZES) {
     // As in the lab's journey: the width goes with the room too.
     expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.85), 1)
   })
+
+  test(`the windows keep their distance and their shape, at ${width}×${height}`, async ({ page }) => {
+    await open(page, { width, height })
+    expect(await px(page.locator('.windows'), 'column-gap')).toBeCloseTo(clamp(18, width * 0.036, 84), 0)
+    // The shape of the lab's journey.
+    const minis = page.locator('[data-mini]')
+    await expect(minis).toHaveCount(6)
+    for (const mini of await minis.all()) {
+      expect(await mini.evaluate((el) => el.offsetWidth / el.offsetHeight)).toBeCloseTo(1.495, 1)
+    }
+  })
 }
 
 /** Diameters: main or 2 projects, 12; then by how many use it. */
@@ -184,6 +196,52 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
     await expect(dotOf('python')).toHaveCSS('background-color', 'rgb(58, 61, 53)')
     await expect(nameOf('python')).toHaveCSS('color', 'rgb(58, 61, 53)')
     await expect(nameOf('sql')).toHaveCSS('color', LIME)
+  })
+}
+
+test('a window is only its miniature, with its label below', async ({ page }) => {
+  await open(page, { width: 1366, height: 650 })
+  const pets = page.locator('[data-project="pets"]')
+  const mini = pets.locator('[data-mini]')
+  await expect(pets).toHaveCSS('border-top-width', '0px')
+  await expect(pets).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await expect(mini).toHaveCSS('border-top-width', '1px')
+  await expect(pets.locator('.window-dots')).toBeVisible()
+  await expect(pets.locator('.window-address')).toBeHidden()
+  const [frame, label] = [await mini.boundingBox(), await pets.locator('.window-label').boundingBox()]
+  expect(label.y).toBeGreaterThanOrEqual(frame.y + frame.height)
+
+  // The selection frames the miniature, not the label.
+  await pets.hover()
+  await expect(pets).toHaveAttribute('data-state', 'selected')
+  await expect(mini).toHaveCSS('border-top-color', LIME)
+  await expect(mini).not.toHaveCSS('box-shadow', 'none')
+  await expect(pets).toHaveCSS('box-shadow', 'none')
+  await tech(page, 'python').hover()
+  await expect(page.locator('[data-project-group] [data-mini]')).toHaveCSS('border-top-color', LIME)
+})
+
+for (const [width, height] of [[1366, 650], [390, 844]]) {
+  test(`the labels at ${width} px: the name in bold, and the number dark on lime`, async ({ page }) => {
+    await open(page, { width, height })
+    const windows = page.locator('.windows > li')
+    const [first, lab] = [windows.first(), windows.last()]
+    expect(await css(first.locator('.window-name'), 'font-weight')).toEqual({ 'font-weight': '700' })
+    expect((await css(first.locator('.window-name'), 'font-family'))['font-family']).toMatch(/^"?Ryver Sans/)
+    for (const [one, background, color] of [[first, LIME, DARK], [lab, 'rgba(0, 0, 0, 0)', LIME]]) {
+      expect(await css(one.locator('.window-mark'), 'background-color', 'color', 'font-weight', 'border-top-color')).toEqual({
+        'background-color': background, color, 'font-weight': '700', 'border-top-color': LIME,
+      })
+      expect((await css(one.locator('.window-mark'), 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
+    }
+    // The ✓ takes the place of the number: the journey marks the ones already seen.
+    const check = first.locator('.window-check')
+    await expect(check).toBeHidden()
+    const before = await first.locator('.window-label').boundingBox()
+    await first.evaluate((el) => el.setAttribute('data-passed', ''))
+    await expect(check).toBeVisible()
+    await expect(first.locator('.window-number')).toHaveCSS('opacity', '0')
+    expect(await first.locator('.window-label').boundingBox()).toEqual(before)
   })
 }
 

@@ -8,6 +8,8 @@ import WorkChapter from './WorkChapter';
 
 const all = (container, selector) => [...container.querySelectorAll(selector)];
 const text = (element) => element?.textContent.replace(/\s+/g, ' ').trim();
+/** What the label of a window says; its ✓ only shows once the journey has passed. */
+const labelText = (label) => text(label).replace('✓', '');
 
 describe('WorkChapter: the constellation', () => {
   it.each([
@@ -57,7 +59,12 @@ describe('WorkChapter: the constellation', () => {
   ])('names every window and every capture of the lab (%s)', (lang, labels, captures, hint) => {
     const { container } = renderInLanguage(<WorkChapter />, lang);
     const shown = all(container, '[data-window-label]');
-    expect(shown.map(text)).toEqual(labels);
+    expect(shown.map(labelText)).toEqual(labels);
+    // The ✓ is only for the eye.
+    const checks = all(container, '.window-check');
+    expect(checks).toHaveLength(6);
+    for (const check of checks) expect(check).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByRole('link', { name: labels[0] })).toHaveAttribute('data-project', 'tuytu-tech');
     // The CSS writes it on mobile, after the label.
     for (const label of shown) expect(label).toHaveAttribute('data-tap-hint', hint);
     const lab = container.querySelector('[data-project-group]');
@@ -73,6 +80,20 @@ describe('WorkChapter: the constellation', () => {
     expect(container.querySelector('[data-project="pets"]')).toHaveAccessibleDescription(pets);
     expect(container.querySelector('[data-tech="docker"]')).toHaveAccessibleDescription(docker);
     for (const piece of all(container, '[data-project], [data-tech]')) expect(piece).toHaveAccessibleDescription();
+  });
+
+  it('puts in each miniature its bar and its captures, and the label out of it', () => {
+    const { container } = renderInLanguage(<WorkChapter />, 'es');
+    const windows = all(container, '.window');
+    expect(windows).toHaveLength(6);
+    for (const one of windows) {
+      const minis = all(one, '[data-mini]');
+      expect(minis).toHaveLength(1);
+      expect(all(minis[0], '.window-bar')).toHaveLength(1);
+      expect(all(minis[0], '[data-shot]')).toHaveLength(one.hasAttribute('data-project-group') ? 4 : 1);
+      expect(all(minis[0], '[data-window-label]')).toHaveLength(0);
+      expect(all(one, '[data-window-label]')).toHaveLength(1);
+    }
   });
 
   it('says how many projects use a technology, for the size of its dot, when there are several', () => {
