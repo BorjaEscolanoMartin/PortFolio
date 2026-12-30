@@ -1,9 +1,10 @@
-// Browser APIs the hero effects use and jsdom does not have, for the `app` test project only
+// Browser APIs the page's effects use and jsdom does not have, for the `app` test project only
 // (plan C1): the `effects` project runs the lab's copied tests in the environment they were
 // written for, where each test stubs what it needs. Each stub does the least that lets the
 // effects run, and all but getContext are installed only when jsdom lacks the API (jsdom
 // has getContext, but it only logs "Not implemented"): no media query matches, the
-// observers never report, the fonts are ready at once and images decode at once.
+// observers never report, the fonts are ready at once and report no later load, and images
+// decode at once.
 
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (media) => ({
@@ -32,7 +33,12 @@ if (typeof window.ResizeObserver !== 'function') window.ResizeObserver = NoopObs
 if (!document.fonts) {
   Object.defineProperty(document, 'fonts', {
     configurable: true,
-    value: { ready: Promise.resolve(), load: () => Promise.resolve([]) },
+    value: {
+      ready: Promise.resolve(),
+      load: () => Promise.resolve([]),
+      addEventListener() {},
+      removeEventListener() {},
+    },
   });
 }
 

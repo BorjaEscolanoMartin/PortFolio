@@ -54,6 +54,9 @@ by the effect tests.
   the slugs of `projects.ts` and the id of YOLO is `ultralytics`; the technologies of a project
   follow the order of `projects.ts`; the captures of the lab window have an `alt`, as they are links
   with no other name; the captures load lazily.
+- `src/components/work/workEffects.ts` adapts the demo's `main.ts`. Differences: no URL parameters
+  nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
+  without repeating an entry already seen.
 - `src/components/work/work.css` adapts `demos/constellation/constellation.css` and
   `demos/scroll-tour/chapter.css`. Differences: every rule hangs from `.work`; no `body` or `:root`
   rules; colours and fonts from the `@theme`; no background or border on `.constellation`, as in the
