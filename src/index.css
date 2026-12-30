@@ -66,8 +66,12 @@
   font-display: swap;
 }
 
-html, body {
+/* main.jsx adds it once the page is in its place. */
+html.smooth-scroll {
   scroll-behavior: smooth;
+}
+
+html, body {
   background-color: black;
   font-family: 'Ryver Sans', sans-serif;
 }
