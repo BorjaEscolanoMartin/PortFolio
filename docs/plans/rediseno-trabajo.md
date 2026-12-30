@@ -1,0 +1,284 @@
+# Plan: integrar el capítulo Trabajo del lab (1c3fbdb) en el Portfolio
+
+Rama: `feat/rediseno-trabajo` (desde `af2aa2b`). Origen: `~/proyectos/lab-efectos`, `main` en `1c3fbdb`, solo lectura: `demos/scroll-tour/`, `specs/S-scroll-tour.md` y `NOTES.md`.
+Estado: **aprobado por el usuario el 2026-12-30**, con D1 a D10 según la recomendación y los textos del punto 5. Es el registro que lee el revisor: aquí se anotan las decisiones y el avance.
+
+## 1. Decidido por el usuario (2026-12-30)
+
+- U1. El capítulo va justo después del hero, a ancho completo, sustituye a la sección Proyectos y conserva el ancla `#proyectos`.
+- U2. Competencias se queda como está hasta diseñar Trayectoria (20 de sus 45 elementos no están en la constelación; comprobado).
+- U3. Orden: TuyTu, DataInsight AI, Chatbot RAG, Pets, Cuadros de mando y Laboratorio.
+- U4. Vista de caso con URL `#/proyectos/<slug>`, con un hook propio sobre `hashchange` y sin router. Solo reacciona a lo que empieza por `#/proyectos/`. El botón atrás la cierra y un enlace directo la abre.
+- U5. Contenido del caso: el de `projects.ts` (descripción, tecnologías, estado, nota y enlaces), sin textos inventados.
+- U6. Botones del panel: «Ver caso», «Demo» y «Código», según lo que tenga cada proyecto.
+- U7. `stack.ts`: área y marca de stack principal de cada tecnología, con ids que no coincidan con ningún slug y un test que lo compruebe. Las tecnologías de cada proyecto salen de `projects.ts`.
+- U8. «Pausar animaciones» usa `PauseAnimationsProvider`, como la cabecera.
+- U9. Todo en español y en inglés. El código que compila se queda en español.
+- U11. SQL sale de Cuadros de mando, porque en su repositorio no hay SQL, y pasa a Pets, donde sí se usa (`GeolocationService.php:41`, `selectRaw`). Va en su propio commit. Comprobado: siguen saliendo 49 tecnologías y los puentes no cambian.
+- U10. La fluidez es un límite conocido: no se trabaja en ella, pero no se empeora.
+
+Se trabaja como con el hero: copias byte a byte de los efectos (`LAB_ORIGIN.md`), demo adaptada, revisor en cada rojo y antes de cada commit, parada al final de cada bloque, sin push. Ningún borrado sin preguntar.
+
+## 2. Comprobado
+
+En una copia fuera del repositorio, sin instalar nada (jsdom 31 se tomó del `node_modules` del lab):
+
+| Comprobación | Resultado |
+|---|---|
+| Efectos con el `tsconfig` estricto | Compilan. Con ES2022 hay 3 errores, todos en `flip-window.test.ts` (323, 1068 y 1369: `toReversed`, `toSorted`). Con ES2023, 0 |
+| ESLint | 2 errores: `_family` en `compile.test.ts` (976 y 1424). Nada más |
+| Tests con jsdom 29.1.1 | 585 de 587. Fallan los 2 de `flip-window` sobre el radio de las esquinas |
+| Tests con jsdom 31.0.1 | 587 de 587: 448 de `effects` y 139 de `app` |
+| `src/lib` | Cambian `effect.ts`, `image-shown.ts` y `on-viewport-change.ts`, y los tests de los dos últimos. Son ampliaciones: lo que usa el hero no cambia. Los 4 efectos del hero son idénticos en `1c3fbdb` |
+| Capturas | Las 9 de `public/` son idénticas a las del lab |
+| Datos | Las tecnologías de los 9 proyectos coinciden con las de la demo: 49 en total. El único id que choca con un slug es `yolo` |
+
+- **Instalación, hecha por el usuario:** `npm install -D --save-exact jsdom@31.0.1`. Pide Node 22.22.2 o superior, o 24.15 o superior; aquí hay 24.21.0 y el CI usa `22`, que resuelve a la última 22.
+- No hacen falta más dependencias: `gsap` 3.15.1 (con ScrollTrigger y ScrollToPlugin), `ogl` y `@fontsource/jetbrains-mono` ya están. La palabra de fondo usa el peso 700 de JetBrains Mono: 22 KB más en latín.
+- Esta copia de `image-shown` cierra el pendiente P1 del plan del hero. P2 (test de `block-reveal`) sigue abierto: ese test no ha cambiado en el lab.
+
+## 3. Qué se copia y qué se adapta
+
+**Copia exacta** (md5 en `LAB_ORIGIN.md`, que pasa a `1c3fbdb`):
+- `src/effects/{constellation,compile,flip-window,scroll-tour}` con sus tests.
+- `src/lib`: los cinco ficheros que cambian y los nuevos `layout-rect`, `layout-size`, `on-enter-visible`, `on-fonts-loaded`, `on-media-change` y `on-size-change`, con los tests que tengan.
+- `demos/compile/texts.ts` → `src/data/projectCode.ts` (el código que compila, en español).
+
+**Adaptado** (las diferencias se anotan en `LAB_ORIGIN.md`), en `src/components/work/`:
+
+| Lab | Portfolio | Qué cambia |
+|---|---|---|
+| `index.html` | `WorkChapter.jsx`, `Constellation.jsx`, `ProjectStop.jsx`, `ChapterBar.jsx`, `CaseDialog.jsx` | Se pinta desde los datos y en dos idiomas |
+| `main.ts` | `workEffects.ts` | Sin parámetros de URL; con pausa, idioma y `destroy()` |
+| `stop-window.ts` con `stop-window.test.ts`, y `card-captures.ts` | mismo nombre en `camelCase` | Rutas; el código se busca por la captura del proyecto. La ventana y su captura se crean por separado (D1) |
+| `chapter-cases.ts`, `case-view.ts`, `scroll-lock.ts` | `caseView.ts`, `scrollLock.ts` | Cerrar pasa por el historial (punto 4.5) |
+| `constellation.css`, `chapter.css` y lo necesario de `compile.css` | `work.css` | Colores y fuentes del `@theme`, todo bajo `.work` y `.case-dialog`, selectores por slug |
+
+Tres detalles que la copia directa rompería:
+- El CSS del lab escribe un texto: «· Toca otra vez para abrir» (`content`). Pasa a `attr(data-tap-hint)` para poder traducirlo.
+- El reset de Tailwind quita las viñetas de las listas y el tamaño y la negrita de `h2` y `h3`, y cambia `box-sizing`. Se repone en `work.css` y se compara a ojo con el lab.
+- El tamaño de `TRABAJO_` cuenta con 8 letras. En inglés es `WORK_`, con 5: el tamaño sale del número de letras.
+
+**Datos nuevos:**
+- `src/data/stack.ts`: las 49 tecnologías con `id`, `name` (igual que en `projects.ts`), `area` y `main`. Áreas: Frontend 8, Backend e infra 12, Datos 10, IA 13 y Automatización 6. Stack principal, como en la demo: React, TypeScript, FastAPI, Python, SQL, pandas, scikit-learn, Power BI y LangChain. El id de YOLO es `ultralytics`.
+- `src/data/work.ts`: orden de las paradas, título corto, dirección, línea, viñetas, tecnologías destacadas, puente y tamaño de cada captura, por slug. En `projects.ts` solo cambia SQL (U11); su orden lo fija un test.
+- Tests de datos: ningún id coincide con un slug; toda tecnología de `projects.ts` está en `stack.ts` y al revés; las destacadas y el puente existen en sus proyectos; los nueve proyectos salen una vez; cada captura mide lo que se declara; todos los textos están en los dos idiomas.
+
+## 4. Cómo encaja en React
+
+**Regla general:** React pinta el HTML, y lo que escriben los efectos no puede depender del estado de React. En concreto:
+- **Atributos que React no pinta nunca:** `data-state`, `data-mode`, `data-phase`, `data-panel`, `data-selection`, `data-flip-out`, `data-passed`, `inert`, `aria-current` y `style` en los elementos que mueven los efectos, y `aria-pressed` en las tecnologías.
+- **Nodos que añaden los efectos:** el `<svg>` de líneas, el de la estela de la ventana, los `<canvas>` y las capas de los títulos. React no cambia los hijos de esos contenedores, salvo el título (4.4).
+- **El contador de cada área** (`data-galaxy-count`): la constelación sustituye su texto. El número va solo en su `<span>`, es constante e igual en los dos idiomas, así que React no lo vuelve a pintar.
+- **`<p data-where>`** se pinta vacío: su texto lo escribe `workEffects.ts`.
+
+### 4.1 Montar y destruir
+- Mismo patrón que `useHeroEffects`: un `useEffect` pide el módulo, arranca los efectos y devuelve `destroy()`. Orden de creación: vista de caso, constelación y recorrido. La vista de caso va primero porque las dos escuchan Escape.
+- Si al arrancar el foco ya está en un panel, se lleva la página a su parada: el efecto solo se entera con `focusin`.
+- `destroy()` en orden inverso: recorrido, ventanas y capturas, títulos, constelación y vista de caso.
+
+### 4.2 StrictMode
+- El primer montaje se cancela antes de que llegue el módulo, como en el hero. Un test con `<StrictMode>` comprueba que queda una sola instancia viva, y otro, con los efectos reales, que no hay errores en consola ni capas de líneas duplicadas.
+
+### 4.3 Carga aparte, sin saltos
+- `workEffects.ts` llega con `import()`. Vite separará lo que comparte con el hero (GSAP y OGL).
+- **El problema:** la sección pasa de su alto natural a 11 pantallas cuando arranca el recorrido. Si eso ocurre tarde, `#contacto`, una recarga a media página o quien ya ha bajado sufren un salto.
+- **La solución:** un `useLayoutEffect` reserva el sitio antes del primer pintado. Si la pantalla es de 1024 × 600 o más y no hay movimiento reducido, escribe `data-mode="tour"` y `--tour-screens`, calculado con `screensOf` de `tour-position.ts`, que no depende de GSAP. El efecto escribe después los mismos valores. Mientras no haya `data-phase`, el CSS oculta las ventanas grandes y la barra lateral.
+- Hasta que arranque el efecto, la reserva sigue la misma media query: si la ventana baja de 1024 × 600, se quita.
+- **Si el módulo llega con la página en movimiento, espera a que pare.** Crear el recorrido llama a `ScrollTrigger.refresh()`, que lleva la página arriba y la devuelve, y eso corta un desplazamiento suave en curso. El revisor lo reprodujo en Chromium: un salto a `#proyectos` se quedó en y = 2.
+- Si el módulo no carga, se quita la reserva y queda el modo `flow`: todos los proyectos a la vista, uno tras otro.
+- En `flow` no hay reserva: las imágenes llevan `width` y `height`.
+- **e2e:** el alto de la página es el mismo antes y después de arrancar, `#contacto` acaba en su sitio y una recarga a mitad del recorrido vuelve a la misma parada, con el módulo servido tarde. Además, pulsar «Trabajo» justo antes de que llegue el módulo acaba en la sección.
+
+### 4.4 Cambio de idioma a mitad del recorrido
+- El recorrido **no** se destruye: se perdería el alto de la sección y la página saltaría. Solo se rehace lo que depende del texto, en un `useLayoutEffect([lang])`:
+  - La barra del capítulo se vuelve a escribir en el idioma nuevo.
+  - Los títulos aún tapados se vuelven a medir. El texto del `<h3>` va en un `<span key={lang}>` para que React no borre las capas del efecto.
+  - La constelación se destruye y se crea de nuevo, con la misma selección y la misma pausa, porque solo redibuja sus líneas si cambia el tamaño de la raíz. Si la entrada ya se vio, no se repite (`deps.isInViewport`). Una tecnología fijada con un clic se suelta.
+- Hoy el selector ES/EN está en la cabecera, que se va con el scroll: a mitad del recorrido solo se llega a él con el teclado (ver D8).
+- En `flow`, los textos cambian el alto de las tarjetas. Chrome y Firefox mantienen en su sitio lo que se está viendo; en Safari la página puede moverse, y se acepta.
+- **e2e:** cambiar de idioma en el reposo de la parada 3 deja la misma posición (2 px), la misma ventana y los textos nuevos.
+
+### 4.5 Vista de caso e historial
+- `useCaseRoute()` devuelve el slug abierto o `null`. Un slug que no existe no abre nada.
+- Los enlaces son `<a href="#/proyectos/slug">` normales: con Ctrl se abren en otra pestaña. No hay ningún elemento con ese id, así que la página no se mueve. Como en el lab, los de un panel que aún no está en `ready` no hacen nada.
+- **La URL manda.** «Volver», Escape y el botón atrás hacen lo mismo: cambia la URL y, como consecuencia, se cierra la ventana con su animación.
+  - Abierto desde la página: al abrir se marca la entrada del historial, y cerrar es `history.back()`.
+  - Abierto con un enlace directo: no hay a dónde volver, así que cerrar usa `history.replaceState` (D2). No dispara `hashchange`: el hook actualiza su estado él mismo. `location.replace('#proyectos')` sí avisaría, pero llevaría la página al principio de la sección.
+  - Si el navegador cierra el diálogo por su cuenta (un segundo `cancel` en Chrome, o Escape sin el módulo), el evento `close` limpia la URL por el mismo camino.
+  - Dos Escape seguidos no pueden retroceder dos veces, o se saldría de la web. Lleva su test.
+- **La página no se mueve al cerrar.** Al volver, el navegador restaura el scroll guardado, que ya no vale si la ventana cambió de tamaño con el caso abierto. Antes de abrir se pone `history.scrollRestoration = 'manual'` en la entrada de la página, y al volver se deja como estaba. Probado en Chromium con una página mínima: con `auto` vuelve a 3000 y con `manual` se queda en 3600, y al recargar después conserva el sitio. Lleva su e2e, con cambio de tamaño. La entrada del caso hereda `manual`: justo después de abrir se pone en `auto`, o una recarga con el caso abierto empezaría arriba.
+- Límite: tras el botón adelante no hay clic en el que poner `manual`. Si además cambia el tamaño de la ventana, al volver la página puede moverse. Se acepta.
+- El contenido se mantiene hasta que termina la animación de cierre. El foco vuelve al enlace que lo abrió. Con enlace directo o con el botón adelante no lo hay: va al «Ver caso» de ese proyecto (en el laboratorio, a su nombre).
+- Límite: cada entrada del historial guarda su `?lang=`. Si se cambia de idioma, se pulsa adelante y se recarga, vuelve el idioma antiguo. Se acepta.
+- Si el módulo no carga, el caso se abre igual con `showModal()`, sin animación.
+- Los proyectos de la constelación también abren su caso, desde su miniatura. En móvil, el primer toque selecciona y el segundo abre, como en el lab. Las cuatro miniaturas del laboratorio no tienen nombre accesible en la demo; aquí llevan el nombre corto de su proyecto (5.1).
+- jsdom no tiene `showModal()`: se añade un sustituto a `setupBrowserApis.js` (commit 15).
+
+### 4.6 Pausa
+- El botón de la barra y el de la cabecera usan el mismo proveedor. Pausar detiene la constelación y, en `flow`, deja las capturas compiladas. Lo ligado al scroll no se para, como dice la spec.
+
+## 5. Textos para revisar
+
+Aprobados por el usuario el 2026-12-30. El español sale del anexo de la spec, salvo lo anotado bajo la tabla.
+
+### 5.1 Línea corta y viñetas
+
+| Parada | Español | Inglés |
+|---|---|---|
+| **01 TuyTu Tech** · línea | La web pública de una startup, de principio a fin: un único Worker sirve la página y la API. | A startup's public website, end to end: a single Worker serves both the page and the API. |
+| viñeta 1 | Formularios validados con Zod y protegidos con Turnstile | Forms validated with Zod and protected with Turnstile |
+| viñeta 2 | Tests que vigilan la política de seguridad | Tests that guard the security policy |
+| **02 DataInsight AI** · línea | Convierte un CSV en un informe con gráficos, hallazgos comprobados y previsión. | Turns a CSV into a report with charts, verified findings and a forecast. |
+| viñeta 1 | Las cifras que redacta la IA se comprueban contra los datos | The figures the AI writes are checked against the data |
+| viñeta 2 | Previsión con su margen de error medido | A forecast with its margin of error measured |
+| **03 Chatbot RAG** (EN: RAG Chatbot) · línea | Responde preguntas sobre tus PDF. | Answers questions about your PDFs. |
+| viñeta 1 | Funciona en la nube con Gemini o en local con Ollama | Runs in the cloud with Gemini or locally with Ollama |
+| viñeta 2 | Recuerda la conversación | Remembers the conversation |
+| **04 Pets** · línea | Encuentra cuidador para tu mascota, con mapa, reservas y chat. | Find a sitter for your pet, with a map, bookings and chat. |
+| viñeta 1 | Búsqueda por ubicación, servicio y fechas | Search by location, service and dates |
+| viñeta 2 | Chat en tiempo real | Real-time chat |
+| **05 Cuadros de mando** (EN: Sales Dashboards) · línea | Utilidad y márgenes por país, producto y año. | Profit and margins by country, product and year. |
+| viñeta 1 | Medidas en DAX y limpieza con Power Query | DAX measures and data cleaning with Power Query |
+| viñeta 2 | Dos cuadros: rentabilidad en Power BI y ventas en Tableau | Two dashboards: profitability in Power BI and sales in Tableau |
+| **LAB Laboratorio** (EN: Lab) · línea | Cuatro proyectos pequeños para aprender haciendo. | Four small projects for learning by doing. |
+| viñeta 1 | YOLO: detección en imagen y vídeo | YOLO: detection in images and video |
+| viñeta 2 | Email Automation: procesa las matrículas de alumnos que llegan por correo | Email Automation: processes student enrolments that arrive by email |
+| viñeta 3 | Domótica: órdenes en lenguaje natural | Smart Home: commands in natural language |
+| viñeta 4 | Iris: clasificación con una red neuronal | Iris: classification with a neural network |
+
+Cambios del usuario sobre el anexo:
+- TuyTu: se queda «startup».
+- Pets: «ubicación» en vez de «ciudad», como en la captura.
+- Cuadros de mando: la viñeta 2 es nueva. En el repositorio no hay SQL, y Power BI y Tableau usan datos distintos. Cambian también sus tecnologías destacadas.
+- Email Automation: viñeta nueva.
+
+Nombres cortos de los proyectos del laboratorio, para sus miniaturas y para «Proyectos: …»: YOLO · Email Automation · Domótica · Iris ML, y en inglés YOLO · Email Automation · Smart Home · Iris ML.
+
+Tecnologías destacadas y direcciones, iguales en los dos idiomas, como en el anexo salvo las de Cuadros de mando. Todas las tecnologías están en `projects.ts`:
+
+| Parada | Tecnologías | Dirección | Puente al siguiente | Botones |
+|---|---|---|---|---|
+| 01 | React · TypeScript · Cloudflare Workers · Supabase | tuytu.tech | TypeScript | Ver caso, Demo |
+| 02 | Next.js · FastAPI · Celery · Claude API | ~/datainsight-ai | Python | Ver caso, Demo, Código |
+| 03 | Python · LangChain · Chroma · Streamlit | ~/chatbot-rag | Docker | Ver caso, Demo, Código |
+| 04 | Laravel · React · PostgreSQL · Docker | ~/plataforma-pets | ninguno | Ver caso, Código |
+| 05 | Power BI · DAX · Power Query · Tableau | ~/cuadros-de-mando | ninguno | Ver caso, Demo, Código |
+| LAB | Python · OpenCV · Robot Framework · Keras | ~/laboratorio | — | ninguno: cada nombre abre su caso |
+
+### 5.2 Textos de la interfaz
+
+| Dónde | Español | Inglés |
+|---|---|---|
+| Título de la sección, y barra al entrar | Stack y proyectos | Stack and projects |
+| Palabra de fondo (decorativa) | TRABAJO_ | WORK_ |
+| Áreas | Frontend · Backend e infra · Datos · IA · Automatización | Frontend · Backend & infra · Data · AI · Automation |
+| Contador durante una selección | 3 de 8 | 3 of 8 |
+| Barra, entre dos proyectos | Siguiente: 02 DataInsight AI · comparten TypeScript | Next: 02 DataInsight AI · both use TypeScript |
+| Barra, al final | ✓ Recorrido completo: explora el stack | ✓ Tour complete: explore the stack |
+| Botones de la barra | Ir al stack · Saltar recorrido · Pausar animaciones | Go to the stack · Skip the tour · Pause animations |
+| Nombre de la barra lateral | Proyectos | Projects |
+| Botones del panel | Ver caso · Demo · Código | View case · Demo · Code |
+| Añadido para lectores de pantalla | de TuyTu Tech | for TuyTu Tech |
+| Descripciones para lectores de pantalla | Tecnologías: … / Proyectos: … | Technologies: … / Projects: … |
+| Aviso en móvil | · Toca otra vez para abrir | · Tap again to open |
+| Vista de caso | Volver · Tecnologías · Informe (PDF) | Back · Technologies · Report (PDF) |
+
+Estados, «Informe (PDF)» y «Captura del proyecto» ya existen en `ui.projects` y se reutilizan.
+
+## 6. Bloques, commits y paradas
+
+Cada commit de comportamiento lleva sus tests y pasa por rojo y verde con el revisor.
+
+**Bloque 1: la constelación con tus datos**
+1. `docs: add the work chapter plan`
+2. `build(deps): bump jsdom to 31.0.1` (tras tu instalación)
+3. `chore: accept ES2023 and unused names starting with _` (`target` y `lib` del `tsconfig`; en ESLint, `argsIgnorePattern: '^_'` para TypeScript)
+4. `feat(effects): copy the work chapter effects from the lab` (efectos, `src/lib`, `projectCode.ts` y `LAB_ORIGIN.md`)
+5. `fix(data): move SQL from the dashboards to Pets` (U11, con el test que lo fijaba)
+6. `feat(data): add the stack areas and the chapter texts` (`stack.ts`, `work.ts` y sus tests)
+7. `feat(work): add the constellation after the hero` (HTML y CSS, a ancho completo, con el ancla `#proyectos`)
+8. `feat(work): run the constellation` (carga aparte, StrictMode, pausa e idioma; `setupBrowserApis.js` gana los eventos de `document.fonts`, que la constelación escucha)
+
+**⏸ Parada 1: ves la constelación con tus datos**, en los dos idiomas, en escritorio y en móvil. Las miniaturas aún no abren nada: eso llega en el commit 15. Hasta el bloque 3, las tarjetas actuales siguen debajo, sin el ancla, para que ningún commit deje la web sin los casos.
+
+**Bloque 2: el recorrido entero**
+
+9. `feat(work): add the project stops and the chapter bar` (paradas, panel, botones y barras, en modo `flow`)
+10. `feat(work): pin the journey` (reserva del alto, recorrido, ventanas, compilación, títulos y barra, con los e2e de 4.3 y el test de `stopWindow`)
+11. `feat(work): compile the captures in flow` (móvil, pantallas bajas y movimiento reducido)
+12. `feat(work): keep the place when the language changes` (con los e2e de 4.4)
+13. `test(e2e): cover the work chapter` (lo transversal: imán, saltos, tabulador y que todo cabe a 1024 × 600, 1366 × 650 y 1920 × 1000 en los dos idiomas)
+
+**⏸ Parada 2: ves el recorrido entero.** «Ver caso» todavía no abre nada. Aquí también comparas la fluidez con la del lab.
+
+**Bloque 3: la vista de caso**
+
+14. `feat(work): read the open case from the URL` (`useCaseRoute`)
+15. `feat(work): add the case view` (contenido de `projects.ts`, apertura, cierre, foco, historial y enlace directo, con sus e2e)
+16. `feat(work): replace the project cards` (`Projects` deja de montarse; el fichero sigue)
+
+**⏸ Parada 3: ves los casos**, y me dices qué ficheros se borran (punto 8).
+
+**Bloque 4: cierre**
+
+17. `refactor: remove the old projects section` (solo lo que apruebes)
+18. `docs: close the work chapter` (README, `LAB_ORIGIN.md` y registro; `CLAUDE.md` también, aunque no está versionado)
+
+**⏸ Parada 4: final**, con capturas a 375, 768, 1024 × 600, 1440 y 2560 px y la lista de revisión visual frente al lab.
+
+El commit 4 es grande, pero son copias exactas que se comprueban con `md5sum`. El 7, el 10 y el 15 pueden pasar de 400 líneas por el CSS y el HTML; si es así, se parten por comportamiento.
+
+## 7. Decisiones tomadas
+
+El usuario aprobó las diez el 2026-12-30, con la recomendación.
+
+- **D1. Cuándo se preparan las capturas.** La constelación y el recorrido arrancan al montar, como el hero: si esperaran al primer scroll, cortarían los saltos suaves y la constelación se quedaría sin su entrada. *Recomiendo* retrasar solo la preparación de las capturas (S-compile) hasta lo primero que ocurra: un scroll, el foco en el capítulo, un caso en la URL, una página que se abre ya bajada o 3 s. *Motivo:* el capítulo empieza justo debajo del hero, así que se analizarían durante su entrada y podrían quitarle fotogramas (U10). *Consecuencia:* la ventana se crea al arrancar y su captura, después, con los últimos valores de su parada; lo cubre el test de `stopWindow`. *Alternativa:* prepararlas al montar, como la demo, midiendo si se nota.
+- **D2. URL al cerrar un caso abierto con enlace directo.** *Recomiendo* `#proyectos`, sin entrada nueva en el historial. *Motivo:* describe dónde queda la página y el botón atrás lleva a donde estabas antes. *Alternativa:* quitar el hash.
+- **D3. Qué hay detrás de un caso abierto con enlace directo.** *Recomiendo* llevar la página a la parada de ese proyecto antes de abrir: con `goTo` en el recorrido y con un `scrollIntoView` instantáneo en `flow`, donde `goTo` no hace nada. `goTo` tarda 160 ms en mover la página y no avisa: hay que esperar a `onPhase` antes de abrir. *Motivo:* al cerrar, la ventana vuelve a su sitio y ves el proyecto, no el hero. *Alternativa:* quedarse arriba y cerrar con un fundido. Obliga a dejar el foco en la cabecera, porque devolverlo a «Ver caso» ya lleva la página a su parada.
+- **D4. Filtro Web / Datos e IA y «¿Tienes un proyecto en mente?».** Desaparecen con las tarjetas. *Recomiendo* no reponerlos. *Motivo:* la constelación ya filtra por tecnología y Contacto tiene la misma llamada. *Alternativa:* poner la llamada al final del recorrido.
+- **D5. Informe (PDF) y nota.** *Recomiendo* que salgan solo en el caso. *Motivo:* has fijado tres botones para el panel. *Consecuencia:* quien pulse «Demo» en el panel del Chatbot no verá el aviso de los 30 s. *Alternativa:* mostrar la nota también bajo los botones.
+- **D6. Título del caso.** *Recomiendo* el largo de `projects.ts` («Chatbot RAG con LangChain») y el corto en el panel. *Motivo:* el largo no cabe en miniaturas ni barra. *Alternativa:* el corto en todas partes.
+- **D7. Enlaces que cruzan el capítulo** («Saltar recorrido», y «Trayectoria» y «Contacto» de la cabecera). La web tiene `scroll-behavior: smooth`: pasarían por las seis paradas de golpe. *Recomiendo* que esos saltos sean instantáneos. *Motivo:* el lab pone un velo en los saltos largos por lo mismo. *Alternativa:* dejar el desplazamiento suave y verlo en la parada 2.
+- **D8. Selector ES/EN en la barra del capítulo.** *Recomiendo* no añadirlo. *Motivo:* a 1024 px la barra ya lleva el texto y tres controles; el cambio a mitad funcionará igual. *Alternativa:* añadirlo solo desde 1280 px.
+- **D9. Destino de «Saltar recorrido».** *Recomiendo* `#sobre-mi`, que pasa a ser la sección siguiente. *Alternativa:* `#experiencia`, el capítulo Trayectoria.
+- **D10. e2e del lab.** *Recomiendo* dejar allí los de los efectos y traer aquí solo los de integración (commits 10, 12, 13 y 15). *Motivo:* igual que con el hero; los efectos son copias exactas. *Alternativa:* portar los del capítulo entero (838 líneas), con más tiempo de CI.
+
+## 8. Tests que cambian y ficheros que dejan de usarse
+
+**Tests existentes que cambian** (se avisa antes si aparece alguno más):
+
+| Fichero | Cambio | Commit |
+|---|---|---|
+| `src/App.test.jsx` | `proyectos` sale de la lista de secciones a 1280 px y pasa a comprobarse a ancho completo | 7 |
+| `src/pages/Home.test.jsx` | Los seis ids siguen igual. Se añade que `proyectos` va justo después de `inicio` | 7 |
+| `src/i18n/ui.test.jsx` | Se añade que las claves del capítulo son las mismas en los dos idiomas | 7 |
+| `e2e/hero.spec.js` | Habrá dos botones «Pausar animaciones»: sus búsquedas (líneas 49, 56, 100, 176 y 229) se limitan a la cabecera. Las capas de `block-reveal` (39, 41, 59, 64 y 193) se cuentan solo en el hero, porque los títulos del recorrido también las usan | 9 y 10 |
+| `src/data/projects.model.test.ts` | El test de la línea 74 pasa a pedir SQL en Pets y no en Cuadros de mando. Diff aprobado por el usuario | 5 |
+| `src/components/Projects.test.jsx` | Se retira con el componente. Pasan a los tests nuevos: capturas que existen, TuyTu sin «Código», informe, estados e inglés. Se pierden los del filtro (D4) | 16 y 17 |
+
+`Hero.realEffects.test.jsx` monta la web entera y sus aserciones no cambian: en jsdom el capítulo queda en `flow`, sin capas ni lienzos. Necesita que el commit 8 amplíe `document.fonts` en `setupBrowserApis.js`; sin eso, la constelación lanza un error (comprobado por el revisor).
+
+**Dejan de usarse** (no se borra nada sin tu permiso):
+- `src/components/Projects.jsx` y `Projects.test.jsx`.
+- En `ui.projects`, en los dos idiomas: `title`, `subtitle`, `filters`, `ctaQuestion` y `ctaButton`.
+- `categories` en `projects.ts` y `ProjectCategory` en `types.ts`, que solo usaba el filtro. *Recomiendo* conservarlos: son datos correctos.
+- De antes de este plan: `public/CV.pdf` no aparece en `src/`, `index.html` ni el README. Puede tener enlaces externos; no lo toco.
+
+## 9. Riesgos
+
+- **R1. Fluidez.** El lab pierde hasta un 3,2 % de fotogramas con las seis ventanas. El Portfolio añade el fondo WebGL del hero, que debe pararse fuera de pantalla. Se compara con el lab en la parada 2; si es peor, se busca la causa antes de seguir.
+- **R2. Salto al cargar.** Lo cubre la reserva de 4.3. Es lo primero que se prueba en el commit 10.
+- **R3. `position: sticky`.** Se rompe si un antepasado tiene `overflow: hidden`. Hoy no hay ninguno entre `App` y la sección; un e2e lo vigila.
+- **R4. Textos en inglés más largos** en la barra y en los títulos de las áreas a 1024 × 600. Los e2e de tamaño van en los dos idiomas.
+- **R5. Historial.** Cerrar con `history.back()` es asíncrono: abrir otro caso muy rápido o pulsar adelante a mitad del cierre necesita sus propios tests (commit 15). `scrollRestoration` solo se ha probado en Chromium.
+- **R6. CSS global.** Los nombres del lab (`.window`, `.stage`, `.panel`, `.case`) son genéricos: van siempre bajo `.work` o `.case-dialog`.
+- **R7. Sin probar en Safari ni en iPad.** Límite heredado del lab: allí `100vh` puede no ser el alto visible.
+- **R8. Más peso.** Se anota el tamaño de los módulos antes y después; el inicial no debe crecer por GSAP ni por OGL.
+
+## 10. Registro
+
+- L1 (2026-12-30). Plan escrito. Comprobaciones del punto 2 repetidas en una copia: las cinco se confirman.
+- L2 (2026-12-30). Revisión del plan: CAMBIOS (8 obligatorios y 8 sugerencias), aplicados todos. Lo más importante: D1 y D3 reescritas, cierre del caso sin que la página se mueva, lista de lo que escriben los efectos, `document.fonts` en los tests y los e2e en el commit de su comportamiento.
+- L3 (2026-12-30). Segunda ronda: APROBADO, con 4 ajustes menores y una nota sobre D3, aplicados. Pendientes del usuario: textos (5), D1 a D10 e instalación de jsdom.
+- L4 (2026-12-30). Plan aprobado, con los textos corregidos (5.1), D1 a D10 según la recomendación y U11, que añade el commit 5; los siguientes se renumeran. jsdom 31.0.1 instalado por el usuario. Aprobado también el diff de `projects.model.test.ts`.
