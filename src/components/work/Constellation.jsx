@@ -23,6 +23,7 @@ function Star({ tech }) {
         className="star"
         data-tech={tech.id}
         data-main={tech.main ? '' : undefined}
+        data-uses={uses > 1 ? uses : undefined}
         aria-describedby={`work-tech-${tech.id}`}
       >
         <span className="star-dot" data-tech-dot></span>

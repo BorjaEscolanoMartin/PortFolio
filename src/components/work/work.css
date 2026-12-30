@@ -14,6 +14,10 @@
   font: 400 1rem/1.4 var(--font-sans);
   /* Dark scrollbar for the row of projects on mobile. */
   color-scheme: dark;
+  --accent: var(--color-accent);
+  /* The room over the chapter's bar: on desktop, the constellation grows with it. */
+  --bar: 52px;
+  --free: calc(100vh - var(--bar));
 }
 
 .work .work-title {
@@ -30,7 +34,8 @@
   --ink: var(--color-ink);
   /* The lab's own grey for this chapter, lighter than --color-muted. */
   --muted: #c4c6bd;
-  --accent: var(--color-accent);
+  --name: #b4b8a9;
+  --dot: #cfd1c7;
   --dim: #3a3d35;
   --grey: #6e6e6e;
   --window-bg: #14170f;
@@ -60,10 +65,10 @@
 
 .work .galaxy-title {
   margin: 0 0 1rem;
-  font: 600 0.75rem/1.2 var(--font-mono);
-  letter-spacing: 0.12em;
+  font: 400 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: var(--accent);
   text-shadow: var(--halo);
 }
 
@@ -94,14 +99,14 @@
 .work .star {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  /* Room for the largest dot and its ring. */
+  gap: 0.75rem;
   padding: 0.15rem 0.3rem;
   border: 1px solid transparent;
   border-radius: 4px;
   background: none;
-  color: var(--muted);
-  font: inherit;
-  font-size: 0.875rem;
+  color: var(--name);
+  font: 400 0.875rem var(--font-mono);
   /* A fixed line height in rem, never relative to the font size: a state that changes the
      name's size or weight must not change the layout (see NOTES.md). */
   line-height: 1.25rem;
@@ -114,14 +119,29 @@
   outline-offset: 2px;
 }
 
+/* Every dot takes the same room and grows from its centre: a negative margin gives back what is over
+   9 px, so the names stay in line and the lines, which end in the centre, do not move. Never with a
+   scale, which the entry animates. */
 .work .star-dot {
+  --size: 9px;
   position: relative;
   flex: none;
-  width: 0.5rem;
-  height: 0.5rem;
+  width: var(--size);
+  height: var(--size);
+  margin: calc((9px - var(--size)) / 2);
   border-radius: 50%;
-  background: var(--ink);
+  background: var(--dot);
 }
+
+/* The main stack, and what several projects use: the more projects, the larger. */
+.work .star:is([data-main], [data-uses]) .star-dot {
+  --size: 12px;
+  background: var(--accent);
+}
+.work .star[data-uses='3'] .star-dot { --size: 14px; }
+.work .star[data-uses='4'] .star-dot { --size: 16px; }
+.work .star[data-uses='5'] .star-dot { --size: 18px; }
+.work .star[data-uses='6'] .star-dot { --size: 20px; }
 
 /* Main stack at rest: white, bold, slightly larger name, and an accent ring on the dot. Only
    without a selection (S21): during one, only the lit pieces stand out. [data-constellation]
@@ -129,7 +149,7 @@
 .work [data-constellation]:not([data-selection]) .star[data-main] .star-name {
   color: #ffffff;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: 1.08em;
 }
 
 /* The ring's defaults are the start of the pulse (scale 1, opacity 0.6), never its end, so it
@@ -138,8 +158,9 @@
 .work [data-constellation]:not([data-selection]) .star[data-main] .star-dot::after {
   content: '';
   position: absolute;
+  /* Thin, and 2 px away from the dot. */
   inset: -3px;
-  border: 1.5px solid var(--accent);
+  border: 1px solid var(--accent);
   border-radius: 50%;
   transform: scale(var(--ring-scale, 1));
   opacity: var(--ring-opacity, 0.6);
@@ -375,6 +396,70 @@
   transition-duration: var(--constellation-select-in, 0ms);
 }
 
+/* Desktop: the measures go with the room over the chapter's bar, so that everything grows together. */
+@media (min-width: 860px) {
+  /* In line with the constellation. */
+  .work .work-title {
+    max-width: calc(var(--free) * 1.85);
+    padding-inline: 20px;
+  }
+
+  .work .constellation {
+    /* Never under 24 px: it is the smallest target for a pointer. */
+    --row: clamp(24px, calc(var(--free) * 0.033), 34px);
+    --name-size: clamp(12px, calc(var(--free) * 0.0165), 16px);
+    justify-content: center;
+    gap: clamp(14px, calc(var(--free) * 0.05), 52px);
+    min-height: var(--free);
+    /* The width goes with the height too, as in the lab's journey. */
+    max-width: calc(var(--free) * 1.85);
+    padding: 12px 20px;
+  }
+
+  /* The widest titles, with room for "12 de 12": one that breaks during a selection would move its
+     stars from under the lines. */
+  .work .galaxies {
+    grid-template-columns: 1fr 1.2fr 1fr 1fr 1.1fr;
+    gap: 16px;
+  }
+
+  .work .galaxy-title { margin-bottom: 8px; }
+
+  .work .stars { gap: 0; }
+  .work .stars li { display: flex; }
+  .work .stars li:nth-child(4n + 3) { margin-inline-start: 1rem; }
+
+  .work .star {
+    height: var(--row);
+    padding-block: 0;
+    font-size: var(--name-size);
+  }
+}
+
+/* The narrowest five columns: the long names need the room of the gaps and of the sway. */
+@media (min-width: 860px) and (max-width: 1023px) {
+  .work .work-title { padding-inline: 12px; }
+
+  .work .constellation {
+    padding-inline: 12px;
+    --name-size: 12px;
+  }
+
+  .work .galaxies {
+    /* Never by their content, which changes during a selection. */
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.02fr) minmax(0, 1.1fr) minmax(0, 0.93fr);
+    gap: 8px;
+  }
+
+  /* Room for the two lines that "12 de 12" takes, so that its stars do not move from under the lines. */
+  .work .galaxy-title { min-height: 2.4em; }
+
+  .work .stars li:nth-child(4n + 2) { margin-inline-start: 0.25rem; }
+  .work .stars li:nth-child(4n + 3) { margin-inline-start: 0.5rem; }
+  .work .stars li:nth-child(4n) { margin-inline-start: 0.25rem; }
+}
+
 /* Mobile: projects first, scrolling sideways; galaxies below as blocks, techs inline. */
 @media (max-width: 859px) {
   .work .work-title { padding-inline: 1rem; }
@@ -418,6 +503,9 @@
   .work .stars li:nth-child(n) {
     margin-inline-start: 0;
   }
+
+  /* Its size stays during a selection: another one would take the names to other rows. */
+  .work .star[data-main] .star-name { font-size: 1.08em; }
 
   /* A tapped project tells that a second tap opens its case (spec "Móvil"): on its window's
      label, or on the group's label when the project is one of its captures. */

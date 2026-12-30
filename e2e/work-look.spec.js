@@ -1,0 +1,212 @@
+import { expect, test } from '@playwright/test'
+
+// The look of the constellation, as approved by the user (docs/plans/rediseno-trabajo.md, U12): its
+// measures, and that everything fits, also during a selection.
+
+/** The height of the chapter's bar, which leaves the rest free. */
+const BAR = 52
+const SIZES = [[1024, 600], [1366, 650], [1920, 1000], [2560, 1271]]
+const LIME = 'rgb(163, 230, 53)'
+const clamp = (min, value, max) => Math.min(max, Math.max(min, value))
+
+const stars = (page) => page.locator('[data-constellation]')
+const tech = (page, id) => page.locator(`[data-tech="${id}"]`)
+const css = (locator, ...names) =>
+  locator.evaluate((el, names) => Object.fromEntries(names.map((name) => [name, getComputedStyle(el).getPropertyValue(name)])), names)
+const px = async (locator, name) => Number.parseFloat((await css(locator, name))[name])
+
+/** Opens the chapter with everything in its place: its entry moves the pieces. */
+async function open(page, { width, height, lang = 'es' }) {
+  await page.setViewportSize({ width, height })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto(`/PortFolio/?lang=${lang}`)
+  await expect(tech(page, 'react')).toHaveAttribute('aria-pressed', 'false')
+  await page.evaluate(() => document.fonts.ready)
+  await page.evaluate(() => document.querySelector('[data-constellation]').scrollIntoView({ behavior: 'instant', block: 'end' }))
+}
+
+/** The farthest that a line ends from the centre of the dot of its technology, in pixels. */
+const farthestLine = (page) =>
+  stars(page).evaluate((root) => {
+    const origin = root.getBoundingClientRect()
+    return Math.max(...[...root.querySelectorAll('svg line')].map((line) => {
+      const dot = root.querySelector(`[data-tech="${line.dataset.lineTech}"] [data-tech-dot]`).getBoundingClientRect()
+      return Math.hypot(
+        Number(line.getAttribute('x2')) - (dot.x + dot.width / 2 - origin.x),
+        Number(line.getAttribute('y2')) - (dot.y + dot.height / 2 - origin.y),
+      )
+    }))
+  })
+
+/** What touches something that it should not, or goes out of its place. */
+const crowded = (page) =>
+  stars(page).evaluate((root) => {
+    const found = []
+    /** Of the text itself: a title is as wide as its area. */
+    const textBox = (el) => {
+      const range = document.createRange()
+      range.selectNodeContents(el)
+      return range.getBoundingClientRect()
+    }
+    const name = (el) => el.textContent.trim()
+    const areas = [...root.querySelectorAll('[data-galaxy]')]
+    for (const [i, area] of areas.entries()) {
+      const end = i + 1 < areas.length ? areas[i + 1].getBoundingClientRect().left - 6 : root.getBoundingClientRect().right
+      for (const el of area.querySelectorAll('.star-name, .galaxy-title')) {
+        if (textBox(el).right > end) found.push(`${name(el)}: ${Math.round(textBox(el).right - end)} px too long`)
+      }
+      const title = area.querySelector('.galaxy-title')
+      if (textBox(title).height > 1.6 * Number.parseFloat(getComputedStyle(title).fontSize)) found.push(`${name(title)} takes two lines`)
+    }
+    // The dot of a technology that many projects use must not reach its name.
+    for (const star of root.querySelectorAll('[data-tech]')) {
+      const [dot, text] = [star.querySelector('[data-tech-dot]'), star.querySelector('.star-name')]
+      if (dot.getBoundingClientRect().right + 1 > text.getBoundingClientRect().left) found.push(`the dot of ${name(star)} is over it`)
+    }
+    for (const frame of root.querySelectorAll('.window')) {
+      const box = frame.getBoundingClientRect()
+      const text = textBox(frame.querySelector('.window-label'))
+      if (text.right > box.right + 0.5 || text.left < box.left - 0.5) found.push(`${name(frame)} does not fit under its window`)
+    }
+    const under = Math.max(...[...root.querySelectorAll('[data-tech]')].map((el) => el.getBoundingClientRect().bottom))
+    if ([...root.querySelectorAll('.window')].some((el) => el.getBoundingClientRect().top < under)) found.push('the row is over the stack')
+    return found
+  })
+
+const places = (page) => page.locator('[data-tech], .window').evaluateAll((els) => els.map((el) => [el.offsetLeft, el.offsetTop, el.offsetHeight]))
+
+for (const lang of ['es', 'en']) {
+  for (const [width, height] of SIZES) {
+    test(`everything fits at ${width}×${height}, and nothing moves during a selection (${lang})`, async ({ page }) => {
+      await open(page, { width, height, lang })
+      const free = height - BAR
+      expect(await stars(page).evaluate((el) => el.offsetHeight), 'the room over the bar').toBeLessThanOrEqual(free)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+      expect(await crowded(page)).toEqual([])
+      await expect(stars(page).locator('svg line')).toHaveCount(67)
+      expect(await farthestLine(page)).toBeLessThan(1)
+      const rest = await places(page)
+      // A long name, the technology that most projects use, and each of the widest counters.
+      for (const id of ['cloudflare-workers', 'python', 'docker', 'power-query']) {
+        await tech(page, id).click()
+        await expect(stars(page)).toHaveAttribute('data-selection', `tech:${id}`)
+        expect(await crowded(page), id).toEqual([])
+        expect(await places(page), id).toEqual(rest)
+        expect(await farthestLine(page), id).toBeLessThan(1)
+      }
+    })
+  }
+
+  for (const width of [860, 900, 960, 1023]) {
+    test(`in the narrowest columns the names do not touch and nothing moves during a selection, at ${width} px (${lang})`, async ({ page }) => {
+      await open(page, { width, height: 800, lang })
+      // The titles can take two lines here: they have the room for it from the start.
+      const touching = async () => (await crowded(page)).filter((one) => !one.endsWith('takes two lines'))
+      expect(await touching()).toEqual([])
+      const rest = await places(page)
+      for (const id of ['cloudflare-workers', 'python', 'docker', 'power-query']) {
+        await tech(page, id).click()
+        await expect(stars(page)).toHaveAttribute('data-selection', `tech:${id}`)
+        expect(await touching(), id).toEqual([])
+        expect(await places(page), id).toEqual(rest)
+        expect(await farthestLine(page), id).toBeLessThan(1)
+      }
+    })
+  }
+}
+
+for (const [width, height] of SIZES) {
+  test(`the stack grows with the room over the bar, at ${width}×${height}`, async ({ page }) => {
+    await open(page, { width, height })
+    const free = height - BAR
+    const names = clamp(12, free * 0.0165, 16)
+    expect(await tech(page, 'vite').evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(clamp(24, free * 0.033, 34), 1)
+    // One row under the other, with nothing between them.
+    const [one, next] = await Promise.all(['vite', 'tailwind'].map((id) => tech(page, id).evaluate((el) => el.getBoundingClientRect().top)))
+    expect(next - one).toBeCloseTo(clamp(24, free * 0.033, 34), 1)
+    expect(await px(tech(page, 'vite').locator('.star-name'), 'font-size')).toBeCloseTo(names, 1)
+    expect(await px(tech(page, 'react').locator('.star-name'), 'font-size')).toBeCloseTo(names * 1.08, 1)
+    const gap = await stars(page).evaluate((root) => root.querySelector('.windows').getBoundingClientRect().top - root.querySelector('.galaxies').getBoundingClientRect().bottom)
+    expect(gap).toBeCloseTo(clamp(14, free * 0.05, 52), 1)
+    // As in the lab's journey: the width goes with the room too.
+    expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.85), 1)
+  })
+}
+
+/** Diameters: main or 2 projects, 12; then by how many use it. */
+const DOTS = { vite: 9, 'power-bi': 12, tailwind: 12, postgresql: 14, docker: 16, python: 20 }
+
+for (const [width, height] of [[1366, 650], [390, 844]]) {
+  test(`letters, colours and dots at ${width} px`, async ({ page }) => {
+    await open(page, { width, height })
+    const nameOf = (id) => tech(page, id).locator('.star-name')
+    const dotOf = (id) => tech(page, id).locator('[data-tech-dot]')
+
+    expect(await css(nameOf('vite'), 'color', 'font-weight')).toEqual({ color: 'rgb(180, 184, 169)', 'font-weight': '400' })
+    expect(await css(nameOf('react'), 'color', 'font-weight')).toEqual({ color: 'rgb(255, 255, 255)', 'font-weight': '700' })
+    for (const id of ['vite', 'react']) expect((await css(nameOf(id), 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
+    const title = page.locator('.galaxy-title').first()
+    expect(await css(title, 'color', 'font-weight')).toEqual({ color: LIME, 'font-weight': '400' })
+    expect((await css(title, 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
+    expect((await px(title, 'letter-spacing')) / (await px(title, 'font-size'))).toBeCloseTo(0.06)
+
+    // Each dot grows from its centre: the names and the centres stay in line.
+    for (const [id, size] of Object.entries(DOTS)) {
+      const dot = await dotOf(id).evaluate((el) => {
+        const star = el.closest('[data-tech]')
+        const [box, own] = [el.getBoundingClientRect(), star.getBoundingClientRect()]
+        const text = star.querySelector('.star-name').getBoundingClientRect()
+        return { width: box.width, height: box.height, x: box.x + box.width / 2 - own.x, y: box.y + box.height / 2 - own.y - own.height / 2, name: text.x - own.x, colour: getComputedStyle(el).backgroundColor }
+      })
+      const vite = await dotOf('vite').evaluate((el) => {
+        const star = el.closest('[data-tech]')
+        return { x: el.getBoundingClientRect().x + 4.5 - star.getBoundingClientRect().x, name: star.querySelector('.star-name').getBoundingClientRect().x - star.getBoundingClientRect().x }
+      })
+      expect([dot.width, dot.height], id).toEqual([size, size])
+      expect(dot.x, id).toBeCloseTo(vite.x, 1)
+      expect(dot.name, id).toBeCloseTo(vite.name, 1)
+      expect(Math.abs(dot.y), id).toBeLessThanOrEqual(0.5)
+      expect(dot.colour, id).toBe(size === 9 ? 'rgb(207, 209, 199)' : LIME)
+    }
+    // Thin, and apart from the dot. Only the main stack has it.
+    const ring = (id) => dotOf(id).evaluate((el) => {
+      const { content, borderTopWidth, top } = getComputedStyle(el, '::after')
+      return { content, border: Number.parseFloat(borderTopWidth), apart: -Number.parseFloat(top) - Number.parseFloat(borderTopWidth) }
+    })
+    expect((await ring('react')).border).toBe(1)
+    expect((await ring('react')).apart).toBeGreaterThanOrEqual(2)
+    expect((await ring('docker')).content).toBe('none')
+
+    // During a selection, the areas with nothing lit turn grey, and the rest stay.
+    await tech(page, 'sql').click()
+    await expect(page.locator('[data-galaxy="frontend"] .galaxy-title')).toHaveCSS('color', 'rgb(110, 110, 110)')
+    await expect(page.locator('[data-galaxy="data"] .galaxy-title')).toHaveCSS('color', LIME)
+    await expect(dotOf('python')).toHaveCSS('background-color', 'rgb(58, 61, 53)')
+    await expect(nameOf('python')).toHaveCSS('color', 'rgb(58, 61, 53)')
+    await expect(nameOf('sql')).toHaveCSS('color', LIME)
+  })
+}
+
+test('on mobile the layout is the one it had: no word, and each project in its box', async ({ page }) => {
+  await open(page, { width: 390, height: 844 })
+  await expect(page.locator('.word')).toBeHidden()
+  const pets = page.locator('[data-project="pets"]')
+  await expect(pets).toHaveCSS('border-top-width', '1px')
+  await expect(pets.locator('.window-address')).toBeVisible()
+  expect(await crowdedOnMobile(page)).toEqual([])
+  const rest = await places(page)
+  await tech(page, 'docker').click()
+  await expect(stars(page)).toHaveAttribute('data-selection', 'tech:docker')
+  expect(await places(page), 'nothing moves during a selection').toEqual(rest)
+  expect(await px(tech(page, 'vite').locator('.star-name'), 'font-size')).toBeGreaterThanOrEqual(13)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+})
+/** Technologies one over another, or out of the screen. */
+const crowdedOnMobile = (page) =>
+  page.locator('[data-tech]').evaluateAll((els) => {
+    const boxes = els.map((el) => ({ name: el.textContent, box: el.getBoundingClientRect() }))
+    return boxes.flatMap(({ name, box }, i) => [
+      ...(box.right > innerWidth || box.left < 0 ? [`${name} goes out`] : []),
+      ...boxes.slice(i + 1).filter((other) => box.right > other.box.left && other.box.right > box.left && box.bottom > other.box.top + 0.5 && other.box.bottom > box.top + 0.5).map((other) => `${name} over ${other.name}`),
+    ])
+  })

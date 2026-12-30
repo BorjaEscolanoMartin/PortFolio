@@ -15,6 +15,18 @@ Estado: **aprobado por el usuario el 2026-12-30**, con D1 a D10 según la recome
 - U8. «Pausar animaciones» usa `PauseAnimationsProvider`, como la cabecera.
 - U9. Todo en español y en inglés. El código que compila se queda en español.
 - U11. SQL sale de Cuadros de mando, porque en su repositorio no hay SQL, y pasa a Pets, donde sí se usa (`GeolocationService.php:41`, `selectRaw`). Va en su propio commit. Comprobado: siguen saliendo 49 tecnologías y los puentes no cambian.
+- U12 (2026-12-30, en la parada 1). **Aspecto de la constelación**, según el diseño aprobado, en `work.css`, sin tocar los efectos copiados, en commits propios y antes de montar el recorrido. Sustituye a lo dicho antes sobre la letra. En escritorio, siendo `--free` el alto libre sobre la barra del capítulo (52 px):
+  - TRABAJO_ / WORK_: Ryver Sans Black, interlineado 0.8, espaciado -0.045em, a todo el ancho, abajo a la izquierda, detrás de los proyectos y cortada por el borde inferior (baja un 11 % de su alto). Opacidad 0.035. El tamaño sale del número de letras.
+  - Filas del stack: `clamp(24px, free × 0.033, 34px)`. Hueco entre stack y proyectos: `clamp(14px, free × 0.05, 52px)`.
+  - Nombres: JetBrains Mono, `clamp(12px, free × 0.0165, 16px)`, `#b4b8a9`. Stack principal en reposo: blanco, negrita y un 8 % mayor.
+  - Títulos de las áreas: JetBrains Mono normal, lima, espaciado 0.06em. En una selección, los de las áreas sin nada encendido pasan a gris.
+  - Puntos: 9 px en `#cfd1c7`; en lima, 12 px (principal o 2 proyectos), 14 (3), 16 (4) y 20 (6). Crecen desde su centro, sin mover nombres ni líneas. Anillo del stack principal, fino y separado.
+  - Ventanas: hueco `clamp(18px, 3.6vw, 84px)`, sin caja: borde y sombra solo en la miniatura; en su barra, solo los puntos.
+  - Etiqueta debajo, fuera de la miniatura: nombre en Ryver Sans Bold y número en JetBrains Mono negrita, oscuro sobre lima. LAB, en lima con borde y sin relleno. El ✓ ocupa el sitio del número.
+  - En móvil: los mismos colores, letra y puntos; la maqueta no cambia.
+  - Lo que el encargo no fija sale del recorrido del lab, ya aprobado (`chapter.css`): ancho máximo de `free × 1.85` y miniaturas de proporción 1.495. Se enseña al usuario en la parada.
+  - Tiene que caber a 1024 × 600, 1366 × 650, 1920 × 1000 y 2560 × 1271, en los dos idiomas y durante una selección, con las líneas en el centro de los puntos. Los estados de selección no cambian.
+- U13 (2026-12-30). Parada 1 aprobada. El arreglo del ancla de la URL al abrir la web va en este bloque, en su propio commit y con su e2e. El límite de 15 s, solo en `effects`.
 - U10. La fluidez es un límite conocido: no se trabaja en ella, pero no se empeora.
 
 Se trabaja como con el hero: copias byte a byte de los efectos (`LAB_ORIGIN.md`), demo adaptada, revisor en cada rojo y antes de cada commit, parada al final de cada bloque, sin push. Ningún borrado sin preguntar.
@@ -254,6 +266,8 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 | `src/pages/Home.test.jsx` | Los seis ids siguen igual. Se añade que `proyectos` va justo después de `inicio` | 7 |
 | `src/i18n/ui.test.jsx` | Se añade que las claves del capítulo son las mismas en los dos idiomas | 7 |
 | `e2e/hero.spec.js` | Habrá dos botones «Pausar animaciones»: sus búsquedas (líneas 49, 56, 100, 176 y 229) se limitan a la cabecera. Las capas de `block-reveal` (39, 41, 59, 64 y 193) se cuentan solo en el hero, porque los títulos del recorrido también las usan | 9 y 10 |
+| `WorkChapter.test.jsx` y `WorkChapter.failedLoad.test.jsx` | Por U12: el ✓ se quita al leer una etiqueta, y el recuento de `style` excluye `.word-text`, donde React escribe `--letters` | U12 |
+| `e2e/work.spec.js` (cambio de idioma) | Por U12: con la letra nueva, «Automatización · 6» cabe en una línea a 900 px. Se estrecha ese título para que siga ocupando dos; las aserciones no cambian | U12 |
 | `src/data/projects.model.test.ts` | El test de la línea 74 pasa a pedir SQL en Pets y no en Cuadros de mando. Diff aprobado por el usuario | 5 |
 | `src/components/Projects.test.jsx` | Se retira con el componente. Pasan a los tests nuevos: capturas que existen, TuyTu sin «Código», informe, estados e inglés. Se pierden los del filtro (D4) | 16 y 17 |
 
@@ -289,3 +303,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - L9 (2026-12-30). Peso: el módulo inicial pasa de 306,3 kB (commit 5) a 316,7 kB (commit 8), por el HTML y los datos del capítulo. GSAP va en un módulo compartido con el hero (70,6 kB) y el capítulo añade 13,4 kB, los dos fuera del inicial.
 - L10 (2026-12-30). Para el commit 10: al abrir la web con un ancla en la URL (`#contacto`), la página se queda arriba, porque React pinta después. Ya pasaba antes de esta rama. El e2e de 4.3 lo exige, así que se arregla allí.
 - L11 (2026-12-30). Commit fuera de la lista: más tiempo máximo para los tests de `effects`. `cell-progress.test.ts` tarda 0,5 s, pero superó los 5 s una vez con la máquina cargada, y es una copia exacta.
+- L12 (2026-12-30). Parada 1 aprobada (U13). El aspecto de la constelación (U12) va antes que el resto del bloque 2, con una parada propia al acabarlo. Los tests ya escritos del ancla, las paradas y el recorrido esperan en `git stash`.

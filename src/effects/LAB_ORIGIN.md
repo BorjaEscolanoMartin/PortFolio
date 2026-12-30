@@ -63,6 +63,11 @@ by the effect tests.
   chapter's demo; its `max-width` counts the padding (Tailwind's `border-box`); the title is lined up
   with the constellation at every width (in the lab, it stays at the edge of the page);
   `color-scheme` is set on `.work`; the text of the second tap comes from `data-tap-hint`.
+  Its look is the one approved for the Portfolio, not the lab's (plan U12). In the stack: names in
+  JetBrains Mono and area titles in the accent; dots that grow with the projects that use a technology
+  (`data-uses`), from their centre; on desktop, rows, letters and gaps that go with the room over the
+  chapter's bar, also out of the journey, and a smaller sway below 1024 px, where the titles keep the room
+  of two lines; on mobile, the main stack keeps its size during a selection, so that no name changes row.
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
   (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep

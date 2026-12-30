@@ -75,6 +75,15 @@ describe('WorkChapter: the constellation', () => {
     for (const piece of all(container, '[data-project], [data-tech]')) expect(piece).toHaveAccessibleDescription();
   });
 
+  it('says how many projects use a technology, for the size of its dot, when there are several', () => {
+    const { container } = renderInLanguage(<WorkChapter />, 'es');
+    const uses = Object.fromEntries(all(container, '[data-uses]').map((tech) => [tech.dataset.tech, tech.dataset.uses]));
+    expect(uses).toEqual({
+      react: '2', typescript: '2', tailwind: '2', supabase: '2', postgresql: '3', docker: '4', python: '6',
+      'scikit-learn': '2', ollama: '2', streamlit: '3',
+    });
+  });
+
   it('gives each capture its image and its real size, so that nothing moves when it loads', () => {
     const { container } = renderInLanguage(<WorkChapter />, 'es');
     const windows = all(container, '[data-project]');
