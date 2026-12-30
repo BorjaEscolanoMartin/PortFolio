@@ -46,6 +46,9 @@ export default defineConfig([
       globals: globals.browser,
     },
     plugins: reactPlugins,
-    rules: reactRules,
+    rules: {
+      ...reactRules,
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+    },
   },
 ])
