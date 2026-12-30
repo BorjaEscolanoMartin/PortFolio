@@ -34,6 +34,14 @@ export const ui = {
       credential: 'MÁSTER FP · Inteligencia Artificial y Big Data · 2026',
       portraitAlt: 'Retrato de Borja Escolano',
     },
+    work: {
+      title: 'Stack y proyectos',
+      // "3 de 8": how many technologies of an area are lit during a selection.
+      countOf: 'de',
+      technologies: 'Tecnologías',
+      projects: 'Proyectos',
+      tapAgain: 'Toca otra vez para abrir',
+    },
     about: {
       title: 'SOBRE MÍ',
       paragraphs: [
@@ -135,6 +143,13 @@ Un saludo.`,
       lineSentence: 'I build interfaces, end-to-end web products, tested APIs, data analytics and AI solutions.',
       credential: "VOCATIONAL MASTER'S · AI & Big Data · 2026",
       portraitAlt: 'Portrait of Borja Escolano',
+    },
+    work: {
+      title: 'Stack and projects',
+      countOf: 'of',
+      technologies: 'Technologies',
+      projects: 'Projects',
+      tapAgain: 'Tap again to open',
     },
     about: {
       title: 'ABOUT ME',

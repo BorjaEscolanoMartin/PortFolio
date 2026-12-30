@@ -20,4 +20,18 @@ describe('Home', () => {
       expect(container.querySelectorAll(`section[id="${id}"]`)).toHaveLength(1)
     },
   )
+
+  it('has the work chapter right after the hero', () => {
+    const { container } = render(<Home />)
+    const sections = [...container.querySelectorAll('section[id]')].map((section) => section.id)
+    expect(sections).toEqual(['inicio', 'proyectos', 'sobre-mi', 'competencias', 'experiencia', 'contacto'])
+    expect(container.querySelector('#proyectos [data-constellation]')).not.toBeNull()
+  })
+
+  it('keeps the project cards, without the anchor, until the chapter opens the cases', () => {
+    const { container } = render(<Home />)
+    const card = [...container.querySelectorAll('h3')].find((title) => title.textContent === 'Chatbot RAG con LangChain')
+    expect(card).toBeDefined()
+    expect(card.closest('#proyectos')).toBeNull()
+  })
 })

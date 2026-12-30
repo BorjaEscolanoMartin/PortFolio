@@ -48,6 +48,18 @@ by the effect tests.
   360 px the gaps are 0.25rem and the ES/EN buttons narrower, so the bar fits at 320 px.
 - `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
   texts from `src/i18n/ui.jsx`.
+- `src/components/work/` adapts the `demos/scroll-tour/` demo, block by block (plan
+  `docs/plans/rediseno-trabajo.md`). `WorkChapter.jsx` and `Constellation.jsx` follow the markup
+  of its `index.html`, drawn from `src/data` in both languages. Differences: the project ids are
+  the slugs of `projects.ts` and the id of YOLO is `ultralytics`; the technologies of a project
+  follow the order of `projects.ts`; the captures of the lab window have an `alt`, as they are links
+  with no other name; the captures load lazily.
+- `src/components/work/work.css` adapts `demos/constellation/constellation.css` and
+  `demos/scroll-tour/chapter.css`. Differences: every rule hangs from `.work`; no `body` or `:root`
+  rules; colours and fonts from the `@theme`; no background or border on `.constellation`, as in the
+  chapter's demo; its `max-width` counts the padding (Tailwind's `border-box`); the title is lined up
+  with the constellation at every width (in the lab, it stays at the edge of the page);
+  `color-scheme` is set on `.work`; the text of the second tap comes from `data-tap-hint`.
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
   (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep

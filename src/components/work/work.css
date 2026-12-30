@@ -1,0 +1,430 @@
+/*
+ * Styles of the work chapter, adapted from lab-efectos (demos/constellation/constellation.css and
+ * demos/scroll-tour/chapter.css at 1c3fbdb); not a byte copy. Differences, listed in
+ * src/effects/LAB_ORIGIN.md: everything hangs from .work, as the lab's names are generic; colours
+ * and fonts come from the @theme in src/index.css; the text that the lab's CSS writes comes from the
+ * page. "NOTES.md" and the S numbers in the comments are lab-efectos'.
+ */
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* Full width, with its own background, like the hero. */
+.work {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 400 1rem/1.4 var(--font-sans);
+  /* Dark scrollbar for the row of projects on mobile. */
+  color-scheme: dark;
+}
+
+.work .work-title {
+  max-width: 83rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* The constellation. The effect never positions anything: it only measures. */
+.work .constellation {
+  --bg: var(--color-bg);
+  --ink: var(--color-ink);
+  /* The lab's own grey for this chapter, lighter than --color-muted. */
+  --muted: #c4c6bd;
+  --accent: var(--color-accent);
+  --dim: #3a3d35;
+  --grey: #6e6e6e;
+  --window-bg: #14170f;
+  --window-line: #2a2e22;
+  /* Halo: dark outline hugging the letters, so a line crossing a name breaks only around them. */
+  --halo: 0 0 1px var(--bg), 1px 0 1px var(--bg), -1px 0 1px var(--bg), 0 1px 1px var(--bg), 0 -1px 1px var(--bg),
+    1px 1px 1px var(--bg), -1px -1px 1px var(--bg), 1px -1px 1px var(--bg), -1px 1px 1px var(--bg), 0 0 4px var(--bg);
+  /* The effect's contract (NOTES.md): containing block of the line layer, and a stacking
+     context so the layer sits behind the pieces but above the root's own background. */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  /* 80rem of content, as in the lab: Tailwind counts the padding in the width. */
+  max-width: 83rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+/* Stack: five columns, one per galaxy. */
+.work .galaxies {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.work .galaxy-title {
+  margin: 0 0 1rem;
+  font: 600 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-shadow: var(--halo);
+}
+
+/* "of <total>" only means something during a selection. */
+.work [data-constellation]:not([data-selection]) .galaxy-total {
+  display: none;
+}
+
+/* A galaxy with no lit or selected tech during a selection: its title turns grey. */
+.work [data-galaxy][data-state='dim'] .galaxy-title {
+  color: var(--grey);
+}
+
+.work .stars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The stars sway left and right so they do not form a rigid column. */
+.work .stars li:nth-child(4n + 2) { margin-inline-start: 0.75rem; }
+.work .stars li:nth-child(4n + 3) { margin-inline-start: 1.5rem; }
+.work .stars li:nth-child(4n) { margin-inline-start: 0.5rem; }
+
+.work .star {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  /* A fixed line height in rem, never relative to the font size: a state that changes the
+     name's size or weight must not change the layout (see NOTES.md). */
+  line-height: 1.25rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.work .star:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.work .star-dot {
+  position: relative;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+/* Main stack at rest: white, bold, slightly larger name, and an accent ring on the dot. Only
+   without a selection (S21): during one, only the lit pieces stand out. [data-constellation]
+   is in the page's HTML, so without JavaScript the highlight shows. */
+.work [data-constellation]:not([data-selection]) .star[data-main] .star-name {
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+/* The ring's defaults are the start of the pulse (scale 1, opacity 0.6), never its end, so it
+   shows whenever the pulse is not running and there is no selection. The pulse animates
+   these two variables. */
+.work [data-constellation]:not([data-selection]) .star[data-main] .star-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  transform: scale(var(--ring-scale, 1));
+  opacity: var(--ring-opacity, 0.6);
+  pointer-events: none;
+}
+
+.work .star-name {
+  /* A name never wraps, whatever its weight or size (see NOTES.md). */
+  white-space: nowrap;
+  text-shadow: var(--halo);
+}
+
+/* A transition takes the duration of the rule of the state it reaches: the base rule has the
+   way out of a selection, each state's rule the way in (the effect sets both variables). */
+.work .star,
+.work .star-name,
+.work .star-dot {
+  transition:
+    color var(--constellation-select-out, 0ms) ease-out,
+    background-color var(--constellation-select-out, 0ms) ease-out,
+    border-color var(--constellation-select-out, 0ms) ease-out,
+    box-shadow var(--constellation-select-out, 0ms) ease-out;
+}
+
+/* Lit techs come in with the selection's duration, each after its delay (the effect orders them
+   by distance to the window). Only this rule has the delay: going dim or back to rest is at once. */
+.work .star[data-state='lit'],
+.work .star[data-state='lit'] .star-name,
+.work .star[data-state='lit'] .star-dot {
+  transition-duration: var(--constellation-select-in, 0ms);
+  transition-delay: var(--constellation-delay, 0ms);
+}
+
+/* Lit techs: dot and name in the accent colour, the dot with a halo. */
+.work .star[data-state='lit'] .star-name {
+  color: var(--accent);
+}
+
+.work .star[data-state='lit'] .star-dot {
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px var(--accent);
+}
+
+/* The selected tech: name in the accent, bold, and a thin accent frame (the base border is
+   1 px transparent, so nothing moves). Never an accent background. */
+.work .star[data-state='selected'],
+.work .star[data-state='selected'] .star-name {
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .star[data-state='selected'] {
+  border-color: var(--accent);
+}
+
+.work .star[data-state='selected'] .star-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Dim techs change colour to a dark grey, never opacity, so the lines do not show through. */
+.work .star[data-state='dim'],
+.work .star[data-state='dim'] .star-name,
+.work .star[data-state='dim'] .star-dot {
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .star[data-state='dim'] .star-name {
+  color: var(--dim);
+}
+
+.work .star[data-state='dim'] .star-dot {
+  background: var(--dim);
+}
+
+/* Projects: one row of small windows, in order. */
+.work .windows {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.work .window {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--window-line);
+  border-radius: 8px;
+  background: var(--window-bg);
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--constellation-select-out, 0ms) ease-out,
+    box-shadow var(--constellation-select-out, 0ms) ease-out,
+    translate var(--constellation-select-out, 0ms) ease-out,
+    opacity var(--constellation-select-out, 0ms) ease-out;
+}
+
+/* The selected project's window: accent frame, halo, and up 4 px. The lift is a transform (the
+   `translate` property), so it moves neither the layout nor the lines, which are measured
+   without transforms; and it is separate from `transform`, which the entry animates. */
+.work .window[data-state='selected'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  translate: 0 -4px;
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+/* A lit project's window (one of the selected tech's projects): accent frame only, with no
+   halo and no lift, which stay the selected window's. */
+.work .window[data-state='lit'] {
+  border-color: var(--accent);
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+/* A group window with a selected or lit capture is framed like a selected window, without
+   the lift (the captures stay in place). */
+.work [data-project-group][data-state='lit'] {
+  border-color: var(--accent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+/* The other windows lose opacity during a selection, on one level only: a dim group window
+   fades as a whole, and inside a group that is not dim only the dim captures fade. */
+.work .window[data-state='dim'],
+.work [data-project-group]:not([data-state='dim']) .group-shot[data-state='dim'] {
+  opacity: 0.45;
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .window:focus-visible,
+.work .group-shot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.work .window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--window-line);
+  color: var(--muted);
+  font: 0.7rem/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Two dots: two whole tiles, as with 1rem the second dot is cut. */
+.work .window-dots {
+  flex: none;
+  width: 1.2rem;
+  height: 0.4rem;
+  background: radial-gradient(circle, #3a3f30 0.2rem, transparent 0.21rem) 0 0 / 0.6rem 0.4rem repeat-x;
+}
+
+.work .window-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Capture: frame and mask both clip, so the entry sweep can move them (see the spec's 900 ms row). */
+.work .shot,
+.work .shot-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.work .shot {
+  aspect-ratio: 16 / 10;
+}
+
+.work .shot-mask {
+  height: 100%;
+}
+
+.work .shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work .window-label {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  text-shadow: var(--halo);
+}
+
+.work .window-number {
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+/* Lines and chains the effect draws: their colour is the page's. */
+.work .constellation > svg line,
+.work .constellation > svg polyline {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+/* The selected piece's lines take the accent; their opacity is the effect's (see NOTES.md). */
+.work .constellation > svg line[data-state='lit'] {
+  stroke: var(--accent);
+}
+
+/* Group window: the small projects' captures in a grid, each its own project. */
+.work .group-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.work .group-shot {
+  display: block;
+  /* Transparent at rest, so a lit capture's outline fades in its colour; inside the capture,
+     as the group window clips what goes past its edges. */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition:
+    opacity var(--constellation-select-out, 0ms) ease-out,
+    outline-color var(--constellation-select-out, 0ms) ease-out;
+}
+
+/* A lit capture (one of the selected tech's projects): a thin accent outline. */
+.work .group-shot[data-state='lit'] {
+  outline-color: var(--accent);
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+/* Mobile: projects first, scrolling sideways; galaxies below as blocks, techs inline. */
+@media (max-width: 859px) {
+  .work .work-title { padding-inline: 1rem; }
+
+  .work .constellation {
+    padding: 2rem 1rem;
+  }
+
+  .work .windows { order: -1; }
+
+  .work .windows {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(70%, 16rem);
+    overflow-x: auto;
+    /* overflow-x: auto clips vertically too (overflow-y computes to auto): room above and
+       below for the selected window's 4 px lift and its halo (14 px blur, 2 px spread),
+       given back with negative margins so the rest of the layout does not move. The bottom
+       keeps its former 0.5rem before the scrollbar. */
+    --row-room: 1.25rem;
+    padding-block: var(--row-room) calc(var(--row-room) + 0.5rem);
+    margin-block: calc(-1 * var(--row-room));
+    scroll-snap-type: x proximity;
+  }
+
+  .work .windows > li {
+    scroll-snap-align: start;
+  }
+
+  .work .galaxies {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .work .stars {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .work .stars li:nth-child(n) {
+    margin-inline-start: 0;
+  }
+
+  /* A tapped project tells that a second tap opens its case (spec "Móvil"): on its window's
+     label, or on the group's label when the project is one of its captures. */
+  .work .window[data-state='selected'] .window-label::after,
+  .work [data-project-group]:has(.group-shot[data-state='selected']) .window-label::after {
+    /* The page writes the text, in its language. */
+    content: attr(data-tap-hint);
+    color: var(--accent);
+  }
+}

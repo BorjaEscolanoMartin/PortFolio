@@ -25,6 +25,12 @@ describe('work stops', () => {
     expect(Object.keys(shortNames).sort()).toEqual(slugs)
   })
 
+  it('have the short name of their project, except the lab, which has several', () => {
+    const single = workStops.filter((one) => one.projects.length === 1)
+    expect(single.map((one) => one.name)).toEqual(single.map((one) => shortNames[one.id]))
+    expect(single).toHaveLength(5)
+  })
+
   it('highlight four technologies that their projects use', () => {
     expect(workStops).not.toHaveLength(0)
     for (const { id, projects: slugs, highlights } of workStops) {

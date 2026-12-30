@@ -1,5 +1,6 @@
 // src/pages/Home.jsx
 import Hero from "../components/Hero";
+import WorkChapter from "../components/work/WorkChapter";
 import About from "../components/About";
 import Skills from "../components/Skills";
 import Experience from "../components/Experience";
@@ -12,6 +13,11 @@ export default function Home() {
       {/* Full width; the hero paints its own background (plan C4). */}
       <section id="inicio">
         <Hero />
+      </section>
+
+      {/* Full width too. Its heading is inside (WorkChapter.jsx). */}
+      <section id="proyectos" aria-labelledby="work-heading">
+        <WorkChapter />
       </section>
 
       {/* The other sections keep the 1280 px container until their own redesign. */}
@@ -70,9 +76,8 @@ export default function Home() {
           <Experience />
         </section>
 
-        <section id="proyectos">
-          <Projects />
-        </section>
+        {/* The cards stay until the work chapter opens the cases; the anchor is the chapter's. */}
+        <Projects />
         
         <section id="contacto">
           <Contact />
