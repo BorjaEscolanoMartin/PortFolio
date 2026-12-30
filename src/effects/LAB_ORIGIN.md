@@ -60,8 +60,8 @@ by the effect tests.
 - `src/components/work/work.css` adapts `demos/constellation/constellation.css` and
   `demos/scroll-tour/chapter.css`. Differences: every rule hangs from `.work`; no `body` or `:root`
   rules; colours and fonts from the `@theme`; no background or border on `.constellation`, as in the
-  chapter's demo; its `max-width` counts the padding (Tailwind's `border-box`); the title is lined up
-  with the constellation at every width (in the lab, it stays at the edge of the page);
+  chapter's demo; its `max-width` counts the padding (Tailwind's `border-box`); the title is
+  only for screen readers (in the lab, it is in view);
   `color-scheme` is set on `.work`; the text of the second tap comes from `data-tap-hint`.
   Its look is the one approved for the Portfolio, not the lab's (plan U12). In the stack: names in
   JetBrains Mono and area titles in the accent; dots that grow with the projects that use a technology

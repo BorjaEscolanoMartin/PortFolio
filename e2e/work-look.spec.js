@@ -322,6 +322,20 @@ for (const [width, height] of SIZES) {
   })
 }
 
+for (const [width, height] of [[1366, 650], [860, 800], [390, 844]]) {
+  test(`the title is only for screen readers, and leaves no gap, at ${width} px`, async ({ page }) => {
+    await open(page, { width, height })
+    const title = page.getByRole('heading', { level: 2, name: 'Stack y proyectos' })
+    await expect(title).toHaveCount(1)
+    const { width: wide, height: high } = await title.boundingBox()
+    expect([wide <= 1, high <= 1]).toEqual([true, true])
+    // The chapter starts with the constellation itself, and on mobile with its first row.
+    const top = await page.locator('#proyectos').evaluate((el) => el.getBoundingClientRect().top)
+    expect((await stars(page).boundingBox()).y - top).toBeCloseTo(0, 0)
+    if (width < 860) expect((await page.locator('.window').first().boundingBox()).y - top).toBeLessThanOrEqual(33)
+  })
+}
+
 test('on mobile the layout is the one it had: no word, and each project in its box', async ({ page }) => {
   await open(page, { width: 390, height: 844 })
   await expect(page.locator('.word')).toBeHidden()

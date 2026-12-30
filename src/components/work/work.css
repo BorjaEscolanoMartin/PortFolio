@@ -20,14 +20,6 @@
   --free: calc(100vh - var(--bar));
 }
 
-.work .work-title {
-  max-width: 83rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.5rem 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
 /* The chapter's word, behind the constellation; only on desktop. The entry fades it in, so it is out
    of the constellation, on its own element. */
 .work .word { display: none; }
@@ -465,11 +457,6 @@
 
   .work .word:lang(en) { margin-left: -1.399em; }
 
-  .work .work-title {
-    max-width: calc(var(--free) * 1.85);
-    padding-inline: 20px;
-  }
-
   .work .constellation {
     /* Never under 24 px: it is the smallest target for a pointer. */
     --row: clamp(24px, calc(var(--free) * 0.033), 34px);
@@ -565,8 +552,6 @@
 
 /* The narrowest five columns: the long names need the room of the gaps and of the sway. */
 @media (min-width: 860px) and (max-width: 1023px) {
-  .work .work-title { padding-inline: 12px; }
-
   .work .constellation {
     padding-inline: 12px;
     --name-size: 12px;
@@ -599,8 +584,6 @@
     background: var(--window-bg);
     box-shadow: var(--halo-box);
   }
-
-  .work .work-title { padding-inline: 1rem; }
 
   .work .constellation {
     padding: 2rem 1rem;

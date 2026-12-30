@@ -15,7 +15,7 @@ export default function WorkChapter() {
 
   return (
     <div className="work" data-work ref={rootRef}>
-      <h2 id={HEADING_ID} className="work-title">
+      <h2 id={HEADING_ID} className="sr-only">
         {t.work.title}
       </h2>
       <div className="scene">
