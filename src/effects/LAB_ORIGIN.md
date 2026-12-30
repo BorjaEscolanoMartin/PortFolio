@@ -1,7 +1,7 @@
 # Code copied from lab-efectos
 
 The files listed below are byte-for-byte copies from the lab repository
-(`~/proyectos/lab-efectos`, branch `main`) at commit `695825b`.
+(`~/proyectos/lab-efectos`, branch `main`) at commit `1c3fbdb`.
 
 **Do not edit them here.** Change them in the lab, then copy them again and
 update this list (path and md5). `md5sum -c` from the repository root checks
@@ -26,8 +26,8 @@ jsdom and `restoreMocks: true`, as in the lab. Unlike the lab, the project
 also inherits `setupTests.js` (jest-dom matchers and Testing Library
 `cleanup`), which installs no globals.
 
-Five helpers have no unit tests in the lab (`effect`, `prefers-reduced-motion`,
-`fonts-ready`, `is-in-viewport`, `measure-lines`); they are covered indirectly
+Six helpers have no unit tests in the lab (`effect`, `prefers-reduced-motion`,
+`fonts-ready`, `is-in-viewport`, `layout-rect`, `measure-lines`); they are covered indirectly
 by the effect tests.
 
 ## Adapted, not copied
@@ -58,7 +58,8 @@ by the effect tests.
 ## Copied files (md5)
 
 `public/borja.webp` comes from `demos/code-trail/borja.webp`. `src/data/heroCode.ts` is
-`demos/hero-intro/code.ts`, renamed. The three favicons in `public/` come from
+`demos/hero-intro/code.ts`, renamed, and `src/data/projectCode.ts` is `demos/compile/texts.ts`,
+renamed. The three favicons in `public/` come from
 `demos/hero-intro/brand/`.
 
 ```
@@ -73,17 +74,53 @@ b92c4fa65b68c054c36a6e1f3aaab40e  src/effects/code-trail/fake-renderer.ts
 7f5fffe68989acaab5ebc476dc34eb8b  src/effects/code-trail/mask-size.ts
 33e49b900a14f4a6bacd50dfd5c1b45f  src/effects/code-trail/ogl-renderer.ts
 996534015aa4e8b197034896ebc9c83c  src/effects/code-trail/renderer.ts
+28ea59824b25e16017ba8d37091570ff  src/effects/compile/block-colors.ts
+07ffea8f704a0362260a9662127c2aba  src/effects/compile/cell-glsl.ts
+a055808f68b24e95c36d7f82f1b5b74c  src/effects/compile/cell-progress.test.ts
+0ec13991752758a92ca0b05c0bfa8439  src/effects/compile/cell-progress.ts
+f77d3c5d4f497ce13dce63910bcc5acd  src/effects/compile/code-canvas.ts
+b43258abe5b4fbfe3dd15f4395c2ab85  src/effects/compile/code-grid.test.ts
+f83e7e4d2584e61194ac253e457bc8bb  src/effects/compile/code-grid.ts
+51c9c5213924ffb8d49a383d29248c78  src/effects/compile/compile.test.ts
+4ddb5a9c20c1c3ca3b44e40e61648fe8  src/effects/compile/compile.ts
+5a137a3fd138f4f080a94f323326b5ff  src/effects/compile/fake-renderer.ts
+0bc2133a7ffbb02a90b487888faaaeda  src/effects/compile/ogl-renderer.ts
+85b1c3b106d1ebbfa041de2b508fb11a  src/effects/compile/read-pixels.ts
+0c3f95657b19b764f0f5afc91a84fd04  src/effects/compile/renderer.ts
+e2c0c00475f5db58e775b92e8db70d21  src/effects/compile/shared-renderer.test.ts
+181272b7a8dfbc726dfd196715352996  src/effects/compile/shared-renderer.ts
+b6eacbd6ffb8758da2d6b2c6307064ed  src/effects/compile/step-queue.test.ts
+74cc55778074c74e0e70e3931efe681a  src/effects/compile/step-queue.ts
+0705ad745e537d62c53467728d7d7347  src/effects/constellation/constellation.test.ts
+6d445a1aaf55c77c12a5d8678441d6b6  src/effects/constellation/constellation.ts
+d641107efd97db7d3f30b94cb226ef0f  src/effects/flip-window/flip-geometry.test.ts
+e478ca122580a30e6af43d1ee1328038  src/effects/flip-window/flip-geometry.ts
+cad92436bdc4529eeda0bc849415f124  src/effects/flip-window/flip-window.test.ts
+ec4254b80434f9be067ae3a5525d31bd  src/effects/flip-window/flip-window.ts
+3204696e58b855aad2e836ea74edc3f5  src/effects/flip-window/own-styles.ts
+8239161e571b0fdb9261ab17c151cddf  src/effects/flip-window/trail-layer.ts
 5702629a6ca3b487399ae47106684f68  src/effects/hero-intro/hero-intro.test.ts
 4d7ae3e57438f091cfd16c2319ece1e3  src/effects/hero-intro/hero-intro.ts
 7ce01b1b3b4b433ab7932421359515c3  src/effects/hero-intro/mark.ts
+ca136374ad8011c0bee6c32e19186716  src/effects/scroll-tour/flow-blocks.ts
+f5746ddac40c362f4c253123698a57a3  src/effects/scroll-tour/scroll-tour.test.ts
+3c733697a10f95f8bb103cb802aa3094  src/effects/scroll-tour/scroll-tour.ts
+c9cdba8342035407e9f414c313b36777  src/effects/scroll-tour/tour-mover.ts
+77d90722e957e154c04c463015693ff5  src/effects/scroll-tour/tour-position.test.ts
+db430a5c132ed9731dce1d1b2d2c1383  src/effects/scroll-tour/tour-position.ts
+4542d68c27ae9c20b55bb0bf15ba5f94  src/effects/scroll-tour/tour-scroll.test.ts
+add9b6fe1614cdfcfe3b46d71f71bc03  src/effects/scroll-tour/tour-scroll.ts
 b7c237f24ade7dab65da35349eeeb6a6  src/effects/word-rotate/word-rotate.css
 ab35002ebdd635738c22312f5b90877f  src/effects/word-rotate/word-rotate.test.ts
 20a4cdd5f6e8418e11489929e5e806a4  src/effects/word-rotate/word-rotate.ts
-c2f844a6ad729281528f7cdd30f3ba47  src/lib/effect.ts
+15abfef626e2b216622a022277f6b6a9  src/lib/effect.ts
 c8c9d13b94d6cce16a1c06bd297ec23f  src/lib/fonts-ready.ts
-335953280c1d97f5e3512f2a5707f239  src/lib/image-shown.test.ts
-2d5cb99cf9bf4e01f8ecd89607ba32de  src/lib/image-shown.ts
+be0a56472eb79e253c4e1e6d23aff24a  src/lib/image-shown.test.ts
+a5117723657bc3279eab074cbbe56699  src/lib/image-shown.ts
 967dee0b53929bfafccd8e8c68090257  src/lib/is-in-viewport.ts
+06eec8a89bb19f9d2f426126f213fcd4  src/lib/layout-rect.ts
+456e2a0c8843dcf5a3b94137c4b9323c  src/lib/layout-size.test.ts
+3a74db9a37659c4e8ddcababdddd2c7c  src/lib/layout-size.ts
 092e8bf3e80b9915daf1ad1c8ccf4c53  src/lib/load-font.test.ts
 484d0d7bb9f0b21eb4953f49a79bcd00  src/lib/load-font.ts
 ac9161e3c86b8772f1c92ad9a93588a7  src/lib/measure-lines.ts
@@ -91,10 +128,18 @@ ac9161e3c86b8772f1c92ad9a93588a7  src/lib/measure-lines.ts
 ac96313e9570a38418cdeb354f2a55a7  src/lib/min-height-box.ts
 048182b5a9746749f58f015f14f3e396  src/lib/on-enter-viewport.test.ts
 13738e2a2df504154e022767a5f5cbb8  src/lib/on-enter-viewport.ts
+4591d06088d58dce2d7c520a40472821  src/lib/on-enter-visible.test.ts
+f5dd7c33b3f4da26ab9ccf9f4572162c  src/lib/on-enter-visible.ts
+8739cd66ec22c52e72c5ba34a6f2221f  src/lib/on-fonts-loaded.test.ts
+43f0d0dcd83afd97c323b7098dda7a33  src/lib/on-fonts-loaded.ts
+bbef778fe44505006d7d58ae345a757d  src/lib/on-media-change.test.ts
+033421488ffc5be954e1ba57ffcb4991  src/lib/on-media-change.ts
 c95455dfee6be7042ae2441a844ae79e  src/lib/on-resize.test.ts
 9ada42270a32506e3c56a2d1faebcb90  src/lib/on-resize.ts
-2fc6950a900f1a47a0ec2811b44e4c37  src/lib/on-viewport-change.test.ts
-a938eda3ffea0d3d7e1966396e6d56e0  src/lib/on-viewport-change.ts
+2c29515bdb66e7ca3c38850dbbc1c3e7  src/lib/on-size-change.test.ts
+31c30cfe74e89667577476f0ea70cadb  src/lib/on-size-change.ts
+042446c39cdb14bb46a2bc4b8bfc99cc  src/lib/on-viewport-change.test.ts
+090ecaa0ee78703f45744502a7bdc4d9  src/lib/on-viewport-change.ts
 6bbda0f10c1e7031402a951e61af39eb  src/lib/on-visibility-change.test.ts
 e184e3903628cc09fa4e6f2882c33550  src/lib/on-visibility-change.ts
 5d9137cccbd44b84e0cd146ee96cd27a  src/lib/pausable-timeout.test.ts
@@ -104,6 +149,7 @@ e184e3903628cc09fa4e6f2882c33550  src/lib/on-visibility-change.ts
 c0859ffeb7fc475381988336c524eebb  src/lib/prefers-reduced-motion.ts
 06f678339ed956325189c4fc01345200  public/borja.webp
 4dbe3bb3601b11ef713df8b71548544d  src/data/heroCode.ts
+97a1a7d1c06a304aced722c6a3ad7987  src/data/projectCode.ts
 a563a408d6f6d027bdd0bac3e70b8c8a  public/bem-dev-favicon-small.svg
 f78a6e59640c56d43974032062bef4c4  public/bem-dev.ico
 fb133bc97d06ba2b70e1f9d41df8fdf7  public/bem-dev-180.png
