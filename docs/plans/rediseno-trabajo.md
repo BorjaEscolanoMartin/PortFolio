@@ -31,7 +31,7 @@ En una copia fuera del repositorio, sin instalar nada (jsdom 31 se tomó del `no
 | Tests con jsdom 31.0.1 | 587 de 587: 448 de `effects` y 139 de `app` |
 | `src/lib` | Cambian `effect.ts`, `image-shown.ts` y `on-viewport-change.ts`, y los tests de los dos últimos. Son ampliaciones: lo que usa el hero no cambia. Los 4 efectos del hero son idénticos en `1c3fbdb` |
 | Capturas | Las 9 de `public/` son idénticas a las del lab |
-| Datos | Las tecnologías de los 9 proyectos coinciden con las de la demo: 49 en total. El único id que choca con un slug es `yolo` |
+| Datos | Las tecnologías de los 9 proyectos coinciden con las de la demo (antes de U11): 49 en total. El único id que choca con un slug es `yolo` |
 
 - **Instalación, hecha por el usuario:** `npm install -D --save-exact jsdom@31.0.1`. Pide Node 22.22.2 o superior, o 24.15 o superior; aquí hay 24.21.0 y el CI usa `22`, que resuelve a la última 22.
 - No hacen falta más dependencias: `gsap` 3.15.1 (con ScrollTrigger y ScrollToPlugin), `ogl` y `@fontsource/jetbrains-mono` ya están. La palabra de fondo usa el peso 700 de JetBrains Mono: 22 KB más en latín.
@@ -193,7 +193,7 @@ Cada commit de comportamiento lleva sus tests y pasa por rojo y verde con el rev
 **Bloque 1: la constelación con tus datos**
 1. `docs: add the work chapter plan`
 2. `build(deps): bump jsdom to 31.0.1` (tras tu instalación)
-3. `chore: accept ES2023 and unused names starting with _` (`target` y `lib` del `tsconfig`; en ESLint, `argsIgnorePattern: '^_'` para TypeScript)
+3. `chore: accept ES2023 and unused arguments starting with _` (`target` y `lib` del `tsconfig`; en ESLint, `argsIgnorePattern: '^_'` para TypeScript)
 4. `feat(effects): copy the work chapter effects from the lab` (efectos, `src/lib`, `projectCode.ts` y `LAB_ORIGIN.md`)
 5. `fix(data): move SQL from the dashboards to Pets` (U11, con el test que lo fijaba)
 6. `feat(data): add the stack areas and the chapter texts` (`stack.ts`, `work.ts` y sus tests)
@@ -282,3 +282,5 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - L2 (2026-12-30). Revisión del plan: CAMBIOS (8 obligatorios y 8 sugerencias), aplicados todos. Lo más importante: D1 y D3 reescritas, cierre del caso sin que la página se mueva, lista de lo que escriben los efectos, `document.fonts` en los tests y los e2e en el commit de su comportamiento.
 - L3 (2026-12-30). Segunda ronda: APROBADO, con 4 ajustes menores y una nota sobre D3, aplicados. Pendientes del usuario: textos (5), D1 a D10 e instalación de jsdom.
 - L4 (2026-12-30). Plan aprobado, con los textos corregidos (5.1), D1 a D10 según la recomendación y U11, que añade el commit 5; los siguientes se renumeran. jsdom 31.0.1 instalado por el usuario. Aprobado también el diff de `projects.model.test.ts`.
+- L5 (2026-12-30). Commits 1 a 5 hechos, con una sola revisión para los cinco: APROBADO, 587 de 587 y los 43 e2e en verde. En el 5, la segunda mitad del test (Cuadros de mando sin SQL) se comprobó con una mutación: SQL en los dos proyectos da rojo.
+- L6 (2026-12-30). Commit 6: datos. Mutación: el id `yolo` da rojo. Los tamaños de las capturas se comprueban contra la cabecera de cada WebP.
