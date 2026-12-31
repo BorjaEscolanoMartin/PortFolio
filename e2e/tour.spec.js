@@ -326,3 +326,57 @@ test('the captures wait to be prepared until the page moves', async ({ page }) =
   await page.mouse.wheel(0, 200)
   await expect(canvases).toHaveCount(9, { timeout: 15_000 })
 })
+
+test.describe('in flow, the captures', () => {
+  const shots = (page) => page.locator('[data-window] [data-code]')
+  /** Notes the states that each capture goes through. */
+  const recordStates = (page) =>
+    page.addInitScript(() => {
+      window.states = {}
+      new MutationObserver((changes) => {
+        for (const { target } of changes) {
+          if (!target.dataset?.code) continue
+          ;(window.states[target.dataset.code] ??= []).push(target.dataset.state)
+        }
+      }).observe(document, { subtree: true, attributes: true, attributeFilter: ['data-state'] })
+    })
+
+  test('compile when they come into view, once', async ({ page }) => {
+    await recordStates(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/PortFolio/?lang=es')
+    await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+    const first = shots(page).first()
+    // Near first, for its lazy image to load and be covered with code; one jumped to before that
+    // is left as it is.
+    await first.evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - innerHeight * 1.3, behavior: 'instant' }))
+    await expect(first.locator('canvas')).toBeAttached()
+    await first.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+    await expect(first).toHaveAttribute('data-state', 'compiled', { timeout: 10_000 })
+    const said = () => page.evaluate(() => window.states.Tuytu)
+    expect(await said()).toContain('compiling')
+    const before = (await said()).length
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await first.evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+    await page.waitForTimeout(500)
+    expect((await said()).length).toBe(before)
+  })
+
+  test('are there from the start with reduced motion, or with the animations paused', async ({ page }) => {
+    await recordStates(page)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const see = async () => {
+      await page.goto('/PortFolio/?lang=es')
+      await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+      await shots(page).first().evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
+      await page.waitForTimeout(800)
+      expect(Object.values(await page.evaluate(() => window.states)).flat()).not.toContain('compiling')
+      await expect(shots(page).first().locator('img')).toBeVisible()
+    }
+    await see()
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.evaluate(() => localStorage.setItem('portfolio-pause-animations', 'true'))
+    await see()
+  })
+})

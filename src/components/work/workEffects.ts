@@ -9,6 +9,7 @@ import { scrollTour } from '../../effects/scroll-tour/scroll-tour'
 import type { TourPhase } from '../../effects/scroll-tour/tour-position'
 import { isInViewport } from '../../lib/is-in-viewport'
 import { onEnterVisible } from '../../lib/on-enter-visible'
+import { cardCaptures, type CardCaptures } from './cardCaptures'
 import { stopWindow, type StopWindow } from './stopWindow'
 
 /** How long the captures wait to be prepared in a page that nobody moves: the entry of the hero goes first. */
@@ -105,6 +106,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
 
   /** The large windows, only during the journey. */
   let windows: StopWindow[] = []
+  /** The captures that compile on their own, only out of it. */
+  let cards: CardCaptures | null = null
   /** Whether the captures can be prepared already. */
   let isReady = window.scrollY > 0
   const waiting = new AbortController()
@@ -141,11 +144,15 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
 
   const tour = scrollTour(root, {
     onMode: (mode) => {
+      cards?.destroy()
+      cards = null
       for (const window of windows) window.destroy()
       windows = mode === 'tour' ? stops.map((stop, i) => stopWindow(stop, smalls[i])) : []
       if (isReady) for (const window of windows) window.prepare()
       coverTitles(mode === 'tour')
       if (mode === 'flow') {
+        cards = cardCaptures(stops)
+        if (paused) cards.pause()
         select(null)
         for (const i of smalls.keys()) setPassed(i, false)
       }
@@ -182,6 +189,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         // Pausing ends the entry, even one that nobody has seen.
         entered = true
         stars.pause()
+        cards?.pause()
       } else stars.resume()
     },
     refreshTexts() {
@@ -197,6 +205,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       waiting.abort()
       clearTimeout(timer)
       tour.destroy()
+      cards?.destroy()
+      cards = null
       for (const window of windows) window.destroy()
       windows = []
       coverTitles(false)

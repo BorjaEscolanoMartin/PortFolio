@@ -45,6 +45,15 @@ vi.mock('../../effects/block-reveal/block-reveal', () => ({
   }),
 }));
 
+let cards;
+vi.mock('./cardCaptures', () => ({
+  cardCaptures: vi.fn((stops) => {
+    const made = { stops, pause: vi.fn(), destroy: vi.fn() };
+    cards.push(made);
+    return made;
+  }),
+}));
+
 let mode;
 const NAMES = ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'Laboratorio'];
 const VALUES = { lit: 0, zoom: 0, compile: 0, passed: false };
@@ -71,6 +80,7 @@ beforeEach(() => {
   tour = undefined;
   windows = [];
   titles = [];
+  cards = [];
 });
 afterEach(() => {
   document.body.replaceChildren();
@@ -199,6 +209,33 @@ describe('startWorkEffects: the journey', () => {
     window.dispatchEvent(new Event('scroll'));
     vi.advanceTimersByTime(5000);
     expect(windows.every(({ prepare }) => prepare.mock.calls.length === 0)).toBe(true);
+  });
+});
+
+describe('startWorkEffects: the captures in flow', () => {
+  it('compile on their own, and only out of the journey', () => {
+    const { root, effects } = start();
+    expect(cards).toHaveLength(0);
+    tour.options.onMode('flow');
+    expect(cards.map(({ stops }) => stops)).toEqual([[...root.querySelectorAll('[data-tour-stop]')]]);
+    tour.options.onMode('tour');
+    expect(cards[0].destroy).toHaveBeenCalledTimes(1);
+    tour.options.onMode('flow');
+    effects.destroy();
+    expect(cards).toHaveLength(2);
+    expect(cards[1].destroy).toHaveBeenCalledTimes(1);
+  });
+
+  it('are left compiled by the pause, before or after', () => {
+    mode = 'flow';
+    const { effects } = start();
+    expect(cards).toHaveLength(1);
+    expect(cards[0].pause).not.toHaveBeenCalled();
+    effects.setPaused(true);
+    expect(cards[0].pause).toHaveBeenCalledTimes(1);
+    start({ paused: true });
+    expect(cards).toHaveLength(2);
+    expect(cards[1].pause).toHaveBeenCalledTimes(1);
   });
 });
 

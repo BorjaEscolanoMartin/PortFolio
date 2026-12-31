@@ -59,6 +59,8 @@ by the effect tests.
   nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
   without repeating an entry already seen; the captures are prepared when the page first moves, or after
   3 s; with the focus already in a panel, the page goes to its stop.
+- `src/components/work/cardCaptures.ts` adapts `demos/scroll-tour/card-captures.ts`: the captures already
+  compiled are kept in a `WeakSet`.
 - `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
   window and its captures are made apart. `tourRoom.js` (the room of the journey until its effect
   arrives) and `pageMoves.js` (links that cross the chapter go at once) are the Portfolio's own.
