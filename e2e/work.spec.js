@@ -150,7 +150,11 @@ for (const lang of ['es', 'en']) {
         for (const link of await stop.locator('.panel-points a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(24)
         // Tailwind's reset takes these away.
         await expect(stop.getByRole('heading')).toHaveCSS('font-weight', '700')
-        await expect(stop.getByRole('list')).toHaveCSS('list-style-type', 'disc')
+        // Each point has its own mark, a ">".
+        await expect(stop.getByRole('list')).toHaveCSS('list-style-type', 'none')
+        for (const point of await stop.getByRole('listitem').all()) {
+          expect(await point.evaluate((el) => getComputedStyle(el, '::before').content)).toMatch(/^">"/)
+        }
         for (const link of await stop.locator('.panel-buttons a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(36)
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)

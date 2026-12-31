@@ -1,13 +1,14 @@
 import { expect, test } from '@playwright/test'
 
 // The look of the constellation, as approved by the user (docs/plans/rediseno-trabajo.md, U12): its
-// measures, and that everything fits, also during a selection.
+// measures, and that everything fits, also during a selection. Where they differ, the captures of the
+// final design are the rule (U18).
 
 /** The height of the chapter's bar, which leaves the rest free. */
 const BAR = 52
 const SIZES = [[1024, 600], [1366, 650], [1920, 1000], [2560, 1271]]
 const LIME = 'rgb(163, 230, 53)'
-const DARK = 'rgb(11, 13, 9)'
+const DARK = 'rgb(10, 10, 11)'
 const clamp = (min, value, max) => Math.min(max, Math.max(min, value))
 
 const stars = (page) => page.locator('[data-constellation]')
@@ -136,11 +137,16 @@ for (const [width, height] of SIZES) {
   test(`the windows keep their distance and their shape, at ${width}×${height}`, async ({ page }) => {
     await open(page, { width, height })
     expect(await px(page.locator('.windows'), 'column-gap')).toBeCloseTo(clamp(18, width * 0.036, 84), 0)
-    // The shape of the lab's journey.
+    // Straight corners, and under the bar the capture; in the lab, four in the same room.
     const minis = page.locator('[data-mini]')
     await expect(minis).toHaveCount(6)
     for (const mini of await minis.all()) {
-      expect(await mini.evaluate((el) => el.offsetWidth / el.offsetHeight)).toBeCloseTo(1.495, 1)
+      await expect(mini).toHaveCSS('border-top-left-radius', '0px')
+      const shape = await mini.evaluate((el) => {
+        const { width, height } = el.querySelector('.group-shots, .shot').getBoundingClientRect()
+        return width / height
+      })
+      expect(Math.abs(shape - 1.89)).toBeLessThan(0.03)
     }
   })
 }
@@ -234,13 +240,15 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
       })
       expect((await css(one.locator('.window-mark'), 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
     }
-    // The ✓ takes the place of the number: the journey marks the ones already seen.
+    // The ✓ goes after the name, with its room kept: the journey marks the ones already seen.
     const check = first.locator('.window-check')
     await expect(check).toBeHidden()
     const before = await first.locator('.window-label').boundingBox()
     await first.evaluate((el) => el.setAttribute('data-passed', ''))
     await expect(check).toBeVisible()
-    await expect(first.locator('.window-number')).toHaveCSS('opacity', '0')
+    await expect(first.locator('.window-number')).toHaveCSS('opacity', '1')
+    const [name, mark] = [await first.locator('.window-name').boundingBox(), await check.boundingBox()]
+    expect(mark.x).toBeGreaterThanOrEqual(name.x + name.width)
     expect(await first.locator('.window-label').boundingBox()).toEqual(before)
   })
 }

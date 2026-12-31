@@ -14,6 +14,8 @@ export interface Tech {
 export interface StackArea {
   id: string
   name: Translated<string>
+  /** Where the whole name is too long: under the window of a project. */
+  shortName?: Translated<string>
   techs: Tech[]
 }
 
@@ -35,6 +37,7 @@ export const stack: StackArea[] = [
   {
     id: 'backend',
     name: { es: 'Backend e infra', en: 'Backend & infra' },
+    shortName: { es: 'Backend', en: 'Backend' },
     techs: [
       { id: 'fastapi', name: 'FastAPI', main: true },
       { id: 'laravel', name: 'Laravel' },

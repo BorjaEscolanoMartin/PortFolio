@@ -54,11 +54,14 @@ by the effect tests.
   the slugs of `projects.ts` and the id of YOLO is `ultralytics`; the technologies of a project
   follow the order of `projects.ts`; the captures of the lab window have an `alt`, as they are links
   with no other name; the captures load lazily; the panels have up to three buttons (case, demo and
-  code); the bar has the page's own pause.
+  code); the bar has the page's own pause; under each window there is a log with its technologies.
 - `src/components/work/workEffects.ts` adapts the demo's `main.ts`. Differences: no URL parameters
   nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
   without repeating an entry already seen; the captures are prepared when the page first moves, or after
-  3 s; with the focus already in a panel, the page goes to its stop.
+  3 s; with the focus already in a panel, the page goes to its stop; the constellation goes down to
+  0.03 behind an open project. `openProject.ts`, with `typedLine.ts` (the line that is typed),
+  `buildLog.ts` (the log under the window) and `stopTrail.ts` (the code trail over a compiled capture,
+  one at a time), are the Portfolio's own, after its approved design (plan U17 to U22).
 - `src/components/work/cardCaptures.ts` adapts `demos/scroll-tour/card-captures.ts`: the captures already
   compiled are kept in a `WeakSet`.
 - `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
@@ -70,7 +73,8 @@ by the effect tests.
   chapter's demo; its `max-width` counts the padding (Tailwind's `border-box`); the title is
   only for screen readers (in the lab, it is in view);
   `color-scheme` is set on `.work`; the text of the second tap comes from `data-tap-hint`.
-  Its look is the one approved for the Portfolio, not the lab's (plan U12). In the stack: names in
+  Its look is the one approved for the Portfolio, not the lab's (plan U12; the open project and the
+  miniatures, U17 to U22). In the stack: names in
   JetBrains Mono and area titles in the accent; dots that grow with the projects that use a technology
   (`data-uses`), from their centre; on desktop, rows, letters and gaps that go with the room over the
   chapter's bar, also out of the journey, and a smaller sway below 1024 px, where the titles keep the room

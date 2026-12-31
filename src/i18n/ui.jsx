@@ -54,6 +54,10 @@ export const ui = {
       code: 'Código',
       // "Ver caso de TuyTu Tech", for screen readers.
       of: 'de',
+      // Under each window, along the compilation: "54% · compilando…".
+      building: 'compilando…',
+      built: '✓ compilado',
+      hoverForCode: 'pasa el cursor para ver el código',
     },
     about: {
       title: 'SOBRE MÍ',
@@ -173,6 +177,9 @@ Un saludo.`,
       demo: 'Demo',
       code: 'Code',
       of: 'for',
+      building: 'compiling…',
+      built: '✓ compiled',
+      hoverForCode: 'hover to see the code',
     },
     about: {
       title: 'ABOUT ME',

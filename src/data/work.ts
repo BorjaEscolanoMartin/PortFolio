@@ -2,6 +2,8 @@
 // The stops of the work chapter, in order. The projects themselves are in projects.ts: here, only what
 // the chapter adds. Texts approved in docs/plans/rediseno-trabajo.md (section 5.1).
 import type { Localized, Translated } from '../i18n/types'
+import { projects } from './projects'
+import { stack, type StackArea } from './stack'
 
 /** A line of a stop's list; in the lab, about one of its projects, whose name opens its case. */
 export interface WorkPoint {
@@ -21,8 +23,8 @@ export interface WorkStop {
   projects: string[]
   line: Translated<string>
   points: WorkPoint[]
-  /** Technologies shown in the panel, as in projects.ts. */
-  highlights: string[]
+  /** The technologies under its window, as in projects.ts, if they are not all of its projects'. */
+  shown?: string[]
   /** The technology that leads to the next stop, if they share one. */
   bridge?: string
 }
@@ -41,13 +43,13 @@ export const workStops: WorkStop[] = [
     points: [
       {
         text: {
-          es: 'Formularios validados con Zod y protegidos con Turnstile',
-          en: 'Forms validated with Zod and protected with Turnstile',
+          es: 'Formularios validados con Zod y protegidos con Turnstile.',
+          en: 'Forms validated with Zod and protected with Turnstile.',
         },
       },
-      { text: { es: 'Tests que vigilan la política de seguridad', en: 'Tests that guard the security policy' } },
+      { text: { es: 'Tests que vigilan la política de seguridad.', en: 'Tests that guard the security policy.' } },
     ],
-    highlights: ['React', 'TypeScript', 'Cloudflare Workers', 'Supabase'],
+    shown: ['React', 'TypeScript', 'Cloudflare Workers', 'Supabase', 'PostgreSQL'],
     bridge: 'TypeScript',
   },
   {
@@ -63,13 +65,12 @@ export const workStops: WorkStop[] = [
     points: [
       {
         text: {
-          es: 'Las cifras que redacta la IA se comprueban contra los datos',
-          en: 'The figures the AI writes are checked against the data',
+          es: 'Las cifras que redacta la IA se comprueban contra los datos.',
+          en: 'The figures the AI writes are checked against the data.',
         },
       },
-      { text: { es: 'Previsión con su margen de error medido', en: 'A forecast with its margin of error measured' } },
+      { text: { es: 'Previsión con su margen de error medido.', en: 'A forecast with its margin of error measured.' } },
     ],
-    highlights: ['Next.js', 'FastAPI', 'Celery', 'Claude API'],
     bridge: 'Python',
   },
   {
@@ -82,13 +83,12 @@ export const workStops: WorkStop[] = [
     points: [
       {
         text: {
-          es: 'Funciona en la nube con Gemini o en local con Ollama',
-          en: 'Runs in the cloud with Gemini or locally with Ollama',
+          es: 'Funciona en la nube con Gemini o en local con Ollama.',
+          en: 'Runs in the cloud with Gemini or locally with Ollama.',
         },
       },
-      { text: { es: 'Recuerda la conversación', en: 'Remembers the conversation' } },
+      { text: { es: 'Recuerda la conversación.', en: 'Remembers the conversation.' } },
     ],
-    highlights: ['Python', 'LangChain', 'Chroma', 'Streamlit'],
     bridge: 'Docker',
   },
   {
@@ -102,10 +102,9 @@ export const workStops: WorkStop[] = [
       en: 'Find a sitter for your pet, with a map, bookings and chat.',
     },
     points: [
-      { text: { es: 'Búsqueda por ubicación, servicio y fechas', en: 'Search by location, service and dates' } },
-      { text: { es: 'Chat en tiempo real', en: 'Real-time chat' } },
+      { text: { es: 'Búsqueda por ubicación, servicio y fechas.', en: 'Search by location, service and dates.' } },
+      { text: { es: 'Chat en tiempo real.', en: 'Real-time chat.' } },
     ],
-    highlights: ['Laravel', 'React', 'PostgreSQL', 'Docker'],
   },
   {
     id: 'cuadros-de-mando',
@@ -120,18 +119,17 @@ export const workStops: WorkStop[] = [
     points: [
       {
         text: {
-          es: 'Medidas en DAX y limpieza con Power Query',
-          en: 'DAX measures and data cleaning with Power Query',
+          es: 'Medidas en DAX y limpieza con Power Query.',
+          en: 'DAX measures and data cleaning with Power Query.',
         },
       },
       {
         text: {
-          es: 'Dos cuadros: rentabilidad en Power BI y ventas en Tableau',
-          en: 'Two dashboards: profitability in Power BI and sales in Tableau',
+          es: 'Dos cuadros: rentabilidad en Power BI y ventas en Tableau.',
+          en: 'Two dashboards: profitability in Power BI and sales in Tableau.',
         },
       },
     ],
-    highlights: ['Power BI', 'DAX', 'Power Query', 'Tableau'],
   },
   {
     id: 'laboratorio',
@@ -147,30 +145,41 @@ export const workStops: WorkStop[] = [
       {
         slug: 'yolo',
         name: 'YOLO',
-        text: { es: 'detección en imagen y vídeo', en: 'detection in images and video' },
+        text: { es: 'detección en imagen y vídeo.', en: 'detection in images and video.' },
       },
       {
         slug: 'email-automation',
         name: 'Email Automation',
         text: {
-          es: 'procesa las matrículas de alumnos que llegan por correo',
-          en: 'processes student enrolments that arrive by email',
+          es: 'procesa las matrículas de alumnos que llegan por correo.',
+          en: 'processes student enrolments that arrive by email.',
         },
       },
       {
         slug: 'domotica-llm',
         name: { es: 'Domótica', en: 'Smart Home' },
-        text: { es: 'órdenes en lenguaje natural', en: 'commands in natural language' },
+        text: { es: 'órdenes en lenguaje natural.', en: 'commands in natural language.' },
       },
       {
         slug: 'iris-ml',
         name: 'Iris',
-        text: { es: 'clasificación con una red neuronal', en: 'classification with a neural network' },
+        text: { es: 'clasificación con una red neuronal.', en: 'classification with a neural network.' },
       },
     ],
-    highlights: ['Python', 'OpenCV', 'Robot Framework', 'Keras'],
+    shown: ['Python', 'OpenCV', 'Keras', 'Robot Framework'],
   },
 ]
+
+/** The technologies under the window of a stop, by area: the ones it chooses, or all of its projects'. */
+export function stackOf({ projects: slugs, shown }: WorkStop): { area: StackArea; techs: string[] }[] {
+  const used = new Set(projects.filter(({ slug }) => slugs.includes(slug)).flatMap(({ technologies }) => technologies))
+  return stack
+    .map((area) => {
+      const names = area.techs.map(({ name }) => name)
+      return { area, techs: shown ? shown.filter((name) => names.includes(name)) : names.filter((name) => used.has(name)) }
+    })
+    .filter(({ techs }) => techs.length > 0)
+}
 
 /** Names for the windows and the lists, where the titles of projects.ts do not fit. */
 export const shortNames: Record<string, Localized<string>> = {

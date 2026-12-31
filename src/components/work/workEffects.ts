@@ -9,19 +9,23 @@ import { scrollTour } from '../../effects/scroll-tour/scroll-tour'
 import type { TourPhase } from '../../effects/scroll-tour/tour-position'
 import { isInViewport } from '../../lib/is-in-viewport'
 import { onEnterVisible } from '../../lib/on-enter-visible'
+import type { BuildTexts } from './buildLog'
 import { cardCaptures, type CardCaptures } from './cardCaptures'
+import { openProject, type OpenProject } from './openProject'
 import { stopWindow, type StopWindow } from './stopWindow'
 
 /** How long the captures wait to be prepared in a page that nobody moves: the entry of the hero goes first. */
 const PREPARE_MS = 3000
+/** How much of the constellation is left behind an open project. */
+const SCENE_OPACITY = 0.03
 
 export interface WorkEffectsOptions {
   /** "Pausar animaciones" at start. */
   paused: boolean
 }
 
-/** What the chapter's bar says (ui.<lang>.work). */
-export interface WorkTexts {
+/** What the chapter's bar and the logs say (ui.<lang>.work). */
+export interface WorkTexts extends BuildTexts {
   title: string
   next: string
   share: string
@@ -107,6 +111,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
 
   /** The large windows, only during the journey. */
   let windows: StopWindow[] = []
+  /** What moves around them, also only then. */
+  let opened: OpenProject[] = []
   /** The captures that compile on their own, only out of it. */
   let cards: CardCaptures | null = null
   /** Whether the captures can be prepared already. */
@@ -144,12 +150,15 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   const setPassed = (stop: number, isPassed: boolean) => smalls[stop].closest('li')!.toggleAttribute('data-passed', isPassed)
 
   const tour = scrollTour(root, {
+    sceneOpacity: SCENE_OPACITY,
     onMode: (mode) => {
       cards?.destroy()
       cards = null
       for (const window of windows) window.destroy()
       windows = mode === 'tour' ? stops.map((stop, i) => stopWindow(stop, smalls[i])) : []
       if (isReady) for (const window of windows) window.prepare()
+      for (const one of opened) one.destroy()
+      opened = mode === 'tour' ? stops.map((stop) => openProject(stop, { texts, paused })) : []
       coverTitles(mode === 'tour')
       if (mode === 'flow') {
         cards = cardCaptures(stops)
@@ -161,6 +170,9 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
     onStop: (stop, values) => {
       lit[stop] = values.lit
       windows[stop]?.show(values)
+      // First the one that is left, as a jump back tells of the new one before.
+      for (const one of opened) one.leave()
+      opened[stop]?.show(values.compile)
       uncoverTitle(stop)
       setPassed(stop, values.passed)
       if (stop === now.stop) select(selectionOf(now))
@@ -192,6 +204,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         stars.pause()
         cards?.pause()
       } else stars.resume()
+      for (const one of opened) one.setPaused(paused)
     },
     refreshTexts(next) {
       if (destroyed) return
@@ -203,6 +216,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       if (selected !== null) stars.select(selected)
       // Before the bar, which reads the names from them: a cover that is left would be taken for one.
       coverTitles(windows.length > 0)
+      for (const one of opened) one.refreshTexts(texts)
       if (where) where.textContent = sayWhere(now)
     },
     destroy() {
@@ -215,6 +229,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       cards = null
       for (const window of windows) window.destroy()
       windows = []
+      for (const one of opened) one.destroy()
+      opened = []
       coverTitles(false)
       stars.destroy()
       for (const i of smalls.keys()) setPassed(i, false)

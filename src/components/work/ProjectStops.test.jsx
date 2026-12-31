@@ -19,6 +19,26 @@ const NAMES = {
   en: ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'],
 };
 
+/** Under each window, the technologies by area: in the order of stack.ts, or in the one that work.ts chooses. */
+const STACKS = {
+  es: [
+    'Frontend React TypeScript Backend Cloudflare Workers Supabase PostgreSQL',
+    'Frontend TypeScript Next.js Backend FastAPI Celery Supabase PostgreSQL Datos Python pandas statsmodels scikit-learn IA Claude API',
+    'Backend Docker Datos Python IA LangChain Chroma Gemini API Ollama Streamlit',
+    'Frontend React Tailwind CSS Backend Laravel PostgreSQL Docker Nginx AWS Datos SQL',
+    'Datos Power BI DAX Power Query Tableau Excel',
+    'Datos Python IA OpenCV Keras Automatización Robot Framework',
+  ],
+  en: [
+    'Frontend React TypeScript Backend Cloudflare Workers Supabase PostgreSQL',
+    'Frontend TypeScript Next.js Backend FastAPI Celery Supabase PostgreSQL Data Python pandas statsmodels scikit-learn AI Claude API',
+    'Backend Docker Data Python AI LangChain Chroma Gemini API Ollama Streamlit',
+    'Frontend React Tailwind CSS Backend Laravel PostgreSQL Docker Nginx AWS Data SQL',
+    'Data Power BI DAX Power Query Tableau Excel',
+    'Data Python AI OpenCV Keras Automation Robot Framework',
+  ],
+};
+
 describe('WorkChapter: the stops', () => {
   it.each(['es', 'en'])('shows one article per stop, in order, after the constellation, with its approved texts (%s)', (lang) => {
     const { container } = renderInLanguage(<WorkChapter />, lang);
@@ -26,7 +46,7 @@ describe('WorkChapter: the stops', () => {
     expect(stops.map((stop) => text(within(stop).getByRole('heading', { level: 3 })))).toEqual(NAMES[lang]);
     const constellation = container.querySelector('[data-constellation]');
     for (const [i, stop] of stops.entries()) {
-      const { number, line, points, highlights } = workStops[i];
+      const { number, line, points } = workStops[i];
       expect(stop).toHaveAccessibleName(NAMES[lang][i]);
       expect(constellation.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
       expect(within(stop).getByText(number)).toBeInTheDocument();
@@ -34,7 +54,7 @@ describe('WorkChapter: the stops', () => {
       expect(within(stop).getAllByRole('listitem').map(text)).toEqual(
         points.map((point) => (point.name ? `${localize(point.name, lang)}: ${point.text[lang]}` : point.text[lang])),
       );
-      expect(within(stop).getByText(highlights.join(' · '))).toBeInTheDocument();
+      expect(text(stop.querySelector('[data-stack]'))).toBe(STACKS[lang][i]);
     }
   });
 
@@ -82,6 +102,36 @@ describe('WorkChapter: the stops', () => {
       expect(image.getAttribute('src')).toBe(project(slugs[i]).image);
       expect({ width: Number(image.getAttribute('width')), height: Number(image.getAttribute('height')) }).toEqual(captureSizes[slugs[i]]);
     }
+  });
+});
+
+describe('WorkChapter: the open project', () => {
+  it.each([
+    ['es', '100% · ✓ compilado'],
+    ['en', '100% · ✓ compiled'],
+  ])('says under each window that it is built, only for the eye (%s)', (lang, built) => {
+    renderInLanguage(<WorkChapter />, lang);
+    const commands = ['01_tuytu-tech', '02_data-insight-ai', '03_chatbot-rag', '04_pets', '05_cuadros-de-mando', 'LAB_laboratorio'];
+    for (const [i, stop] of screen.getAllByRole('article').entries()) {
+      const log = stop.querySelector('[data-log]');
+      expect(log, 'the log').not.toBeNull();
+      const command = within(log).getByText((_, el) => el.tagName === 'P' && text(el) === `$ npm run build -- ${commands[i]}`);
+      const status = within(log).getByText(built);
+      for (const one of [command, status]) expect(one.closest('[aria-hidden="true"]')).not.toBeNull();
+      // The technologies are for everyone.
+      expect(stop.querySelector('[data-stack]').closest('[aria-hidden]')).toBeNull();
+    }
+  });
+
+  it('keeps the points a list for Safari, which forgets the ones without their marks', () => {
+    renderInLanguage(<WorkChapter />, 'es');
+    for (const stop of screen.getAllByRole('article')) expect(within(stop).getByRole('list')).toHaveAttribute('role', 'list');
+  });
+
+  it('has where to draw the trail over its capture, except in the lab', () => {
+    renderInLanguage(<WorkChapter />, 'es');
+    const images = screen.getAllByRole('article').map((stop) => stop.querySelector('[data-trail]')?.querySelectorAll('[data-code] img').length ?? 0);
+    expect(images).toEqual([1, 1, 1, 1, 1, 0]);
   });
 });
 

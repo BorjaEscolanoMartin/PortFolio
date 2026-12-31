@@ -31,12 +31,14 @@ describe('work stops', () => {
     expect(single).toHaveLength(5)
   })
 
-  it('highlight four technologies that their projects use', () => {
-    expect(workStops).not.toHaveLength(0)
-    for (const { id, projects: slugs, highlights } of workStops) {
-      expect(highlights, id).toHaveLength(4)
+  it('show only some of their technologies in TuyTu and in the lab, which their projects use', () => {
+    expect(workStops.flatMap(({ id, shown }) => (shown ? [[id, shown]] : []))).toEqual([
+      ['tuytu-tech', ['React', 'TypeScript', 'Cloudflare Workers', 'Supabase', 'PostgreSQL']],
+      ['laboratorio', ['Python', 'OpenCV', 'Keras', 'Robot Framework']],
+    ])
+    for (const { id, projects: slugs, shown = [] } of workStops) {
       const used = slugs.flatMap(technologiesOf)
-      expect(highlights.filter((tech) => !used.includes(tech)), id).toEqual([])
+      expect(shown.filter((tech) => !used.includes(tech)), id).toEqual([])
     }
   })
 
@@ -55,7 +57,10 @@ describe('work stops', () => {
     for (const { id, name, line, points } of workStops) {
       const all = [name, line, ...points.flatMap((point) => (point.name ? [point.name, point.text] : [point.text]))]
       for (const text of all.flatMap(texts)) expect(text.trim(), id).not.toBe('')
-      for (const { text } of points) expect(text.es, id).not.toBe(text.en)
+      for (const { text } of points) {
+        expect(text.es, id).not.toBe(text.en)
+        for (const one of texts(text)) expect(one, id).toMatch(/[^.]\.$/)
+      }
       expect(line.es, id).not.toBe(line.en)
     }
     for (const name of Object.values(shortNames).flatMap(texts)) expect(name.trim()).not.toBe('')
@@ -71,17 +76,16 @@ describe('work stops', () => {
   it('have the texts changed by the user on approval', () => {
     expect(stop('tuytu-tech')?.line.es ?? '').toContain('una startup')
     expect(stop('pets')?.points[0].text).toEqual({
-      es: 'Búsqueda por ubicación, servicio y fechas',
-      en: 'Search by location, service and dates',
+      es: 'Búsqueda por ubicación, servicio y fechas.',
+      en: 'Search by location, service and dates.',
     })
     expect(stop('cuadros-de-mando')?.points[1].text).toEqual({
-      es: 'Dos cuadros: rentabilidad en Power BI y ventas en Tableau',
-      en: 'Two dashboards: profitability in Power BI and sales in Tableau',
+      es: 'Dos cuadros: rentabilidad en Power BI y ventas en Tableau.',
+      en: 'Two dashboards: profitability in Power BI and sales in Tableau.',
     })
-    expect(stop('cuadros-de-mando')?.highlights).toEqual(['Power BI', 'DAX', 'Power Query', 'Tableau'])
     expect(stop('laboratorio')?.points[1].text).toEqual({
-      es: 'procesa las matrículas de alumnos que llegan por correo',
-      en: 'processes student enrolments that arrive by email',
+      es: 'procesa las matrículas de alumnos que llegan por correo.',
+      en: 'processes student enrolments that arrive by email.',
     })
   })
 })
