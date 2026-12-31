@@ -219,6 +219,22 @@ for (const width of [390, 900]) {
     }
     await expect(stop.locator('[data-log-status]')).toHaveText('100% · ✓ compilado')
     await expect(page.locator('[data-cursor]')).toHaveCount(0)
+
+    // The lab, as in the journey: four cells of the same size, 2 px apart, cropped from below.
+    const lab = stopOf(page, 5)
+    const cells = await lab.locator('img').evaluateAll((all) => all.map((img) => {
+      const { left, top, right, bottom, width, height } = img.getBoundingClientRect()
+      return { left, top, right, bottom, width, height, fit: getComputedStyle(img).objectFit, position: getComputedStyle(img).objectPosition }
+    }))
+    expect(cells).toHaveLength(4)
+    for (const cell of cells) {
+      expect(cell.width).toBeCloseTo(cells[0].width, 1)
+      expect(cell.height).toBeCloseTo(cells[0].height, 1)
+      expect(Math.abs(cell.width / cell.height - 1.89)).toBeLessThan(0.02)
+      expect([cell.fit, cell.position]).toEqual(['cover', '50% 0%'])
+    }
+    expect(cells[1].left - cells[0].right).toBeCloseTo(2, 1)
+    expect(cells[2].top - cells[0].bottom).toBeCloseTo(2, 1)
   })
 }
 
@@ -307,7 +323,7 @@ test('the cursor over a compiled capture draws the trail, one at a time, and the
     const last = before
     before = await page.screenshot({ clip })
     return before.equals(last)
-  }, { intervals: [400] }).toBe(true)
+  }, { intervals: [400], timeout: 15_000 }).toBe(true)
   await page.mouse.move(shot.x + shot.width * 0.8, shot.y + shot.height / 2, { steps: 12 })
   await expect.poll(async () => (await page.screenshot({ clip })).equals(before), { intervals: [50] }).toBe(false)
   const lab = await rest(page, 5)
@@ -369,6 +385,21 @@ test('the miniatures have the labels and the captures of the design', async ({ p
     const mark = label.locator('.window-mark')
     await expect(mark).toHaveCSS('border-top-left-radius', '0px')
     expect((await px(mark, 'font-size')) / (await px(label, 'font-size'))).toBeCloseTo(0.8, 2)
+    // The number beside the middle of the name, in a box of one line and a half of its letter.
+    // Both at once: the entry of the constellation may still be moving them.
+    const [box, name] = await label.evaluate((el) => ['.window-mark', '.window-name'].map((one) => {
+      const { y, height } = el.querySelector(one).getBoundingClientRect()
+      return { y, height }
+    }))
+    expect(box.height).toBeCloseTo(1.5 * (await px(mark, 'font-size')), 0)
+    expect(Math.abs(box.y + box.height / 2 - name.y - name.height / 2)).toBeLessThan(1)
+    // Its check is drawn, thick: Ryver Sans has none, and each system would put its own.
+    const check = await label.locator('.window-check').evaluate((el) => {
+      const { width, height, fontSize, backgroundColor, clipPath } = getComputedStyle(el)
+      const em = Number.parseFloat(fontSize)
+      return { text: el.textContent, colour: backgroundColor, shape: clipPath.split('(')[0], width: Number.parseFloat(width) / em, height: Number.parseFloat(height) / em }
+    })
+    expect(check).toEqual({ text: '', colour: LIME, shape: 'polygon', width: expect.closeTo(0.71, 2), height: expect.closeTo(0.55, 2) })
     for (const image of await page.locator('[data-mini] img').all()) await expect(image).toHaveCSS('object-position', '50% 50%')
   }
 })

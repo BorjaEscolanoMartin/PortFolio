@@ -239,6 +239,8 @@ test('the bar is whole at the bottom of the screen during the journey, without t
 })
 
 test('"Saltar recorrido" arrives also when it is pressed while the page still moves to show it', async ({ page }) => {
+  // Twelve jumps on a slowed processor: with the whole suite they take longer than the usual limit.
+  test.slow()
   await page.setViewportSize({ width: 900, height: 800 })
   await page.goto('/PortFolio/?lang=es')
   await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')

@@ -138,13 +138,14 @@ for (const lang of ['es', 'en']) {
         end = bottom
         for (const image of await stop.getByRole('img').all()) {
           await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true)
-          // Whole and with its shape; Pets, by its upper part.
-          const { shape, natural, isPets } = await image.evaluate((img) => ({
+          // Whole and with its shape; Pets, by its upper part, and the lab in four cells of the same shape.
+          const { shape, natural, isPets, isLab } = await image.evaluate((img) => ({
             shape: img.clientWidth / img.clientHeight,
             natural: img.naturalWidth / img.naturalHeight,
             isPets: img.src.endsWith('Pets.webp'),
+            isLab: img.closest('[data-tour-stop]').dataset.stop === 'laboratorio',
           }))
-          expect(Math.abs(shape - (isPets ? 1.5 : natural))).toBeLessThan(0.02)
+          expect(Math.abs(shape - (isLab ? 1.89 : isPets ? 1.5 : natural))).toBeLessThan(0.02)
         }
         await expect(stop.locator('.window-address')).toBeVisible()
         for (const link of await stop.locator('.panel-points a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(24)

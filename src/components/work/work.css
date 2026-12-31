@@ -384,19 +384,27 @@
 .work .window-mark {
   flex: none;
   align-self: start;
-  padding: 0 0.3em;
+  padding: 0 4px;
   border: 1px solid var(--accent);
   background: var(--accent);
   color: var(--color-bg);
-  font: 700 0.8em / 1.5 var(--font-mono);
+  /* A line and a half, with its border. */
+  font: 700 0.8em / calc(1.5em - 2px) var(--font-mono);
   text-shadow: none;
 }
-/* After the name once its stop has passed; its room is there from the start, so nothing moves. */
+/* A ✓ after the name once its stop has passed; its room is there from the start, so nothing moves. It
+   is drawn: Ryver Sans has no such letter, and each system would put its own. */
 .work .window-check {
   flex: none;
+  width: 0.71em;
+  height: 0.55em;
+  /* In the middle of the first line of the name. */
+  margin-top: calc(0.5lh - 0.34em);
   visibility: hidden;
-  color: var(--accent);
-  font-weight: 700;
+  background: var(--accent);
+  /* High contrast takes the backgrounds away, and this one is the drawing. */
+  forced-color-adjust: none;
+  clip-path: polygon(0 0.28em, 0.105em 0.175em, 0.27em 0.34em, 0.605em 0.005em, 0.71em 0.11em, 0.27em 0.55em);
 }
 .work [data-passed] .window-check { visibility: visible; }
 
@@ -604,7 +612,6 @@
 /* The large window. */
 .work .place {
   min-width: 0;
-  container-type: inline-size;
 }
 .work .big {
   overflow: hidden;
@@ -643,23 +650,21 @@
   object-fit: cover;
   object-position: top;
 }
-/* The lab: four cells of the same size, and each capture as large as it fits in its own. */
-.work [data-stop='laboratorio'] {
-  --space: 0.5rem;
-  --cell: calc((100cqi / 1.6 - 3 * var(--space)) / 2);
-}
+/* The lab: four cells of the same size in the shape of any other capture, each from its top. */
 .work [data-stop='laboratorio'] .big-shots {
   display: grid;
-  grid-template: repeat(2, var(--cell)) / 1fr 1fr;
-  gap: var(--space);
-  place-items: center;
-  padding: var(--space);
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  aspect-ratio: 1.89;
+  background: var(--edge);
 }
-.work [data-stop='laboratorio'] .big-shot { width: min(100%, var(--cell) * var(--ratio)); }
-.work [data-shot-of='yolo'] { --ratio: 1200 / 675; }
-.work [data-shot-of='email-automation'] { --ratio: 1200 / 800; }
-.work [data-shot-of='domotica-llm'] { --ratio: 637 / 569; }
-.work [data-shot-of='iris-ml'] { --ratio: 1864 / 1136; }
+.work [data-stop='laboratorio'] .big-shot { min-height: 0; }
+.work [data-stop='laboratorio'] :is(.big-shot, [data-compile-shot]) { height: 100%; }
+.work [data-stop='laboratorio'] .big-shot img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
 /* The frames that follow the window have its corners. */
 .work .place > svg rect { rx: 0; }
 
@@ -1042,17 +1047,6 @@
   aspect-ratio: auto;
   object-fit: cover;
   object-position: top;
-}
-.work[data-mode='tour'] [data-stop='laboratorio'] .big-shots {
-  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
-  gap: 2px;
-  place-items: stretch;
-  padding: 0;
-  background: var(--edge);
-}
-.work[data-mode='tour'] [data-stop='laboratorio'] .big-shot {
-  width: auto;
-  min-height: 0;
 }
 /* Only a capture with its trail takes the pointer. */
 .work[data-mode='tour'] [data-trail='on'] { pointer-events: auto; }

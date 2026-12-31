@@ -297,7 +297,7 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 
 - «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
 - Conectar el punto de la barra a `onTravel` cuando el lab tenga la versión nueva de S-scroll-tour.
-- `e2e/tour.spec.js`, «Saltar recorrido»: necesita más tiempo con la suite completa (L34).
+- **Para el 2c**, además del stack principal: márgenes, altura y tamaño de la constelación y de las miniaturas como en la referencia, y la palabra TRABAJO (23.4vw, centrada).
 
 ## 9. Riesgos
 
@@ -350,3 +350,6 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - L32 (2026-12-31). Rojo aprobado en la tercera ronda del revisor, tras dos CAMBIOS. Al comparar con las capturas salieron diferencias que los tests no veían, con su rojo antes del arreglo: las letras se redondeaban a píxeles enteros y el registro partía en dos líneas (`text-rendering: geometricPrecision`); el número de las miniaturas va a 0,8 del nombre y con esquinas rectas; sus capturas, centradas; y una tecnología del Laboratorio enciende su ventana sin halo, como las demás.
 - L33 (2026-12-31). La estela con `ghostMaxPasses: 0` aún hace una pasada sola tras 3 s con el ratón quieto: es del efecto del lab, y el prototipo hace lo mismo. No se toca.
 - L34 (2026-12-31). «Saltar recorrido» de `tour.spec.js` agota sus 30 s con la suite e2e completa, también en `e74c8de` (33 s); solo, pasa en 13 a 22 s. No es del 2a. Queda en pendientes, a la espera del usuario.
+- L35 (2026-12-31). **2a aprobado**, también el `test.slow()` de «Saltar recorrido» y el móvil, con Pets recortada. Se queda el punto lima de la tecnología seleccionada. Dos correcciones antes del 2b: el ✓ grueso y el número alineado con el nombre en las miniaturas; y en `flow`, el Laboratorio con cuatro celdas iguales de 1.89, como en escritorio. Ryver Sans no tiene ✓ (tampoco la del lab): el de la captura lo ponía una fuente del sistema, así que se dibuja con CSS, igual en todas partes.
+  El test de `flow` de `e2e/work.spec.js` pide ahora 1.89 en las capturas del Laboratorio (diff aprobado). El de la estela espera hasta 15 s a que la imagen vuelva a quedar quieta: con la máquina cargada, 5 s no bastaban; la comprobación es la misma.
+- L36 (2026-12-31). Diffs del 2b aprobados, con cambios: la constelación mide `free * 1.95` de ancho, como el prototipo y sin mínimo; el texto de la barra deja al menos 8 px hasta las estrellas; test del isotipo (nombre y `#inicio`); y en inglés, «Startup website», «AI-powered data reports» (si no cabe a 1024, «Data reports with AI») y «AI for your documents». Aprobados también el ✓ con CSS y la barra oculta en `flow` hasta que llega el teclado.

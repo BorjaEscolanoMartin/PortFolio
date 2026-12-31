@@ -69,7 +69,7 @@ function ProjectWindow({ stop, lang, tapHint }) {
       </span>{' '}
       <span className="window-name">{localize(stop.name, lang)}</span>
       {/* Seen once the journey has passed (data-passed on the item); its room is always there. */}
-      <span className="window-check" aria-hidden="true">✓</span>
+      <span className="window-check" aria-hidden="true"></span>
     </span>
   );
 
