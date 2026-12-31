@@ -58,8 +58,14 @@ export function useWorkEffects(rootRef, lang, texts) {
         // The journey measures the page, which would cut a jump under way ("Trabajo", just pressed).
         stopWaiting = whenStill(() => {
           if (!rootRef.current) return;
+          try {
+            effectsRef.current = startWorkEffects(rootRef.current, { paused: pausedRef.current }, textsRef.current);
+          } catch (error) {
+            // Without its effect, the room would be many screens with no projects in them.
+            roomRef.current?.({ giveBack: true });
+            throw error;
+          }
           roomRef.current?.();
-          effectsRef.current = startWorkEffects(rootRef.current, { paused: pausedRef.current }, textsRef.current);
         });
       },
       // Only a failed load is silenced: the chapter stays as written, with everything in view. An
