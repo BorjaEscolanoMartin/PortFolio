@@ -34,7 +34,8 @@ const markSeen = (page) => page.evaluate(() => window.__heroMarkSeen)
 const hero = (page) => page.locator('[data-hero]')
 /** The chapter's bar has another one. */
 const headerPause = (page) => page.locator('header').getByRole('button', { name: 'Pausar animaciones' })
-const covers = (page) => page.locator('[data-block-reveal-cover]')
+/** Of the hero: the titles of the journey have theirs. */
+const covers = (page) => hero(page).locator('[data-block-reveal-cover]')
 
 test('plays the entry and ends it: the mark goes, the name reveal runs, the trail canvas is there', async ({ page }) => {
   await page.goto(PAGE)

@@ -1,6 +1,8 @@
 // src/components/work/useWorkEffects.js
 import { useEffect, useLayoutEffect, useRef } from 'react';
 import { usePauseAnimations } from '../../motion/usePauseAnimations';
+import { jumpOverChapter, whenStill } from './pageMoves';
+import { keepTourRoom } from './tourRoom';
 
 /** The effects' module, requested once and shared by every mount (StrictMode mounts twice). */
 let workEffectsModule = null;
@@ -17,18 +19,30 @@ function loadWorkEffects() {
  * Starts the chapter's effects once, after the first render, and stops them on unmount, like
  * useHeroEffects in Hero.jsx: a mount undone before the module arrives never starts them.
  */
-export function useWorkEffects(rootRef, lang) {
+export function useWorkEffects(rootRef, lang, texts) {
   const { paused } = usePauseAnimations();
   const effectsRef = useRef(null);
   const pausedRef = useRef(paused);
   const langRef = useRef(lang);
+  const textsRef = useRef(texts);
+  const roomRef = useRef(null);
+
+  // Before the browser paints, and before it looks for the anchor of the URL.
+  useLayoutEffect(() => {
+    const stopKeeping = keepTourRoom(rootRef.current);
+    roomRef.current = stopKeeping;
+    return () => stopKeeping({ giveBack: true });
+  }, [rootRef]);
+
+  useEffect(() => jumpOverChapter(rootRef.current), [rootRef]);
 
   // Before the browser paints the new texts, so that no line is seen out of its place.
   useLayoutEffect(() => {
+    textsRef.current = texts;
     if (langRef.current === lang) return;
     langRef.current = lang;
     effectsRef.current?.refreshTexts();
-  }, [lang]);
+  }, [lang, texts]);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -37,17 +51,26 @@ export function useWorkEffects(rootRef, lang) {
 
   useEffect(() => {
     let cancelled = false;
+    let stopWaiting = () => {};
     loadWorkEffects().then(
       ({ startWorkEffects }) => {
-        if (cancelled || !rootRef.current) return;
-        effectsRef.current = startWorkEffects(rootRef.current, { paused: pausedRef.current });
+        if (cancelled) return;
+        // The journey measures the page, which would cut a jump under way ("Trabajo", just pressed).
+        stopWaiting = whenStill(() => {
+          if (!rootRef.current) return;
+          roomRef.current?.();
+          effectsRef.current = startWorkEffects(rootRef.current, { paused: pausedRef.current }, textsRef.current);
+        });
       },
       // Only a failed load is silenced: the chapter stays as written, with everything in view. An
       // error while starting the effects is not caught.
-      () => {},
+      () => {
+        if (!cancelled) roomRef.current?.({ giveBack: true });
+      },
     );
     return () => {
       cancelled = true;
+      stopWaiting();
       effectsRef.current?.destroy();
       effectsRef.current = null;
     };

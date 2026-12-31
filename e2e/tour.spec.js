@@ -1,0 +1,328 @@
+import { expect, test } from '@playwright/test'
+
+// The pinned journey of the work chapter, put together in the page: what loads late, where the page
+// ends up and what each stop shows. The effects themselves are tested in lab-efectos.
+
+const NAMES = {
+  es: ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'Laboratorio'],
+  en: ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'],
+}
+const NUMBERS = ['01', '02', '03', '04', '05', 'LAB']
+/** What each stop leaves lit at its rest: in the lab, the last of its projects. */
+const LIT = ['tuytu-tech', 'data-insight-ai', 'chatbot-rag', 'pets', 'cuadros-de-mando', 'iris-ml']
+/** Where a stop is read, as in tour-position.ts. */
+const REST = 0.74
+const MODULE = '**/assets/workEffects-*.js'
+
+let errors
+test.beforeEach(async ({ page }) => {
+  errors = []
+  page.on('pageerror', (error) => errors.push(`pageerror: ${error.message}`))
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text())
+  })
+})
+test.afterEach(() => {
+  expect(errors, 'console errors').toEqual([])
+})
+
+const chapter = (page) => page.locator('[data-work]')
+const stopOf = (page, i) => page.locator('[data-tour-stop]').nth(i)
+const scrollY = (page) => page.evaluate(() => window.scrollY)
+const pageHeight = (page) => page.evaluate(() => document.documentElement.scrollHeight)
+
+/** The effects have started: the journey says its phase. */
+const waitForTour = (page) => expect(chapter(page)).toHaveAttribute('data-phase', /./, { timeout: 10_000 })
+
+async function open(page, { lang = 'es', hash = '' } = {}) {
+  await page.goto(`/PortFolio/?lang=${lang}${hash}`)
+  await waitForTour(page)
+}
+
+/** Scrolls at once to a position of the journey, in stops, and waits until it has been drawn. */
+async function goTo(page, position) {
+  await page.evaluate((screens) => {
+    const top = document.querySelector('[data-work]').getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + screens * innerHeight, behavior: 'instant' })
+    return new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+  }, 0.5 + position * 1.5)
+}
+
+/** Keeps the effects' module waiting until the function that it returns is called. */
+async function holdModule(page) {
+  let release
+  const held = new Promise((resolve) => (release = resolve))
+  await page.route(MODULE, async (route) => {
+    await held
+    await route.continue()
+  })
+  return release
+}
+
+test.describe('while the effects have not arrived', () => {
+  test('the page already has its height, and shows nothing that does not work yet', async ({ page }) => {
+    const release = await holdModule(page)
+    await page.goto('/PortFolio/?lang=es')
+    await expect(chapter(page)).toHaveAttribute('data-mode', 'tour')
+    const before = await pageHeight(page)
+    // Half a screen before and after six stops of a screen and a half, and the one that is seen.
+    expect(await chapter(page).evaluate((el) => el.offsetHeight / innerHeight)).toBe(11)
+    await page.locator('#proyectos').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+    await expect(page.locator('[data-tech="react"]')).toBeVisible()
+    for (const window of await page.locator('[data-window]').all()) await expect(window).toBeHidden()
+    await expect(page.getByRole('navigation', { name: 'Proyectos' })).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Ir al stack' })).toBeHidden()
+    release()
+    await waitForTour(page)
+    expect(await pageHeight(page)).toBe(before)
+    await expect(page.getByRole('navigation', { name: 'Proyectos' })).toBeVisible()
+  })
+
+  test('a section below keeps its place on the screen when they arrive', async ({ page }) => {
+    const release = await holdModule(page)
+    await page.goto('/PortFolio/?lang=es#contacto')
+    await expect(page.locator('#contacto')).toBeInViewport()
+    const top = () => page.locator('#contacto').evaluate((el) => el.getBoundingClientRect().top)
+    const before = await top()
+    release()
+    await waitForTour(page)
+    expect(Math.abs((await top()) - before)).toBeLessThanOrEqual(1)
+  })
+
+  test('a reload in the middle of the journey comes back to the same stop', async ({ page }) => {
+    await open(page)
+    await goTo(page, 2 + REST)
+    await expect(stopOf(page, 2)).toHaveAttribute('data-panel', 'ready')
+    const before = await scrollY(page)
+    // The browser writes the place in its history a moment later.
+    await page.waitForTimeout(500)
+    const release = await holdModule(page)
+    await page.reload()
+    await expect.poll(() => scrollY(page)).toBe(before)
+    release()
+    await waitForTour(page)
+    expect(await scrollY(page)).toBe(before)
+    await expect(stopOf(page, 2)).toHaveAttribute('data-panel', 'ready')
+  })
+
+  test('they wait for a movement under way: "Trabajo", pressed just before, ends in the chapter', async ({ page }) => {
+    const release = await holdModule(page)
+    await page.goto('/PortFolio/?lang=es')
+    await page.waitForLoadState('load')
+    await page.locator('header').getByRole('link', { name: 'Trabajo' }).click()
+    release()
+    await waitForTour(page)
+    await expect.poll(() => chapter(page).evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(1)
+  })
+
+  for (const [width, height] of [[900, 800], [1280, 599]]) test(`a window that becomes small gives the room back, at ${width}×${height}`, async ({ page }) => {
+    const release = await holdModule(page)
+    await page.goto('/PortFolio/?lang=es')
+    await expect(chapter(page)).toHaveAttribute('data-mode', 'tour')
+    await page.setViewportSize({ width, height })
+    await expect(chapter(page)).not.toHaveAttribute('data-mode', 'tour')
+    for (const window of await page.locator('[data-window]').all()) await expect(window).toBeVisible()
+    release()
+    await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+  })
+
+  test('if they never arrive, every project is shown, one after another', async ({ page }) => {
+    await page.route(MODULE, (route) => route.abort())
+    await page.goto('/PortFolio/?lang=es')
+    await expect(chapter(page)).not.toHaveAttribute('data-mode', /./)
+    for (const [i, name] of NAMES.es.entries()) {
+      await expect(stopOf(page, i).getByRole('heading', { name })).toBeVisible()
+      await expect(stopOf(page, i).locator('[data-window]')).toBeVisible()
+    }
+    // The browser says that the file did not load; nothing else.
+    expect(errors.filter((error) => !error.includes('net::ERR_FAILED'))).toEqual([])
+    errors = []
+  })
+})
+
+test('with reduced motion, or on a small screen, there is no journey', async ({ page }) => {
+  await page.setViewportSize({ width: 1023, height: 800 })
+  await page.goto('/PortFolio/?lang=es')
+  await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.reload()
+  await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+  await expect(stopOf(page, 5).locator('[data-window]')).toBeVisible()
+})
+
+for (const lang of ['es', 'en']) {
+  test(`at the rest of each stop, its window is open and compiled, with its panel, its project and its name in the bar (${lang})`, async ({ page }) => {
+    await open(page, { lang })
+    for (const [i, name] of NAMES[lang].entries()) {
+      await goTo(page, i + REST)
+      const stop = stopOf(page, i)
+      await expect(stop).toHaveAttribute('data-panel', 'ready')
+      await expect(stop.locator('[data-window]')).toHaveAttribute('data-state', 'open')
+      const shots = stop.locator('[data-code]')
+      await expect(shots).toHaveCount(i === 5 ? 4 : 1)
+      for (const shot of await shots.all()) {
+        // The code has been drawn: without its canvas, the capture would be there from the start.
+        await expect(shot.locator('canvas')).toHaveCount(1)
+        await expect(shot).toHaveAttribute('data-state', 'compiled')
+      }
+      await expect(stop.getByRole('heading', { name })).toBeInViewport()
+      await expect(page.locator('[data-where]')).toHaveText(`${NUMBERS[i]} ${name}`)
+      await expect(page.locator('[data-constellation]')).toHaveAttribute('data-selection', `project:${LIT[i]}`)
+      // The scene stays pinned: an ancestor with overflow would take that away.
+      expect(await page.locator('[data-tour-stage]').evaluate((el) => el.getBoundingClientRect().top)).toBe(0)
+    }
+  })
+}
+
+for (const [lang, start, next, last, end] of [
+  ['es', 'Stack y proyectos', 'Siguiente: 02 DataInsight AI · comparten TypeScript', 'Siguiente: 05 Cuadros de mando', '✓ Recorrido completo: explora el stack'],
+  ['en', 'Stack and projects', 'Next: 02 DataInsight AI · both use TypeScript', 'Next: 05 Sales Dashboards', '✓ Tour complete: explore the stack'],
+]) {
+  test(`the bar says where the journey is, and lights the technology that leads to the next one (${lang})`, async ({ page }) => {
+    await open(page, { lang })
+    const where = page.locator('[data-where]')
+    const stars = page.locator('[data-constellation]')
+    await goTo(page, -0.2)
+    await expect(where).toHaveText(start)
+    await expect(stars).not.toHaveAttribute('data-selection')
+    await goTo(page, 0.95)
+    await expect(where).toHaveText(next)
+    await expect(stars).toHaveAttribute('data-selection', 'tech:typescript')
+    // Without a shared technology, the project that is left goes on.
+    await goTo(page, 3.95)
+    await expect(where).toHaveText(last)
+    await expect(stars).toHaveAttribute('data-selection', 'project:pets')
+    await goTo(page, 6.2)
+    await expect(where).toHaveText(end)
+    await expect(stars).not.toHaveAttribute('data-selection')
+    await expect(page.locator('.window-check').first()).toBeVisible()
+  })
+}
+
+test('the title of a panel is uncovered with it, the first time only', async ({ page }) => {
+  await open(page)
+  const covers = stopOf(page, 0).locator('h3 [data-block-reveal-cover]')
+  await goTo(page, 0.1)
+  await expect(covers).toHaveCount(1)
+  await goTo(page, 0.5)
+  await expect(covers).toHaveCount(0)
+  await goTo(page, 0.1)
+  await goTo(page, 0.5)
+  await expect(covers).toHaveCount(0)
+})
+
+test('the bar beside the scene takes to a stop, and "Ir al stack" to the end', async ({ page }) => {
+  await open(page)
+  await goTo(page, 0.1)
+  const rail = page.getByRole('navigation', { name: 'Proyectos' })
+  await expect(rail.getByRole('button')).toHaveCount(6)
+  await rail.getByRole('button', { name: 'Pets' }).click()
+  await expect(stopOf(page, 3)).toHaveAttribute('data-panel', 'ready')
+  await expect(rail.getByRole('button', { name: 'Pets' })).toHaveAttribute('aria-current', 'step')
+  await page.getByRole('button', { name: 'Ir al stack' }).click()
+  await expect(page.locator('[data-where]')).toHaveText('✓ Recorrido completo: explora el stack')
+})
+
+test('the bar is whole at the bottom of the screen during the journey, without the keyboard', async ({ page }) => {
+  await open(page)
+  const height = page.viewportSize().height
+  for (const position of [-0.2, 0.3, 3 + REST, 6.2]) {
+    await goTo(page, position)
+    await expect(page.locator('[data-where]')).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Ir al stack' })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('link', { name: 'Saltar recorrido' })).toBeInViewport({ ratio: 1 })
+    await expect(chapter(page).getByRole('button', { name: 'Pausar animaciones' })).toBeInViewport({ ratio: 1 })
+    const box = await page.locator('.chapter-bar').boundingBox()
+    expect(box.y + box.height).toBe(height)
+  }
+})
+
+test('"Saltar recorrido" arrives also when it is pressed while the page still moves to show it', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 })
+  await page.goto('/PortFolio/?lang=es')
+  await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+  await page.waitForFunction(() => document.documentElement.classList.contains('smooth-scroll'))
+  const skip = page.getByRole('link', { name: 'Saltar recorrido' })
+  const client = await page.context().newCDPSession(page)
+  await client.send('Emulation.setCPUThrottlingRate', { rate: 4 })
+  // The jump was lost only sometimes.
+  for (let time = 0; time < 12; time++) {
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+    await skip.focus()
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(700)
+    expect(await page.locator('#sobre-mi').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), `time ${time + 1}`).toBeLessThanOrEqual(1)
+    // The jump has ended, so that the next one starts anew.
+    await expect(page.locator('html')).not.toHaveAttribute('style', /scroll-behavior/)
+    await page.evaluate(() => document.activeElement.blur())
+  }
+})
+
+/**
+ * Notes where the page goes from the click on: to press a link, the test may move the page to it.
+ */
+const recordJump = (page) =>
+  page.evaluate(() => {
+    window.places = []
+    const note = () => window.places.push(Math.round(window.scrollY))
+    addEventListener('click', () => addEventListener('scroll', note), { capture: true, once: true })
+  })
+
+test('in flow too, a link that crosses the chapter goes there at once', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 })
+  await page.goto('/PortFolio/?lang=es')
+  await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+  await page.waitForLoadState('load')
+  await recordJump(page)
+  await page.locator('header').getByRole('link', { name: 'Contacto' }).click()
+  await expect(page.locator('#contacto')).toBeInViewport()
+  await page.waitForTimeout(300)
+  const end = await scrollY(page)
+  expect((await page.evaluate(() => window.places)).filter((place) => Math.abs(place - end) > 200)).toEqual([])
+})
+
+/** The links that would pass over the six stops. */
+const CROSSING = [
+  ['the header', (page) => page.locator('header').getByRole('link', { name: 'Trayectoria' }), 'experiencia'],
+  ['the header', (page) => page.locator('header').getByRole('link', { name: 'Contacto' }), 'contacto'],
+  ['the hero', (page) => page.locator('#inicio a[href="#contacto"]'), 'contacto'],
+  ['the chapter', (page) => page.getByRole('link', { name: 'Saltar recorrido' }), 'sobre-mi'],
+]
+for (const [from, link, id] of CROSSING) {
+  test(`the link of ${from} to #${id} goes there at once, without passing over the stops`, async ({ page }) => {
+    await open(page)
+    if (from === 'the chapter') await goTo(page, 0.1)
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+    // What the test itself moves, to press the link, is not part of the jump.
+    await link(page).scrollIntoViewIfNeeded()
+    await page.evaluate(async () => {
+      const frame = () => new Promise((done) => requestAnimationFrame(done))
+      for (let last = NaN, same = 0; same < 10; last = scrollY) {
+        await frame()
+        same = scrollY === last ? same + 1 : 0
+      }
+    })
+    await recordJump(page)
+    await link(page).click()
+    await expect(page.locator(`#${id}`)).toBeInViewport()
+    await page.waitForTimeout(300)
+    const end = await scrollY(page)
+    expect(await page.evaluate(() => window.places.length)).toBeGreaterThan(0)
+    // It can settle a little at the end, but never be on the way.
+    expect((await page.evaluate(() => window.places)).filter((place) => Math.abs(place - end) > 200)).toEqual([])
+    expect(new URL(page.url()).hash).toBe(`#${id}`)
+    // Only that jump: the page goes on moving little by little for the rest.
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+  })
+}
+
+test('the captures wait to be prepared until the page moves', async ({ page }) => {
+  await open(page)
+  const canvases = page.locator('[data-window] canvas')
+  // The first moments are for the entry of the hero.
+  await page.waitForTimeout(1000)
+  await expect(canvases).toHaveCount(0)
+  await page.mouse.wheel(0, 200)
+  await expect(canvases).toHaveCount(9, { timeout: 15_000 })
+})

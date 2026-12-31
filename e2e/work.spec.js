@@ -31,16 +31,6 @@ async function open(page, lang = 'es') {
 /** One per technology of each project (src/data/projects.ts). */
 const RELATIONS = 67
 
-/** Waits until the page stops moving. */
-const still = (page) =>
-  page.evaluate(async () => {
-    const frame = () => new Promise((done) => requestAnimationFrame(done))
-    for (let last = NaN, same = 0; same < 10; last = scrollY) {
-      await frame()
-      same = scrollY === last ? same + 1 : 0
-    }
-  })
-
 const goToChapter = (page) =>
   page.evaluate(() => document.getElementById('proyectos').scrollIntoView({ behavior: 'instant' }))
 
@@ -190,8 +180,6 @@ test('in flow, the bar is only seen when the keyboard reaches it, over the chapt
   await expect(tech(page, 'react')).toBeFocused()
   expect(await isSeen()).toBe(false)
   await skip.focus()
-  // The browser moves the page to show the link; the journey's commit makes the jump not depend on it.
-  await still(page)
   await page.keyboard.press('Enter')
   await expect.poll(() => page.locator('#sobre-mi').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
 })

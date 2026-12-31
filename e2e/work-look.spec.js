@@ -274,6 +274,16 @@ const inkOf = (page) =>
     return { left: box.left + first - margin, right: box.left + last + 1 - margin, height: bottom - top + 1 }
   })
 
+/** How many pieces have the word in front of them. */
+const coveredByWord = (page) =>
+  page.evaluate(() => {
+    document.querySelector('.word').style.pointerEvents = 'auto'
+    return [...document.querySelectorAll('[data-tech], [data-mini]')].filter((piece) => {
+      const { left, top, width, height } = piece.getBoundingClientRect()
+      return !piece.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+    }).length
+  })
+
 for (const [width, height] of SIZES) {
   test(`the word is centred behind the projects, whole, and cut only by the bottom edge, at ${width}×${height}`, async ({ page }) => {
     const heights = []
@@ -307,15 +317,7 @@ for (const [width, height] of SIZES) {
 
       expect((box.bottom - scene.bottom) / box.height).toBeCloseTo(0.11, 2)
       await expect(page.locator('.scene')).toHaveCSS('overflow-y', 'clip')
-      // Behind the pieces.
-      const covered = await page.evaluate(() => {
-        document.querySelector('.word').style.pointerEvents = 'auto'
-        return [...document.querySelectorAll('[data-tech], [data-mini]')].filter((piece) => {
-          const { left, top, width, height } = piece.getBoundingClientRect()
-          return !piece.contains(document.elementFromPoint(left + width / 2, top + height / 2))
-        }).length
-      })
-      expect(covered).toBe(0)
+      expect(await coveredByWord(page)).toBe(0)
     }
     // WORK has the same letter, not a larger one: it would go up behind the stack.
     expect(Math.abs(heights[1] - heights[0]), 'the two heights').toBeLessThanOrEqual(1)
@@ -334,6 +336,59 @@ for (const [width, height] of [[1366, 650], [860, 800], [390, 844]]) {
     expect((await stars(page).boundingBox()).y - top).toBeCloseTo(0, 0)
     if (width < 860) expect((await page.locator('.window').first().boundingBox()).y - top).toBeLessThanOrEqual(33)
   })
+}
+
+/** Opens the chapter in its journey, with the scene pinned before the first stop and its entry seen. */
+async function openTour(page, { width, height, lang }) {
+  await page.setViewportSize({ width, height })
+  await page.goto(`/PortFolio/?lang=${lang}`)
+  await expect(page.locator('[data-work]')).toHaveAttribute('data-phase', 'before', { timeout: 10_000 })
+  await page.evaluate(() => {
+    const top = document.querySelector('[data-work]').getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: top + 0.2 * innerHeight, behavior: 'instant' })
+  })
+  await expect(tech(page, 'react').locator('.star-name')).toHaveCSS('opacity', '1')
+  await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
+  await expect(page.locator('[data-work]')).toHaveAttribute('data-mode', 'tour')
+}
+
+for (const lang of ['es', 'en']) {
+  for (const [width, height] of SIZES) {
+    test(`in the journey everything fits over the bar and beside the other one, at ${width}×${height} (${lang})`, async ({ page }) => {
+      await openTour(page, { width, height, lang })
+      const bar = await page.locator('.chapter-bar').boundingBox()
+      expect(bar).toEqual({ x: 0, y: height - BAR, width, height: BAR })
+      const rail = await page.locator('.rail').boundingBox()
+      /** How far the pieces go, down and to the right. */
+      const reach = () =>
+        page.locator('.star-name, .galaxy-title, .mini, .window-label').evaluateAll((els) => ({
+          right: Math.max(...els.map((el) => el.getBoundingClientRect().right)),
+          bottom: Math.max(...els.map((el) => el.getBoundingClientRect().bottom)),
+        }))
+      const check = async (id) => {
+        expect(await crowded(page), id).toEqual([])
+        const { right, bottom } = await reach()
+        expect(right, id).toBeLessThanOrEqual(rail.x)
+        expect(bottom, id).toBeLessThanOrEqual(bar.y)
+        expect(await farthestLine(page), id).toBeLessThan(1)
+      }
+      await check('at rest')
+      const rest = await places(page)
+      for (const id of ['cloudflare-workers', 'python', 'docker', 'power-query']) {
+        await tech(page, id).click()
+        await expect(stars(page)).toHaveAttribute('data-selection', `tech:${id}`)
+        await check(id)
+        expect(await places(page), id).toEqual(rest)
+      }
+      const ink = await inkOf(page)
+      expect(ink.left).toBeGreaterThan(0)
+      expect(Math.abs(ink.left - (width - ink.right)), 'the two margins of the word').toBeLessThanOrEqual(2)
+      // Cut by the bar, as it is by the edge out of the journey.
+      const word = await page.locator('.word').boundingBox()
+      expect((word.y + word.height - bar.y) / word.height).toBeCloseTo(0.11, 2)
+      expect(await coveredByWord(page)).toBe(0)
+    })
+  }
 }
 
 test('on mobile the layout is the one it had: no word, and each project in its box', async ({ page }) => {

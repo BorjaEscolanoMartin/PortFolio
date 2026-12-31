@@ -57,7 +57,11 @@ by the effect tests.
   code); the bar has the page's own pause.
 - `src/components/work/workEffects.ts` adapts the demo's `main.ts`. Differences: no URL parameters
   nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
-  without repeating an entry already seen.
+  without repeating an entry already seen; the captures are prepared when the page first moves, or after
+  3 s; with the focus already in a panel, the page goes to its stop.
+- `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
+  window and its captures are made apart. `tourRoom.js` (the room of the journey until its effect
+  arrives) and `pageMoves.js` (links that cross the chapter go at once) are the Portfolio's own.
 - `src/components/work/work.css` adapts `demos/constellation/constellation.css` and
   `demos/scroll-tour/chapter.css`. Differences: every rule hangs from `.work`; no `body` or `:root`
   rules; colours and fonts from the `@theme`; no background or border on `.constellation`, as in the
@@ -74,6 +78,8 @@ by the effect tests.
   accent; larger dots in the bar, and the four captures of the lab fill their cells.
   The word behind is in Ryver Sans Black, without its "_", centred and cut by the bottom edge, also
   out of the journey; both languages have the same letter size.
+  In the journey, the scene is as wide as the screen, for the word, and the constellation leaves the room
+  of the rail; below 1100 px, its columns have their own widths.
   One after another, the chapter's bar is only seen while the keyboard is in it (plan U16).
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`

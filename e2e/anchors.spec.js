@@ -74,7 +74,8 @@ for (const hash of ['', '#contacto']) {
 test('a link of the header still moves the page little by little', async ({ page }) => {
   await recordPlaces(page)
   await page.goto(URL_ES)
-  await page.waitForLoadState('load')
+  // Two frames after the load (main.jsx).
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
   await page.locator('header').getByRole('link', { name: 'Trabajo' }).click()
   await expect.poll(() => page.locator('#proyectos').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
   const end = await scrollY(page)
