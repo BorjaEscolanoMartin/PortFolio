@@ -32,6 +32,12 @@ Estado: **aprobado por el usuario el 2026-12-30**, con D1 a D10 según la recome
   - El título «Stack y proyectos» deja de verse, en escritorio y en móvil, sin nada en su lugar ni hueco. El `h2` sigue en el HTML para lectores de pantalla, y la frase queda solo en la barra del capítulo.
 - U15 (2026-12-30). No se guarda trabajo en `git stash`: si hay que apartar algo, se pregunta. El que hay se recupera con `apply` y no se borra.
 - U16 (2026-12-31, lectura de U14, pendiente de que la vea el usuario). En `flow`, la barra del capítulo no se ve arriba, donde estaba el título: aparece por encima, sin mover nada, solo cuando el teclado llega a ella. En el recorrido se ve siempre, abajo.
+- U17 (2026-12-31). **La parada 2 no está aprobada**: el proyecto abierto no es el diseño elegido. El aprobado está en `referencia-trabajo/` (`DISENO.md`, que manda, `capturas/` y `prototipo/`), que no se sube nunca. El aspecto se rehace en tres bloques, con parada al final de cada uno: 2a, proyecto abierto con la estela de código; 2b, barra del capítulo arriba, sin la de abajo ni la lateral; 2c, stack principal en la constelación. En cada parada, capturas a 1440 × 800, 1024 × 600 y 2560 × 1271 junto a las de referencia y la lista de todas las diferencias. Los efectos copiados no se tocan. Si un test existente choca, se enseña su diff antes de cambiarlo.
+- U18 (2026-12-31). **Mandan las capturas, también en la constelación. Sustituye a U12 y U14 donde choquen**: miniaturas de esquinas rectas, con la captura en proporción 1.89 (no 1.495 el conjunto); el ✓ va tras el nombre y el número se queda; las líneas acaban en verde. Excepción: el segundo punto de la barra de las miniaturas sale cortado en las capturas por un fallo del prototipo; aquí se ven los dos enteros.
+- U19 (2026-12-31). Bajo la ventana, TuyTu enseña React, TypeScript, Cloudflare Workers, Supabase y PostgreSQL, y el Laboratorio, Python, OpenCV, Keras y Robot Framework. Los demás, todas las suyas, sacadas de los datos. La estrella de la barra (2b) cuenta siempre todas las tecnologías del proyecto, también en TuyTu.
+- U20 (2026-12-31). Los nombres del Laboratorio que abren su caso llevan un subrayado lima fino y foco visible, aunque la captura no lo tenga.
+- U21 (2026-12-31). «Trayectoria ↓» va a `#experiencia`, provisional (ver Pendientes). Sustituye a D9.
+- U22 (2026-12-31). Aprobado también: los colores del diseño (`#0a0a0b` y `#f2f2ec`) solo dentro del capítulo; el título se destapa solo la primera vez; con «Pausar animaciones», la línea sale entera y no hay estela ni «pasa el cursor…», frase que tampoco sale en pantallas táctiles; las viñetas acaban en punto; hasta el 2b siguen las barras antiguas; en móvil se monta la propuesta de la sección 5 de `DISENO.md`, con las capturas enteras, y se enseña sin darla por buena; en el 2b, una sola función coloca el punto de la barra, sin conectarla a `onTravel`, que en el lab aún no existe.
 - U10. La fluidez es un límite conocido: no se trabaja en ella, pero no se empeora.
 
 Se trabaja como con el hero: copias byte a byte de los efectos (`LAB_ORIGIN.md`), demo adaptada, revisor en cada rojo y antes de cada commit, parada al final de cada bloque, sin push. Ningún borrado sin preguntar.
@@ -287,6 +293,12 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - `categories` en `projects.ts` y `ProjectCategory` en `types.ts`, que solo usaba el filtro. *Recomiendo* conservarlos: son datos correctos.
 - De antes de este plan: `public/CV.pdf` no aparece en `src/`, `index.html` ni el README. Puede tener enlaces externos; no lo toco.
 
+### Pendientes
+
+- «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
+- Conectar el punto de la barra a `onTravel` cuando el lab tenga la versión nueva de S-scroll-tour.
+- `e2e/tour.spec.js`, «Saltar recorrido»: necesita más tiempo con la suite completa (L34).
+
 ## 9. Riesgos
 
 - **R1. Fluidez.** El lab pierde hasta un 3,2 % de fotogramas con las seis ventanas. El Portfolio añade el fondo WebGL del hero, que debe pararse fuera de pantalla. Se compara con el lab en la parada 2; si es peor, se busca la causa antes de seguir.
@@ -331,3 +343,10 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - CPU frenada ×6: Portfolio, 23-24 % bajando y 21 % subiendo; lab, 18-19 % y 17-19 %. Unos 0,3 ms más por fotograma (4,57 frente a 4,25-4,36 ms).
   - Los efectos escriben lo mismo en los dos, y quitar el hero, la palabra o las demás secciones no cambia la diferencia. La traza da más eventos por bajada (2.899 frente a 605), pero los escuchadores de transición de React quedan descartados como causa principal: sin ellos se recupera 1 punto como mucho (medido en la revisión). **La causa no se conoce.** U10 y R1 piden no empeorarla y buscar la causa antes de seguir: lo decide Borja en la parada 2.
   - Peso (R8), comprimido: `workEffects` 40,6 kB, aparte del inicial (`index`, 110,9 kB); GSAP y OGL, compartidos con el hero, 42,8 kB.
+- L28 (2026-12-31). Parada 2 no aprobada: U17 a U22. Los cuatro tests que chocan con el 2a (`ProjectStops.test.jsx`, `work.test.ts`, `e2e/work.spec.js` y `e2e/work-look.spec.js`) cambian según los diffs que el usuario aprobó ese mismo día, tal como estaban. Por U18, `work-look.spec.js` cambia también en la forma de las miniaturas y en el ✓.
+- L29 (2026-12-31). Añadidos del usuario al 2a: `role="list"` en las viñetas, porque Safari deja de anunciarlas sin su disco; el «>» con `content: ">" / ""` y `">"` de respaldo, para que no se lea; y quitar el campo `highlights`, que solo usaba el panel (también en `flow`; la vista de caso aún no existe). «TypeScript Next.js» se queda en el orden de los datos, aunque la captura lo tenga al revés.
+- L30 (2026-12-31). Lecturas del 2a. En táctil la estela sigue, con un toque; solo se quita la frase. Al quitar la pausa, la línea ya leída no se vuelve a escribir. Bajo 1 no se dice nunca «100%». `flow` va en una sola columna en todos los anchos. Los bloques del registro son `ch` enteros; el redondeo lo hace el CSS (`round()`). La línea se vuelve a escribir cada vez que entra el panel, como en el prototipo.
+- L31 (2026-12-31). Rojo del 2a, primera ronda: CAMBIOS. Siete e2e caían en la preparación y varias aserciones no podían fallar; corregidos, con tests nuevos de espacios, entradas, registro de una sola parada y `flow` en una columna.
+- L32 (2026-12-31). Rojo aprobado en la tercera ronda del revisor, tras dos CAMBIOS. Al comparar con las capturas salieron diferencias que los tests no veían, con su rojo antes del arreglo: las letras se redondeaban a píxeles enteros y el registro partía en dos líneas (`text-rendering: geometricPrecision`); el número de las miniaturas va a 0,8 del nombre y con esquinas rectas; sus capturas, centradas; y una tecnología del Laboratorio enciende su ventana sin halo, como las demás.
+- L33 (2026-12-31). La estela con `ghostMaxPasses: 0` aún hace una pasada sola tras 3 s con el ratón quieto: es del efecto del lab, y el prototipo hace lo mismo. No se toca.
+- L34 (2026-12-31). «Saltar recorrido» de `tour.spec.js` agota sus 30 s con la suite e2e completa, también en `e74c8de` (33 s); solo, pasa en 13 a 22 s. No es del 2a. Queda en pendientes, a la espera del usuario.
