@@ -369,6 +369,9 @@ test.describe('in flow, the captures', () => {
     const see = async () => {
       await page.goto('/PortFolio/?lang=es')
       await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
+      // Near first, as above: jumped to, it would never compile.
+      await shots(page).first().evaluate((el) => window.scrollBy({ top: el.getBoundingClientRect().top - innerHeight * 1.3, behavior: 'instant' }))
+      await page.waitForTimeout(800)
       await shots(page).first().evaluate((el) => el.scrollIntoView({ behavior: 'instant', block: 'center' }))
       await page.waitForTimeout(800)
       expect(Object.values(await page.evaluate(() => window.states)).flat()).not.toContain('compiling')
@@ -403,4 +406,83 @@ test('a change of language in the middle of the journey keeps the place, the win
   await expect(title).toBeInViewport()
   await expect(stopOf(page, 4).locator('h3 [data-block-reveal-cover]')).toHaveCount(0)
   await expect(page.locator('[data-where]')).toHaveText('05 Sales Dashboards')
+})
+
+// Across the chapter.
+
+for (const lang of ['es', 'en']) {
+  for (const [width, height] of [[1024, 600], [1366, 650], [1920, 1000]]) {
+    test(`every stop fits in the screen at ${width}×${height} (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      await open(page, { lang })
+      for (const i of NAMES[lang].keys()) {
+        await goTo(page, i + REST)
+        const stop = stopOf(page, i)
+        await expect(stop).toHaveAttribute('data-panel', 'ready')
+        await expect(stop.locator('[data-window]')).toHaveAttribute('data-state', 'open')
+        const { panel, big, bar, rail } = await stop.evaluate((el) => {
+          const plain = (box) => ({ left: box.left, right: box.right, top: box.top, bottom: box.bottom })
+          // Its texts line by line, as one that does not fit goes out of its box; not the ones
+          // for screen readers only, which are not seen.
+          const element = el.querySelector('[data-tour-panel]')
+          const boxes = [...element.children].map((child) => child.getBoundingClientRect())
+          const texts = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
+          while (texts.nextNode()) {
+            if (texts.currentNode.parentElement.closest('.sr-only')) continue
+            const range = document.createRange()
+            range.selectNodeContents(texts.currentNode)
+            boxes.push(...range.getClientRects())
+          }
+          return {
+            panel: {
+              left: Math.min(...boxes.map((box) => box.left)),
+              right: Math.max(...boxes.map((box) => box.right)),
+              top: Math.min(...boxes.map((box) => box.top)),
+              bottom: Math.max(...boxes.map((box) => box.bottom)),
+            },
+            big: plain(el.querySelector('[data-window]').getBoundingClientRect()),
+            bar: plain(document.querySelector('.chapter-bar').getBoundingClientRect()),
+            rail: plain(document.querySelector('.rail').getBoundingClientRect()),
+          }
+        })
+        expect(panel.left, `${i}`).toBeGreaterThanOrEqual(0)
+        expect(panel.top, `${i}`).toBeGreaterThanOrEqual(0)
+        expect(big.top, `${i}`).toBeGreaterThanOrEqual(0)
+        expect(panel.right, `${i}: the panel and its window`).toBeLessThan(big.left)
+        expect(big.right, `${i}`).toBeLessThanOrEqual(rail.left)
+        expect(Math.max(panel.bottom, big.bottom), `${i}`).toBeLessThanOrEqual(bar.top)
+      }
+      // What the bar says is not cut, at its longest.
+      await goTo(page, 0.95)
+      const where = page.locator('[data-where]')
+      await expect(where).toHaveText(/02 DataInsight AI/)
+      expect(await where.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+}
+
+test('stopping near the rest of a stop, the page goes there on its own', async ({ page }) => {
+  await open(page)
+  await goTo(page, 1.5)
+  await page.mouse.move(400, 300)
+  await page.mouse.wheel(0, 40)
+  const rest = await page.evaluate((screens) => {
+    const top = document.querySelector('[data-work]').getBoundingClientRect().top + window.scrollY
+    return top + screens * innerHeight
+  }, 0.5 + (1 + REST) * 1.5)
+  await expect.poll(async () => Math.abs((await scrollY(page)) - rest), { timeout: 5000 }).toBeLessThanOrEqual(2)
+  await expect(stopOf(page, 1)).toHaveAttribute('data-panel', 'ready')
+})
+
+test('the keyboard goes along the stops, and the page with it', async ({ page }) => {
+  await open(page)
+  await goTo(page, 0.1)
+  await stopOf(page, 0).getByRole('link', { name: 'Ver caso' }).focus()
+  await expect(stopOf(page, 0)).toHaveAttribute('data-panel', 'ready')
+  await page.keyboard.press('Tab')
+  await expect(stopOf(page, 0).getByRole('link', { name: 'Demo' })).toBeFocused()
+  await page.keyboard.press('Tab')
+  await expect(stopOf(page, 1).getByRole('link', { name: 'Ver caso' })).toBeFocused()
+  await expect(stopOf(page, 1)).toHaveAttribute('data-panel', 'ready')
+  await expect(page.locator('[data-where]')).toHaveText('02 DataInsight AI')
 })
