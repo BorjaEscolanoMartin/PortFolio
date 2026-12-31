@@ -32,13 +32,14 @@ export interface WorkEffects {
   /** Pauses or resumes the constellation; the same state again does nothing. */
   setPaused(paused: boolean): void
   /** The page has written its texts in another language: what was measured from them is made again. */
-  refreshTexts(): void
+  refreshTexts(texts: WorkTexts): void
   destroy(): void
 }
 
 const techIds = new Map(stack.flatMap((area) => area.techs).map((tech) => [tech.name, tech.id]))
 
-export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions, texts: WorkTexts): WorkEffects {
+export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions, startTexts: WorkTexts): WorkEffects {
+  let texts = startTexts
   const constellationEl = root.querySelector<HTMLElement>('[data-constellation]')!
   const word = root.querySelector<HTMLElement>('[data-word]') ?? undefined
   const where = root.querySelector<HTMLElement>('[data-where]')
@@ -192,12 +193,17 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         cards?.pause()
       } else stars.resume()
     },
-    refreshTexts() {
+    refreshTexts(next) {
       if (destroyed) return
+      texts = next
       // The effect only draws its lines again when the size of its root changes, and a text can
       // move the stars without changing it.
       stars.destroy()
       stars = startStars()
+      if (selected !== null) stars.select(selected)
+      // Before the bar, which reads the names from them: a cover that is left would be taken for one.
+      coverTitles(windows.length > 0)
+      if (where) where.textContent = sayWhere(now)
     },
     destroy() {
       if (destroyed) return

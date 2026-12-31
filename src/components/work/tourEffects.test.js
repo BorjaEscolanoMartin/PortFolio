@@ -239,6 +239,46 @@ describe('startWorkEffects: the captures in flow', () => {
   });
 });
 
+describe('startWorkEffects: a change of language', () => {
+  const inEnglish = (root) => {
+    for (const [i, h3] of [...root.querySelectorAll('h3')].entries()) h3.querySelector('span').textContent = ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'][i];
+  };
+
+  it('writes the bar again, and goes on with the journey as it was', () => {
+    const { root, effects, where } = start();
+    tour.options.onPhase('next', 3);
+    const before = stars;
+    inEnglish(root);
+    effects.refreshTexts(ui.en.work);
+    expect(where()).toBe('Next: 05 Sales Dashboards');
+    expect(tour.destroy).not.toHaveBeenCalled();
+    expect(windows.every(({ live }) => live)).toBe(true);
+    // A new constellation, with the same selection.
+    expect(stars).not.toBe(before);
+    expect(stars.select.mock.calls).toEqual([['pets']]);
+    // And from then on.
+    tour.options.onPhase('after', null);
+    expect(where()).toBe('✓ Tour complete: explore the stack');
+  });
+
+  it('measures again the titles still covered, and leaves the seen ones alone', () => {
+    const { root, effects } = start();
+    root.querySelector('[data-tour-stop]').dataset.panel = 'shown';
+    tour.options.onStop(0, VALUES);
+    effects.refreshTexts(ui.en.work);
+    expect(titles.slice(1, 6).every(({ destroy }) => destroy.mock.calls.length === 1)).toBe(true);
+    expect(titles.slice(6).map(({ el }) => el)).toEqual([...root.querySelectorAll('h3')].slice(1));
+  });
+
+  it('selects nothing in the free scene, and covers no title in flow', () => {
+    mode = 'flow';
+    const { effects } = start();
+    effects.refreshTexts(ui.en.work);
+    expect(stars.select).not.toHaveBeenCalled();
+    expect(titles).toHaveLength(0);
+  });
+});
+
 describe('startWorkEffects: when the captures are prepared', () => {
   const prepared = () => windows.filter(({ prepare }) => prepare.mock.calls.length > 0).length;
 

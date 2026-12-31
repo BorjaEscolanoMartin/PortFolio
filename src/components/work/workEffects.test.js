@@ -45,7 +45,7 @@ describe('startWorkEffects', () => {
 
   it('brings the word in with the entry, also after a change of language', () => {
     const { root, effects } = start();
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(made).toHaveLength(2);
     for (const { options } of made) expect(options.background).toBe(root.querySelector('[data-word]'));
   });
@@ -70,7 +70,7 @@ describe('startWorkEffects', () => {
 
   it('makes the constellation again when the texts change, destroying the previous one first', () => {
     const { root, effects } = start();
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(made).toHaveLength(2);
     expect(made[0].destroy).toHaveBeenCalledTimes(1);
     expect(made[1].root).toBe(root.querySelector('[data-constellation]'));
@@ -80,7 +80,7 @@ describe('startWorkEffects', () => {
   it('keeps the pause when the texts change', () => {
     const { effects } = start();
     effects.setPaused(true);
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(made).toHaveLength(2);
     expect(made[1].pause).toHaveBeenCalledTimes(1);
   });
@@ -89,7 +89,7 @@ describe('startWorkEffects', () => {
     const { effects } = start();
     expect(made).toHaveLength(1);
     expect(hasEntry(made[0])).toBe(true);
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(hasEntry(made[1])).toBe(true);
 
     // The entry of the live one starts.
@@ -97,7 +97,7 @@ describe('startWorkEffects', () => {
     made[1].options.deps.onEnterVisible(made[1].root, played);
     viewport.enter();
     expect(played).toHaveBeenCalledTimes(1);
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(hasEntry(made[2])).toBe(false);
   });
 
@@ -107,7 +107,7 @@ describe('startWorkEffects', () => {
     expect(made).toHaveLength(1);
     expect(hasEntry(made[0])).toBe(false);
     viewport.inside = false;
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(hasEntry(made[1])).toBe(false);
   });
 
@@ -115,7 +115,7 @@ describe('startWorkEffects', () => {
     const { effects } = start();
     effects.setPaused(true);
     effects.setPaused(false);
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(made).toHaveLength(2);
     expect(hasEntry(made[1])).toBe(false);
   });
@@ -123,17 +123,17 @@ describe('startWorkEffects', () => {
   it('does not play the entry after starting paused, which had already ended it', () => {
     const { effects } = start({ paused: true });
     effects.setPaused(false);
-    effects.refreshTexts();
+    effects.refreshTexts({});
     expect(made).toHaveLength(2);
     expect(hasEntry(made[1])).toBe(false);
   });
 
   it('destroys the live constellation, and does nothing afterwards', () => {
     const { effects } = start();
-    effects.refreshTexts();
+    effects.refreshTexts({});
     effects.destroy();
     effects.destroy();
-    effects.refreshTexts();
+    effects.refreshTexts({});
     effects.setPaused(true);
     expect(made).toHaveLength(2);
     for (const instance of made) expect(instance.destroy).toHaveBeenCalledTimes(1);

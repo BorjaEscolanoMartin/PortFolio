@@ -380,3 +380,27 @@ test.describe('in flow, the captures', () => {
     await see()
   })
 })
+
+test('a change of language in the middle of the journey keeps the place, the window and the selection', async ({ page }) => {
+  await open(page)
+  await goTo(page, 2 + REST)
+  const stop = stopOf(page, 2)
+  await expect(stop.locator('[data-window]')).toHaveAttribute('data-state', 'open')
+  await expect(stop.locator('[data-code]')).toHaveAttribute('data-state', 'compiled')
+  const before = await scrollY(page)
+  const box = await stop.locator('[data-window]').boundingBox()
+  // The switch is in the header, out of sight: only the keyboard gets there, and without moving the page here.
+  await page.getByRole('button', { name: 'View in English' }).evaluate((el) => el.click())
+  await expect(page.locator('[data-where]')).toHaveText('03 RAG Chatbot')
+  await expect(stop.getByRole('heading', { name: 'RAG Chatbot' })).toBeInViewport()
+  await expect(stop).toHaveAttribute('data-panel', 'ready')
+  expect(Math.abs((await scrollY(page)) - before)).toBeLessThanOrEqual(2)
+  expect(await stop.locator('[data-window]').boundingBox()).toEqual(box)
+  await expect(page.locator('[data-constellation]')).toHaveAttribute('data-selection', 'project:chatbot-rag')
+  // The titles still covered are measured with their new texts: the next one is uncovered whole.
+  await goTo(page, 4 + REST)
+  const title = stopOf(page, 4).getByRole('heading', { name: 'Sales Dashboards' })
+  await expect(title).toBeInViewport()
+  await expect(stopOf(page, 4).locator('h3 [data-block-reveal-cover]')).toHaveCount(0)
+  await expect(page.locator('[data-where]')).toHaveText('05 Sales Dashboards')
+})

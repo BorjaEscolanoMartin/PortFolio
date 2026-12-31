@@ -41,7 +41,7 @@ export function useWorkEffects(rootRef, lang, texts) {
     textsRef.current = texts;
     if (langRef.current === lang) return;
     langRef.current = lang;
-    effectsRef.current?.refreshTexts();
+    effectsRef.current?.refreshTexts(texts);
   }, [lang, texts]);
 
   useEffect(() => {
