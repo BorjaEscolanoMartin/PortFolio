@@ -24,6 +24,13 @@ test.beforeEach(async ({ page }) => {
       if (document.documentElement?.hasAttribute(mark)) window.__heroMarkSeen = true
     }).observe(document, { attributes: true, subtree: true, attributeFilter: [mark] })
   }, MARK)
+  // And the covers of the name, which last less than a second.
+  await page.addInitScript(() => {
+    window.__heroCoversSeen = false
+    new MutationObserver(() => {
+      window.__heroCoversSeen ||= document.querySelector('[data-hero] [data-block-reveal-cover]') !== null
+    }).observe(document, { childList: true, subtree: true })
+  })
 })
 
 test.afterEach(() => {
@@ -39,7 +46,7 @@ const covers = (page) => hero(page).locator('[data-block-reveal-cover]')
 
 test('plays the entry and ends it: the mark goes, the name reveal runs, the trail canvas is there', async ({ page }) => {
   await page.goto(PAGE)
-  await expect(covers(page).first()).toBeAttached()
+  await page.waitForFunction(() => window.__heroCoversSeen)
   await expect(page.locator('html')).not.toHaveAttribute(MARK, /.*/, { timeout: 10_000 })
   await expect(covers(page)).toHaveCount(0, { timeout: 10_000 })
   expect(await markSeen(page)).toBe(true)
