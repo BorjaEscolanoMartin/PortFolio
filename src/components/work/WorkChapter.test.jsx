@@ -128,6 +128,6 @@ describe('WorkChapter: the constellation', () => {
   it('leaves to the effect the attributes that it writes', () => {
     const { container } = renderInLanguage(<WorkChapter />, 'es');
     expect(all(container, '[data-tech]')).toHaveLength(49);
-    expect(all(container, '[aria-pressed], [data-state], [data-selection], [style]')).toEqual([]);
+    expect(all(container, '[data-constellation] [aria-pressed], [data-state], [data-selection], [style]')).toEqual([]);
   });
 });

@@ -49,11 +49,12 @@ by the effect tests.
 - `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
   texts from `src/i18n/ui.jsx`.
 - `src/components/work/` adapts the `demos/scroll-tour/` demo, block by block (plan
-  `docs/plans/rediseno-trabajo.md`). `WorkChapter.jsx` and `Constellation.jsx` follow the markup
-  of its `index.html`, drawn from `src/data` in both languages. Differences: the project ids are
+  `docs/plans/rediseno-trabajo.md`). `WorkChapter.jsx`, `ChapterBar.jsx`, `Constellation.jsx`
+  and `ProjectStop.jsx` follow the markup of its `index.html`, drawn from `src/data` in both languages. Differences: the project ids are
   the slugs of `projects.ts` and the id of YOLO is `ultralytics`; the technologies of a project
   follow the order of `projects.ts`; the captures of the lab window have an `alt`, as they are links
-  with no other name; the captures load lazily.
+  with no other name; the captures load lazily; the panels have up to three buttons (case, demo and
+  code); the bar has the page's own pause.
 - `src/components/work/workEffects.ts` adapts the demo's `main.ts`. Differences: no URL parameters
   nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
   without repeating an entry already seen.
@@ -73,6 +74,7 @@ by the effect tests.
   accent; larger dots in the bar, and the four captures of the lab fill their cells.
   The word behind is in Ryver Sans Black, without its "_", centred and cut by the bottom edge, also
   out of the journey; both languages have the same letter size.
+  One after another, the chapter's bar is only seen while the keyboard is in it (plan U16).
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`
   (`PAUSE_ANIMATIONS_KEY`) and the `catch` comment is the Portfolio's; the Ryver Sans files keep

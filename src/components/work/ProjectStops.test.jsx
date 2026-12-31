@@ -1,0 +1,118 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { projects } from '../../data/projects';
+import { captureSizes, workStops } from '../../data/work';
+import { localize } from '../../i18n/localize';
+import { PauseAnimationsProvider } from '../../motion/PauseAnimationsContext';
+import { renderInLanguage } from '../../test-utils';
+import PauseAnimationsButton from '../PauseAnimationsButton';
+import WorkChapter from './WorkChapter';
+
+const text = (element) => element.textContent.replace(/\s+/g, ' ').trim();
+const project = (slug) => projects.find((one) => one.slug === slug);
+/** Name and address of each link. */
+const linksOf = (element) => within(element).queryAllByRole('link').map((link) => [text(link), link.getAttribute('href')]);
+
+const NAMES = {
+  es: ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'Laboratorio'],
+  en: ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'],
+};
+
+describe('WorkChapter: the stops', () => {
+  it.each(['es', 'en'])('shows one article per stop, in order, after the constellation, with its approved texts (%s)', (lang) => {
+    const { container } = renderInLanguage(<WorkChapter />, lang);
+    const stops = screen.getAllByRole('article');
+    expect(stops.map((stop) => text(within(stop).getByRole('heading', { level: 3 })))).toEqual(NAMES[lang]);
+    const constellation = container.querySelector('[data-constellation]');
+    for (const [i, stop] of stops.entries()) {
+      const { number, line, points, highlights } = workStops[i];
+      expect(stop).toHaveAccessibleName(NAMES[lang][i]);
+      expect(constellation.compareDocumentPosition(stop) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(within(stop).getByText(number)).toBeInTheDocument();
+      expect(within(stop).getByText(line[lang])).toBeInTheDocument();
+      expect(within(stop).getAllByRole('listitem').map(text)).toEqual(
+        points.map((point) => (point.name ? `${localize(point.name, lang)}: ${point.text[lang]}` : point.text[lang])),
+      );
+      expect(within(stop).getByText(highlights.join(' · '))).toBeInTheDocument();
+    }
+  });
+
+  it.each([
+    ['es', ['Ver caso', 'Demo', 'Código'], 'de'],
+    ['en', ['View case', 'Demo', 'Code'], 'for'],
+  ])('gives each project the buttons that it has, said with its name (%s)', (lang, [view, demo, code], of) => {
+    renderInLanguage(<WorkChapter />, lang);
+    const stops = screen.getAllByRole('article').slice(0, 5);
+    const kinds = [[view, demo], [view, demo, code], [view, demo, code], [view, code], [view, demo, code]];
+    for (const [i, stop] of stops.entries()) {
+      const { id } = workStops[i];
+      const { demoUrl, githubUrl } = project(id);
+      const href = { [view]: `#/proyectos/${id}`, [demo]: demoUrl, [code]: githubUrl };
+      expect(linksOf(stop)).toEqual(kinds[i].map((kind) => [`${kind} ${of} ${NAMES[lang][i]}`, href[kind]]));
+      // What leaves the site opens apart, as in the rest of the page.
+      for (const link of within(stop).getAllByRole('link')) {
+        const isCase = link.getAttribute('href').startsWith('#');
+        expect(link.getAttribute('target')).toBe(isCase ? null : '_blank');
+        expect(link.getAttribute('rel')).toBe(isCase ? null : 'noopener noreferrer');
+      }
+    }
+  });
+
+  it.each([
+    ['es', ['YOLO', 'Email Automation', 'Domótica', 'Iris']],
+    ['en', ['YOLO', 'Email Automation', 'Smart Home', 'Iris']],
+  ])('in the lab, each name opens its case and there are no buttons (%s)', (lang, names) => {
+    renderInLanguage(<WorkChapter />, lang);
+    const slugs = ['yolo', 'email-automation', 'domotica-llm', 'iris-ml'];
+    expect(linksOf(screen.getByRole('article', { name: NAMES[lang][5] }))).toEqual(names.map((name, i) => [name, `#/proyectos/${slugs[i]}`]));
+  });
+
+  it.each([
+    ['es', 'Captura del proyecto', ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'YOLO', 'Email Automation', 'Domótica', 'Iris ML']],
+    ['en', 'Screenshot of', ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'YOLO', 'Email Automation', 'Smart Home', 'Iris ML']],
+  ])('shows in each window its address and its captures, named and with their real size (%s)', (lang, alt, names) => {
+    renderInLanguage(<WorkChapter />, lang);
+    const stops = screen.getAllByRole('article');
+    for (const [i, stop] of stops.entries()) expect(within(stop).getByText(workStops[i].address)).toBeInTheDocument();
+    const images = stops.flatMap((stop) => within(stop).getAllByRole('img'));
+    expect(images.map((image) => image.alt)).toEqual(names.map((name) => `${alt} ${name}`));
+    const slugs = workStops.flatMap((stop) => stop.projects);
+    for (const [i, image] of images.entries()) {
+      expect(image.getAttribute('src')).toBe(project(slugs[i]).image);
+      expect({ width: Number(image.getAttribute('width')), height: Number(image.getAttribute('height')) }).toEqual(captureSizes[slugs[i]]);
+    }
+  });
+});
+
+describe('WorkChapter: the bar', () => {
+  afterEach(() => localStorage.clear());
+
+  it.each([
+    ['es', 'Saltar recorrido'],
+    ['en', 'Skip the tour'],
+  ])('skips the chapter, to the next section (%s)', (lang, name) => {
+    const { container } = renderInLanguage(<WorkChapter />, lang);
+    const skip = screen.getByRole('link', { name });
+    expect(skip).toHaveAttribute('href', '#sobre-mi');
+    // Before the 49 technologies, for the keyboard.
+    expect(skip.compareDocumentPosition(container.querySelector('[data-constellation]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('has the same pause as the header', async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <PauseAnimationsProvider>
+        <header><PauseAnimationsButton /></header>
+        <WorkChapter />
+      </PauseAnimationsProvider>,
+    );
+    const ofHeader = within(container.querySelector('header')).getByRole('button');
+    const ofChapter = within(container.querySelector('[data-work]')).getByRole('button', { name: 'Pausar animaciones' });
+    expect(ofChapter).toHaveAttribute('aria-pressed', 'false');
+    await user.click(ofChapter);
+    for (const button of [ofHeader, ofChapter]) expect(button).toHaveAttribute('aria-pressed', 'true');
+    await user.click(ofHeader);
+    for (const button of [ofHeader, ofChapter]) expect(button).toHaveAttribute('aria-pressed', 'false');
+  });
+});

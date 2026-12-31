@@ -31,6 +31,16 @@ async function open(page, lang = 'es') {
 /** One per technology of each project (src/data/projects.ts). */
 const RELATIONS = 67
 
+/** Waits until the page stops moving. */
+const still = (page) =>
+  page.evaluate(async () => {
+    const frame = () => new Promise((done) => requestAnimationFrame(done))
+    for (let last = NaN, same = 0; same < 10; last = scrollY) {
+      await frame()
+      same = scrollY === last ? same + 1 : 0
+    }
+  })
+
 const goToChapter = (page) =>
   page.evaluate(() => document.getElementById('proyectos').scrollIntoView({ behavior: 'instant' }))
 
@@ -118,6 +128,73 @@ for (const lang of ['es', 'en']) {
     })
   }
 }
+
+for (const lang of ['es', 'en']) {
+  for (const width of [390, 900]) {
+    test(`in flow the projects go one after another under the constellation, whole, at ${width} px (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await open(page, lang)
+      const stops = page.locator('[data-work] article')
+      await expect(stops).toHaveCount(6)
+      let end = await constellation(page).evaluate((el) => el.getBoundingClientRect().bottom + scrollY)
+      for (const stop of await stops.all()) {
+        await stop.scrollIntoViewIfNeeded()
+        const { top, bottom } = await stop.evaluate((el) => {
+          const box = el.getBoundingClientRect()
+          return { top: box.top + scrollY, bottom: box.bottom + scrollY }
+        })
+        expect(top).toBeGreaterThanOrEqual(end - 1)
+        end = bottom
+        for (const image of await stop.getByRole('img').all()) {
+          await expect.poll(() => image.evaluate((img) => img.complete && img.naturalWidth > 0)).toBe(true)
+          // Whole and with its shape; Pets, by its upper part.
+          const { shape, natural, isPets } = await image.evaluate((img) => ({
+            shape: img.clientWidth / img.clientHeight,
+            natural: img.naturalWidth / img.naturalHeight,
+            isPets: img.src.endsWith('Pets.webp'),
+          }))
+          expect(Math.abs(shape - (isPets ? 1.5 : natural))).toBeLessThan(0.02)
+        }
+        await expect(stop.locator('.window-address')).toBeVisible()
+        for (const link of await stop.locator('.panel-points a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(24)
+        // Tailwind's reset takes these away.
+        await expect(stop.getByRole('heading')).toHaveCSS('font-weight', '700')
+        await expect(stop.getByRole('list')).toHaveCSS('list-style-type', 'disc')
+        for (const link of await stop.locator('.panel-buttons a').all()) expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(36)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    })
+  }
+}
+
+test('in flow, the bar is only seen when the keyboard reaches it, over the chapter, and "Saltar recorrido" takes to the next section', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 800 })
+  await open(page)
+  const bar = page.locator('.chapter-bar')
+  const skip = page.getByRole('link', { name: 'Saltar recorrido' })
+  await expect(skip).toHaveCount(1)
+  const isSeen = () => bar.evaluate((el) => el.offsetHeight > 30 && getComputedStyle(el).clipPath === 'none')
+  expect(await isSeen()).toBe(false)
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  // The first stop of the keyboard in the chapter, before its 49 technologies.
+  await page.locator('#inicio a').last().focus()
+  await page.keyboard.press('Tab')
+  await expect(skip).toBeFocused()
+  expect(await isSeen()).toBe(true)
+  await expect(skip).toBeInViewport({ ratio: 1 })
+  expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
+  // Two more: its other button, and the first technology.
+  await page.keyboard.press('Tab')
+  await page.keyboard.press('Tab')
+  await expect(tech(page, 'react')).toBeFocused()
+  expect(await isSeen()).toBe(false)
+  await skip.focus()
+  // The browser moves the page to show the link; the journey's commit makes the jump not depend on it.
+  await still(page)
+  await page.keyboard.press('Enter')
+  await expect.poll(() => page.locator('#sobre-mi').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
+})
 
 test('on mobile, the first tap on a project selects it and says that another one opens it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

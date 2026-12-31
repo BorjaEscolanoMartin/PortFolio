@@ -91,7 +91,8 @@ describe('WorkChapter effects', () => {
 
   it('pauses and resumes them with the pause control, also before they load', async () => {
     renderChapter();
-    const button = screen.getByRole('button', { name: 'Pausar animaciones' });
+    // The one of the test's header or the chapter's own: both have the same state.
+    const [button] = screen.getAllByRole('button', { name: 'Pausar animaciones' });
     // Synchronous click, right after the first render: they have not loaded yet.
     fireEvent.click(button);
     expect(started).toHaveLength(0);

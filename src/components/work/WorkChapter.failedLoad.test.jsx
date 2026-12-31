@@ -15,7 +15,9 @@ describe('WorkChapter when its effects do not load', () => {
     await vi.waitFor(() => expect(requested).toHaveBeenCalled());
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(screen.getByRole('button', { name: 'React · 2' })).toBeVisible();
-    expect(screen.getAllByRole('link')).toHaveLength(9);
-    expect(container.querySelectorAll('[data-state], [aria-pressed], [style]')).toHaveLength(0);
+    expect(container.querySelectorAll('[data-constellation] a')).toHaveLength(9);
+    // Those, the 13 buttons of the projects, the 4 names of the lab and "Saltar recorrido".
+    expect(screen.getAllByRole('link')).toHaveLength(27);
+    expect(container.querySelectorAll('[data-state], [data-constellation] [aria-pressed], [style]')).toHaveLength(0);
   });
 });

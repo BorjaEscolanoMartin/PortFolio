@@ -1,7 +1,10 @@
 // src/components/work/WorkChapter.jsx
 import { useRef } from 'react';
 import { useLanguage } from '../../i18n/useLanguage';
+import { workStops } from '../../data/work';
+import ChapterBar from './ChapterBar';
 import Constellation from './Constellation';
+import ProjectStop from './ProjectStop';
 import { useWorkEffects } from './useWorkEffects';
 import './work.css';
 
@@ -18,12 +21,16 @@ export default function WorkChapter() {
       <h2 id={HEADING_ID} className="sr-only">
         {t.work.title}
       </h2>
+      <ChapterBar />
       <div className="scene">
         <p className="word" data-word aria-hidden="true">
           {t.work.word}
         </p>
         <Constellation labelledBy={HEADING_ID} />
       </div>
+      {workStops.map((stop) => (
+        <ProjectStop key={stop.id} stop={stop} />
+      ))}
     </div>
   );
 }
