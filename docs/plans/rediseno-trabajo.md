@@ -378,3 +378,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - Con enlace directo no se usa `goTo`, sino un salto directo al reposo de la parada: el salto largo del efecto no se puede cortar, y quien pulsaba «Contacto» mientras tanto acababa en el proyecto (hallazgo del revisor).
   - Con el botón adelante, el foco vuelve al último enlace que abrió ese caso, y no siempre al «Ver caso». Si ese enlace no puede recibirlo, como una miniatura durante el recorrido, va al «Ver caso». Si era el de un panel y la página está ya en otro sitio, al cerrar va a esa parada: el foco siempre está a la vista.
   - Una recarga con un caso abierto desde la constelación deja la página en la parada de ese proyecto.
+- L44 (2027-01-01). Commit 16: las tarjetas dejan de montarse. Cambia `Home.test.jsx`, como estaba previsto. `Projects.jsx`, su test y sus textos siguen en el repo hasta que el usuario decida (punto 8).

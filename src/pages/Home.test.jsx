@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { render } from '@testing-library/react'
 import Home from './Home'
+import { projects } from '../data/projects'
 
 describe('Home', () => {
   it('el fondo de "Sobre mí" en adelante es un SVG vectorial que se repite en vertical', () => {
@@ -28,10 +29,13 @@ describe('Home', () => {
     expect(container.querySelector('#proyectos [data-constellation]')).not.toBeNull()
   })
 
-  it('keeps the project cards, without the anchor, until the chapter opens the cases', () => {
+  it('has every project in the work chapter, and nowhere else', () => {
     const { container } = render(<Home />)
-    const card = [...container.querySelectorAll('h3')].find((title) => title.textContent === 'Chatbot RAG con LangChain')
-    expect(card).toBeDefined()
-    expect(card.closest('#proyectos')).toBeNull()
+    const images = projects.map(({ image }) => [...container.querySelectorAll(`img[src="${image}"]`)])
+    images.forEach((ofProject, i) => {
+      expect(ofProject.length, projects[i].slug).toBeGreaterThan(0)
+      ofProject.forEach((image) => expect(image.closest('#proyectos'), projects[i].slug).not.toBeNull())
+    })
+    expect(container.querySelectorAll('a[href^="#/proyectos/"]').length).toBeGreaterThanOrEqual(projects.length)
   })
 })

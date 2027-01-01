@@ -4,7 +4,6 @@ import WorkChapter from "../components/work/WorkChapter";
 import About from "../components/About";
 import Skills from "../components/Skills";
 import Experience from "../components/Experience";
-import Projects from "../components/Projects";
 import Contact from "../components/Contact";
 
 export default function Home() {
@@ -43,7 +42,7 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Contenedor con fondo unificado para About y Projects */}
+      {/* Contenedor con fondo unificado de About a Contacto */}
       <div 
         className="relative"
         style={{
@@ -76,9 +75,6 @@ export default function Home() {
           <Experience />
         </section>
 
-        {/* The cards stay until the work chapter opens the cases; the anchor is the chapter's. */}
-        <Projects />
-        
         <section id="contacto">
           <Contact />
         </section>
