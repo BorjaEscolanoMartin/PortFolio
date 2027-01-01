@@ -1083,7 +1083,7 @@
   .work .window-label {
     gap: 8px;
     padding: 8px 0 0;
-    font-size: clamp(12px, calc(var(--free) * 0.018), 17px);
+    font-size: clamp(12px, min(calc(var(--free) * 0.018), 1.17vw), 17px);
     line-height: 1.3;
   }
 }

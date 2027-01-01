@@ -212,6 +212,36 @@ for (const lang of ['es', 'en']) {
   })
 }
 
+for (const lang of ['es', 'en']) {
+  for (const [width, height] of [[1024, 1366], [1100, 1400], [1200, 1600]]) {
+    test(`on a narrow and tall window each name fits under its own, with its check too, at ${width}×${height} (${lang})`, async ({ page }) => {
+      await open(page, { width, height, lang })
+      const labels = await page.locator('.windows > li').evaluateAll((items) => items.map((item) => {
+        // As the journey leaves it once it has passed.
+        item.toggleAttribute('data-passed', true)
+        const [frame, label, name, check] = ['.window', '.window-label', '.window-name', '.window-check'].map((one) => item.querySelector(one))
+        const text = document.createRange()
+        text.selectNodeContents(name)
+        const right = Math.max(text.getBoundingClientRect().right, check.getBoundingClientRect().right)
+        return {
+          room: frame.getBoundingClientRect().right - right,
+          check: getComputedStyle(check).visibility,
+          lines: new Set([...text.getClientRects()].map(({ top }) => Math.round(top))).size,
+          letter: Number.parseFloat(getComputedStyle(label).fontSize),
+        }
+      }))
+      expect(labels).toHaveLength(6)
+      for (const [i, { room, check, lines, letter }] of labels.entries()) {
+        expect(room, `${i}`).toBeGreaterThanOrEqual(-0.1)
+        expect(check).toBe('visible')
+        // Only the dashboards, the longest one, take two, as on a small window.
+        expect(lines, `${i}`).toBeLessThanOrEqual(i === 4 ? 2 : 1)
+        expect(letter).toBeCloseTo(Math.max(12, width * 0.0117), 1)
+      }
+    })
+  }
+}
+
 // On a wide and low window the columns are as narrow as on a small one.
 for (const lang of ['es', 'en']) {
   for (const [width, height] of [[1280, 500], [1093, 520], [1280, 600], [1920, 600], [1440, 649]]) {
