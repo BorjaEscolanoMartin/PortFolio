@@ -16,7 +16,7 @@ export default function ChapterBar() {
 
   return (
     <div className="chapter-bar" data-bar data-paused={paused ? '' : undefined}>
-      <a href="#inicio" className="bar-home" aria-label={t.work.home}>
+      <a href="#inicio" className="bar-home" data-tour-leave aria-label={t.work.home}>
         <BrandMark size={28} />
       </a>
       {/* Not a live region: it would never stop talking. */}
@@ -41,7 +41,7 @@ export default function ChapterBar() {
           Stack
         </button>
         {/* Provisional: its chapter does not exist yet (plan U21). */}
-        <a href="#experiencia">
+        <a href="#experiencia" data-tour-leave>
           {t.nav.background}
           <svg viewBox="0 0 10 12" aria-hidden="true" focusable="false">
             <path d="M5 1v9M1.5 6.5L5 10l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.7" />

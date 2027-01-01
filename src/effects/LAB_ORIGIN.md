@@ -69,7 +69,8 @@ by the effect tests.
   compiled are kept in a `WeakSet`.
 - `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
   window and its captures are made apart. `tourRoom.js` (the room of the journey until its effect
-  arrives) and `pageMoves.js` (links that cross the chapter go at once) are the Portfolio's own.
+  arrives) and `pageMoves.js` (links that cross the chapter go at once; in the journey, the
+  effect follows the ones of the chapter's bar, which have `data-tour-leave`) are the Portfolio's own.
 - `src/components/work/caseView.ts` adapts `demos/flip-window/case-view.ts`, and `scrollLock.ts` is
   `demos/flip-window/scroll-lock.ts` with another path. Differences: the URL opens and closes the case
   (`useCaseRoute.js`), so Escape, the focus and the scroll of the page are in `CaseDialog.jsx`, which also

@@ -54,6 +54,13 @@ describe('ChapterBar', () => {
     expect(container.querySelector('.rail')).toBeNull();
   });
 
+  it('marks its links out of the chapter, for the journey to follow them', () => {
+    const { container } = renderInLanguage(<WorkChapter />, 'es');
+    const links = [...container.querySelectorAll('.chapter-bar a')];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual(['#inicio', '#experiencia']);
+    for (const link of links) expect(link).toHaveAttribute('data-tour-leave');
+  });
+
   it('never says "parada" nor "stop" in its texts', () => {
     for (const lang of ['es', 'en']) {
       const { container, unmount } = renderInLanguage(<WorkChapter />, lang);

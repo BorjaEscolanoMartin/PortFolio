@@ -228,3 +228,46 @@ test('a link outside, pressed while the page is being moved, leaves the page mov
   await page.waitForTimeout(1500)
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
 })
+
+// The chapter's own links out of it: in the journey the effect follows them, and pageMoves.js keeps out.
+const LEAVING = [
+  ['Trayectoria', 'experiencia', 2],
+  ['BEM_DEV, volver al inicio', 'inicio', 2],
+]
+for (const [name, id, stop] of LEAVING) {
+  test(`"${name}" closes the project first, and then the page goes to its destination little by little`, async ({ page }) => {
+    await open(page)
+    await goTo(page, stop + REST)
+    await record(page)
+    await chapter(page).getByRole('link', { name }).click()
+    await expect.poll(() => topOf(page, id), CHANGE).toBeLessThanOrEqual(1)
+    await expect(page).toHaveURL(new RegExp(`#${id}$`))
+    const frames = await recorded(page)
+    const [start, end] = [frames[0].y, await scrollY(page)]
+    const moved = frames.findIndex(({ y }) => Math.abs(y - start) > 2)
+    // Nobody has taken the page away with the project still open: it was open, and then it closed.
+    expect(frames[0].out).toEqual([stop])
+    expect(frames[moved].at).toBeGreaterThan(900)
+    expect([...new Set(frames.slice(moved).flatMap(({ out }) => out))]).toEqual([])
+    // Once to the end of the journey, out of sight; from there, with many places on the way and never back.
+    const places = placesOf(frames).slice(1)
+    expect(places.length).toBeGreaterThan(8)
+    const way = Math.sign(end - start)
+    expect(places.every((y, i) => i === 0 || (y - places[i - 1]) * way > 0)).toBe(true)
+    expect(Math.max(...frames.map(({ veil }) => veil))).toBe(0)
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+  })
+}
+
+test('a link outside, pressed on the way out of the chapter, goes at once to its own section', async ({ page }) => {
+  await open(page)
+  await goTo(page, -0.2)
+  await chapter(page).getByRole('link', { name: 'BEM_DEV' }).click()
+  await page.waitForTimeout(400)
+  await page.locator('header a[href="#contacto"]').first().evaluate((el) => el.click())
+  await expect.poll(() => topOf(page, 'contacto')).toBeLessThanOrEqual(1)
+  await page.waitForTimeout(1500)
+  expect(await topOf(page, 'contacto')).toBeLessThanOrEqual(1)
+  await expect(page).toHaveURL(/#contacto$/)
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+})

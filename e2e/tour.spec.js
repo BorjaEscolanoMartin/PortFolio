@@ -297,12 +297,10 @@ const CROSSING = [
   ['the header', (page) => page.locator('header').getByRole('link', { name: 'Trayectoria' }), 'experiencia'],
   ['the header', (page) => page.locator('header').getByRole('link', { name: 'Contacto' }), 'contacto'],
   ['the hero', (page) => page.locator('#inicio a[href="#contacto"]'), 'contacto'],
-  ['the chapter', (page) => chapter(page).getByRole('link', { name: 'Trayectoria' }), 'experiencia'],
 ]
 for (const [from, link, id] of CROSSING) {
   test(`the link of ${from} to #${id} goes there at once, without passing over the stops`, async ({ page }) => {
     await open(page)
-    if (from === 'the chapter') await goTo(page, 0.1)
     await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
     await expect(link(page)).toHaveCount(1)
     // What the test itself moves, to press the link, is not part of the jump.
@@ -327,6 +325,26 @@ for (const [from, link, id] of CROSSING) {
     await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
   })
 }
+
+test('the link of the chapter to #experiencia, with nothing to close, goes there little by little, without passing over the stops', async ({ page }) => {
+  await open(page)
+  await goTo(page, 0.1)
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+  const link = chapter(page).getByRole('link', { name: 'Trayectoria' })
+  await expect(link).toHaveCount(1)
+  await recordJump(page)
+  // Where the scene is no longer pinned.
+  const end = await chapter(page).evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY - innerHeight)
+  await link.click()
+  await expect.poll(() => page.locator('#experiencia').evaluate((el) => Math.abs(el.getBoundingClientRect().top))).toBeLessThanOrEqual(1)
+  const places = await page.evaluate(() => window.places)
+  expect(new Set(places).size).toBeGreaterThan(3)
+  expect(places).toEqual([...places].sort((a, b) => a - b))
+  // From the first one on, after the last stop.
+  expect(places[0]).toBeGreaterThanOrEqual(Math.floor(end) - 1)
+  expect(new URL(page.url()).hash).toBe('#experiencia')
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+})
 
 test('the captures wait to be prepared until the page moves', async ({ page }) => {
   await open(page)
