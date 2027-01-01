@@ -1009,7 +1009,8 @@
   .work .constellation {
     /* Never under 24 px: it is the smallest target for a pointer. */
     --row: clamp(24px, calc(var(--free) * 0.033), 34px);
-    --name-size: clamp(12px, calc(var(--free) * 0.0165), 16px);
+    /* With the width too: on a narrow and tall window the names would reach the next column. */
+    --name-size: clamp(12px, min(calc(var(--free) * 0.0165), 1.17vw), 16px);
     justify-content: center;
     gap: clamp(14px, calc(var(--free) * 0.05), 52px);
     min-height: var(--free);

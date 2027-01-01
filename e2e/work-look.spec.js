@@ -194,6 +194,24 @@ for (const [width, height] of SIZES) {
   })
 }
 
+// On a narrow and tall window, as an iPad Pro upright, the letter does not grow with the height alone.
+for (const lang of ['es', 'en']) {
+  test(`no column reaches the next one at 1024×1366, nor during a selection (${lang})`, async ({ page }) => {
+    await open(page, { width: 1024, height: 1366, lang })
+    expect(await px(tech(page, 'vite').locator('.star-name'), 'font-size')).toBeCloseTo(12, 1)
+    // The names under the windows, which have a letter of their own, are not part of this.
+    const columns = async () => (await crowded(page)).filter((one) => !one.endsWith('does not fit under its window'))
+    expect(await columns()).toEqual([])
+    const rest = await places(page)
+    for (const id of ['cloudflare-workers', 'python', 'docker', 'power-query']) {
+      await tech(page, id).click()
+      await expect(stars(page)).toHaveAttribute('data-selection', `tech:${id}`)
+      expect(await columns(), id).toEqual([])
+      expect(await places(page), id).toEqual(rest)
+    }
+  })
+}
+
 // On a wide and low window the columns are as narrow as on a small one.
 for (const lang of ['es', 'en']) {
   for (const [width, height] of [[1280, 500], [1093, 520], [1280, 600], [1920, 600], [1440, 649]]) {
