@@ -140,6 +140,53 @@ describe('useCaseRoute', () => {
     expect(result.current.slug).toBeNull();
   });
 
+  // Two entries can have the same address: what counts is which one the case was opened from.
+  it('knows whether the page has gone somewhere else, or back to where the case was opened', async () => {
+    const { result } = renderHook(() => useCaseRoute());
+    const hasLeft = () => result.current.hasLeftRef.current;
+    await follow('#contacto');
+    await follow('#/proyectos/yolo');
+    await goBack();
+    expect([hash(), hasLeft()]).toEqual(['#contacto', false]);
+    await follow('#/proyectos/yolo');
+    await follow('#contacto');
+    expect([hash(), hasLeft()]).toEqual(['#contacto', true]);
+    // To the case again, with nowhere gone yet, and out of it by its own button.
+    await goBack();
+    expect([result.current.slug, hasLeft()]).toEqual(['yolo', false]);
+    act(() => result.current.close());
+    await waitFor(() => expect(result.current.slug).toBeNull());
+    expect([hash(), hasLeft()]).toEqual(['#contacto', false]);
+  });
+
+  it('knows the page where a case was opened also after a link to the address that is already there', async () => {
+    const { result } = renderHook(() => useCaseRoute());
+    await follow('#contacto');
+    // What the browser does with such a link: another entry in the place of that one, and not every one says so.
+    window.history.replaceState(null, '');
+    const link = document.body.appendChild(document.createElement('a'));
+    link.href = '#/proyectos/yolo';
+    await act(async () => {
+      const changed = new Promise((done) => window.addEventListener('hashchange', done, { once: true }));
+      link.click();
+      await changed;
+    });
+    link.remove();
+    expect(result.current.slug).toBe('yolo');
+    await goBack();
+    expect([hash(), result.current.hasLeftRef.current]).toEqual(['#contacto', false]);
+  });
+
+  it('a case opened by its address is left for a section, and not when it is closed', async () => {
+    window.history.replaceState(null, '', `${START}#/proyectos/yolo`);
+    const { result } = renderHook(() => useCaseRoute());
+    await follow('#contacto');
+    expect(result.current.hasLeftRef.current).toBe(true);
+    await goBack();
+    act(() => result.current.close());
+    expect(result.current.hasLeftRef.current).toBe(false);
+  });
+
   it('asked to close with no case open, it does nothing', async () => {
     const { result } = renderHook(() => useCaseRoute());
     act(() => result.current.close());

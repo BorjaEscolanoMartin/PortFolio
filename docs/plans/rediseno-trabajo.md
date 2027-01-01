@@ -303,7 +303,6 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 ### Pendientes
 
 - «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
-- Salir de un caso abierto a otra sección acaba en el Laboratorio (L55). Sin arreglar: lo decide el usuario. Con ello, corregir `e2e/case.spec.js`, «whoever leaves a case's address while the page is being taken to its project», que pulsa con el caso ya abierto.
 
 ## 9. Riesgos
 
@@ -405,3 +404,9 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - Por el tope de L53, la letra de los nombres baja también a 1024 × 768, 1280 × 1000 y 1366 × 1024 (de 0,5 a 1,7 px) y a 860 × 1200 (de 17 a 12 px), donde caben mejor.
 - L55 (2027-01-01). Repetido 120 veces, con 12 procesos, el test intermitente de «Contacto» sobre el efecto nuevo: 13 fallos, siempre a 4644 px. El revisor lo repitió igual: 11 de 120 con el efecto nuevo y 11 de 120 en `66ad317`. Causa encontrada: en las 120 repeticiones de otra pasada el caso ya estaba abierto al pulsar, y no la página de camino a su proyecto, como dice su nombre. Al cerrarse, el caso devuelve el foco a su enlace del panel, y el recorrido lleva la página adonde está el foco. Con el caso recién abierto, el salto a «Contacto» aún insiste y gana; pulsando 300 ms después o más, acaba siempre en el Laboratorio (18 de 18). No es del efecto nuevo ni de un enlace concreto: pasa igual en `66ad317` al escribir otra dirección en el navegador.
 - L56 (2027-01-01). `data-tour-leave` en el isotipo y en «Trayectoria»: en el recorrido los lleva el efecto, que cierra el proyecto abierto y mueve la página en 900 ms; `pageMoves.js` no actúa, porque el clic ya le llega atendido. En `flow` siguen saltando al momento. Diff de `tour.spec.js` aprobado: el caso de «Trayectoria» desde el capítulo deja de exigir el salto al momento y pasa a un test propio, sin nada que cerrar. Tests nuevos: los dos enlaces con un proyecto abierto, y un enlace de la cabecera pulsado a mitad de la salida.
+- L57 (2027-01-01). Salir de un caso abierto hacia otra sección (L55), arreglado: el caso ya no devuelve el foco a su enlace y la página se queda en la sección.
+  - **Cuándo es una salida:** no lo dice la dirección, porque dos entradas del historial pueden tener la misma. Cada entrada de la página lleva un nombre propio, y la del caso, el de la entrada desde la que se abrió. Volver a esa es un cierre normal: la página no se mueve y el foco vuelve al enlace, también si la dirección es `#contacto`. Cualquier otra es una salida.
+  - **`dialog.close()`:** devuelve el foco por su cuenta a lo que lo tenía. En una salida se cierra con `body` en `inert` ese instante, y el navegador no puede dárselo a nada.
+  - **Tabulador:** sigue desde el destino, como con un enlace normal. En Chromium, hacia una sección ya lo hace el navegador; al salir hacia la dirección de otro proyecto, que no es la de ningún elemento, no. Por eso el destino recibe el foco y lo suelta, sin mover la página.
+  - **Hallazgo del revisor:** al reabrir un caso seguía apuntada la salida anterior, y si lo cerraba el propio navegador el foco se perdía. Corregido, con su test.
+  - **Tests:** salir escribiendo otra dirección, con el caso abierto desde su enlace o por su dirección; con el botón adelante; hacia otro proyecto; sin la animación; y el cierre normal con la dirección de una sección, con Escape, «Volver» y atrás. El test intermitente de «Contacto» pulsa ahora en el primer fotograma en que la página va a su proyecto, y comprueba que el caso está aún cerrado.

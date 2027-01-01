@@ -2,13 +2,18 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { caseOf, PREFIX } from './stopLinks';
 
-/** In the history entry of a case, whether the page is the entry before it: then, closing is going back. */
+/** In each history entry of the page with no case, its own name: two of them can have the same address. */
+const PAGE = 'portfolioPage';
+/** In the one of a case, the name of the entry before it, which is the page: then, closing is going back. False without it. */
 const FROM_PAGE = 'portfolioCaseFromPage';
-function markEntry(isFromPage) {
+/** An entry that comes back (back, forward or a reload) already has what was written in it. */
+function markEntry(key, value) {
   const { state } = window.history;
-  // An entry that comes back (back, forward or a reload) already has it.
-  if (state?.[FROM_PAGE] === undefined) window.history.replaceState({ ...state, [FROM_PAGE]: isFromPage }, '');
+  if (state?.[key] !== undefined) return state[key];
+  window.history.replaceState({ ...state, [key]: value }, '');
+  return value;
 }
+const markPage = () => markEntry(PAGE, `${Date.now()}-${Math.random()}`);
 
 /** The case that the URL has open. The URL is the rule: closing changes it, and the case closes as a consequence. */
 export function useCaseRoute() {
@@ -19,6 +24,11 @@ export function useCaseRoute() {
   const lastRef = useRef(null);
   /** The link of the page that last opened each case: the forward button opens it again with no click. */
   const openersRef = useRef(new Map());
+  /** The entry of the page that it was last in, and the one that the case comes from. */
+  const pageRef = useRef(null);
+  const originRef = useRef(null);
+  /** Whether the case closes because the page has gone somewhere else, and not back to where it was opened. */
+  const hasLeftRef = useRef(false);
 
   useEffect(() => {
     /** The page's own entry must not give it back a place that is no longer right on closing (plan 4.5). */
@@ -27,14 +37,23 @@ export function useCaseRoute() {
       const link = event.target instanceof Element ? event.target.closest(`a[href^="${PREFIX}"]`) : null;
       if (!link || caseOf(link.hash) === null) return;
       openersRef.current.set(caseOf(link.hash), link);
+      // A link to the address that is already there leaves the entry without its name.
+      if (caseOf(window.location.hash) === null) pageRef.current = markPage();
       window.history.scrollRestoration = 'manual';
     }
     lastRef.current = caseOf(window.location.hash);
-    if (lastRef.current !== null) markEntry(false);
+    if (lastRef.current === null) pageRef.current = markPage();
+    else originRef.current = markEntry(FROM_PAGE, false);
     function follow() {
       isLeaving.current = false;
       const next = caseOf(window.location.hash);
-      if (next !== null) markEntry(lastRef.current === null);
+      if (next === null) {
+        pageRef.current = markPage();
+        hasLeftRef.current = pageRef.current !== originRef.current;
+      } else {
+        originRef.current = markEntry(FROM_PAGE, lastRef.current === null && pageRef.current);
+        hasLeftRef.current = false;
+      }
       lastRef.current = next;
       setSlug(next);
     }
@@ -66,9 +85,11 @@ export function useCaseRoute() {
     }
     // Opened by its address: there is no page to go back to. It does not fire `hashchange`.
     window.history.replaceState(state, '', '#proyectos');
+    pageRef.current = markPage();
+    hasLeftRef.current = false;
     lastRef.current = null;
     setSlug(null);
   }, []);
 
-  return { slug, close, openersRef };
+  return { slug, close, openersRef, hasLeftRef };
 }

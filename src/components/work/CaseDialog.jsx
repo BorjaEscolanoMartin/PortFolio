@@ -6,6 +6,7 @@ import { localize } from '../../i18n/localize';
 import { useLanguage } from '../../i18n/useLanguage';
 import { panelLinkOf, stopIndexOf, windowOf } from './caseWindow';
 import { lockScroll } from './scrollLock';
+import { stopOfHash } from './stopLinks';
 import { useCaseRoute } from './useCaseRoute';
 import './case.css';
 
@@ -20,6 +21,28 @@ function keepInSight(link) {
   if (link.closest('[data-mode="tour"]')) return;
   const { top, bottom } = link.getBoundingClientRect();
   if (bottom <= 0 || top >= window.innerHeight) link.scrollIntoView({ behavior: 'instant', block: 'center' });
+}
+
+/** Closes the dialog without the browser giving the focus back, which cannot go to what is inert. */
+function closeWithoutFocus(dialog) {
+  document.body.toggleAttribute('inert', true);
+  dialog.close();
+  document.body.toggleAttribute('inert', false);
+}
+
+/**
+ * The tab key goes on from where the address says: the last place that had the focus. Chromium does it on its
+ * own for a section, but not for the address of a project, which is of no element.
+ */
+function startFromAddress() {
+  const { hash } = window.location;
+  const target = document.querySelectorAll('[data-tour-stop]')[stopOfHash(hash)] ?? document.getElementById(hash.slice(1));
+  if (!target) return;
+  const isOwn = target.hasAttribute('tabindex');
+  if (!isOwn) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+  target.blur();
+  if (!isOwn) target.removeAttribute('tabindex');
 }
 
 function CaseContent({ slug, onBack }) {
@@ -81,7 +104,7 @@ function CaseContent({ slug, onBack }) {
  * `showStop` takes the page to a stop, unless its signal is aborted before, and tells when it is there.
  */
 export default function CaseDialog({ showStop }) {
-  const { slug, close, openersRef } = useCaseRoute();
+  const { slug, close, openersRef, hasLeftRef } = useCaseRoute();
   // What is in it stays until it has gone back to its window.
   const [shown, setShown] = useState(slug);
   const [seen, setSeen] = useState(slug);
@@ -100,6 +123,7 @@ export default function CaseDialog({ showStop }) {
   const loadRef = useRef(null);
   const unlockRef = useRef(null);
   const lastRef = useRef(slug);
+  const finishRef = useRef(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -109,12 +133,22 @@ export default function CaseDialog({ showStop }) {
     /** What opened the case, if it is still in the page. */
     const openerOf = (ofSlug) => (openers.get(ofSlug)?.isConnected ? openers.get(ofSlug) : null);
 
-    /** The end of any way out: the page is left as it was. */
+    /** The end of any way out: the page is left as it was, or where it has gone meanwhile. */
     function finish() {
-      if (dialog.open) dialog.close();
+      const hasLeft = hasLeftRef.current;
+      if (dialog.open) {
+        if (hasLeft) closeWithoutFocus(dialog);
+        else dialog.close();
+      }
       if (!unlockRef.current) return;
       unlockRef.current();
       unlockRef.current = null;
+      if (hasLeft) {
+        // The focus would take the journey, and the page with it, back to the project.
+        startFromAddress();
+        setShown(null);
+        return;
+      }
       // The browser gives the focus back to what had it, which is not always what opened the case.
       // A capture cannot take it while its window is not there, with the journey at another stop: its name can.
       for (const link of [openerOf(lastRef.current), panelLinkOf(lastRef.current)]) {
@@ -125,6 +159,7 @@ export default function CaseDialog({ showStop }) {
       }
       setShown(null);
     }
+    finishRef.current = finish;
 
     loadRef.current = import('./caseView').then(
       ({ caseView }) => {
@@ -179,7 +214,7 @@ export default function CaseDialog({ showStop }) {
       unlockRef.current?.();
       unlockRef.current = null;
     };
-  }, [close, openersRef]);
+  }, [close, openersRef, hasLeftRef]);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -187,8 +222,7 @@ export default function CaseDialog({ showStop }) {
       isDirectRef.current = false;
       if (!unlockRef.current) return undefined;
       if (viewRef.current) viewRef.current.close();
-      // Its own `close` event leaves the page as it was.
-      else dialog.close();
+      else finishRef.current();
       return undefined;
     }
 

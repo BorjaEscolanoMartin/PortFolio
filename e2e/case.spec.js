@@ -227,13 +227,23 @@ for (const when of ['before the effects arrive', 'just after loading', 'while th
         await route.continue()
       })
     }
+    const isOnItsWay = when === 'while the page is being taken to its project'
+    if (isOnItsWay) {
+      // From the page itself, in the first frame that it has moved: the case opens a moment later.
+      await page.addInitScript(() => {
+        requestAnimationFrame(function look() {
+          if (window.scrollY === 0) return void requestAnimationFrame(look)
+          window.pressed = { y: window.scrollY, isCaseOpen: document.querySelector('dialog').open }
+          document.querySelector('header a[href="#contacto"]').click()
+        })
+      })
+    }
     await page.setViewportSize(TOUR)
     await page.goto('about:blank')
     await page.goto(`${START}#/proyectos/yolo`)
-    if (when === 'while the page is being taken to its project') {
-      await page.waitForFunction(() => document.querySelector('[data-tech="react"]').hasAttribute('aria-pressed'), null, { polling: 'raf' })
-    }
-    await page.locator('header a[href="#contacto"]').first().evaluate((link) => link.click())
+    if (isOnItsWay) {
+      await expect.poll(() => page.evaluate(() => window.pressed), { timeout: 10_000 }).toEqual({ y: expect.any(Number), isCaseOpen: false })
+    } else await page.locator('header a[href="#contacto"]').first().evaluate((link) => link.click())
     const top = () => page.locator('#contacto').evaluate((el) => Math.round(el.getBoundingClientRect().top))
     if (when === 'before the effects arrive') {
       await expect.poll(top).toBe(0)
@@ -243,6 +253,124 @@ for (const when of ['before the effects arrive', 'just after loading', 'while th
     await page.waitForTimeout(1500)
     expect(Math.abs(await top())).toBeLessThanOrEqual(2)
     await expect(dialog(page)).toHaveCount(0)
+  })
+}
+
+/** In the page, at its place in the journey or in any other one, as by hand. */
+const placeOf = (page, id) => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
+/** As whoever writes another address in the bar of the browser, or follows one from out of the page. */
+const writeAddress = (page, hash) => page.goto(START + hash)
+
+/** The page stays at a section, and the keyboard goes on from there. */
+async function isLeftAt(page, id) {
+  await expect(dialog(page)).toHaveCount(0)
+  await expect.poll(() => placeOf(page, id)).toBeLessThanOrEqual(2)
+  // The journey would take it to the focus a moment later.
+  await page.waitForTimeout(1000)
+  expect(await placeOf(page, id)).toBeLessThanOrEqual(2)
+  expect(await address(page)).toBe(`?lang=es#${id}`)
+  await expect(page.locator('html')).not.toHaveAttribute('style', /overflow/)
+  await page.keyboard.press('Tab')
+  // As with an ordinary link: to the first thing from the section on that can have the focus.
+  expect(await page.locator(`#${id}`).evaluate((section) => {
+    const next = [...document.querySelectorAll('a[href], button')].find((el) => el.checkVisibility() && section.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING)
+    return document.activeElement === next
+  })).toBe(true)
+  await expect(page.locator('[inert]')).toHaveCount(0)
+  await expect(page.locator(`#${id}`)).not.toHaveAttribute('tabindex')
+}
+
+for (const [how, hash] of [['from its link', ''], ['by its address', '#/proyectos/yolo']]) {
+  for (const id of ['contacto', 'experiencia']) {
+    test(`with a case open ${how}, the address of ${id} leaves the page there, and the keyboard too`, async ({ page }) => {
+      await open(page, { hash })
+      if (!hash) {
+        await goTo(page, LAB)
+        await viewCase(page).click()
+      }
+      await isOpen(page, YOLO)
+      await writeAddress(page, `#${id}`)
+      await isLeftAt(page, id)
+    })
+  }
+}
+
+test('with a case open, the forward button to a section leaves the page there, and the keyboard too', async ({ page }) => {
+  await open(page)
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
+  await writeAddress(page, '#contacto')
+  await expect(dialog(page)).toHaveCount(0)
+  await expect.poll(() => placeOf(page, 'contacto')).toBeLessThanOrEqual(2)
+  await page.goBack()
+  await isOpen(page, YOLO)
+  await page.goForward()
+  await isLeftAt(page, 'contacto')
+})
+
+test('with a case open, the address of another project leaves the page there, and the keyboard goes on from its text', async ({ page }) => {
+  await open(page)
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
+  await writeAddress(page, '#/proyectos/data-insight-ai')
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(stopOf(page, 1)).toHaveAttribute('data-panel', 'ready')
+  const before = await scrollY(page)
+  // The journey would take it to the focus a moment later.
+  await page.waitForTimeout(1000)
+  expect(await scrollY(page)).toBe(before)
+  await page.keyboard.press('Tab')
+  await expect(stopOf(page, 1).locator('[data-tour-panel] a').first()).toBeFocused()
+  await expect(stopOf(page, 1)).toHaveAttribute('data-panel', 'ready')
+})
+
+test('a case left for a section, and opened again, closes as always also when it is the browser that closes it', async ({ page }) => {
+  await open(page)
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
+  await writeAddress(page, '#contacto')
+  await expect(dialog(page)).toHaveCount(0)
+  await page.goBack()
+  await isOpen(page, YOLO)
+  // Before the address changes, as the gesture to go back of a phone.
+  await dialog(page).evaluate((el) => el.close())
+  await expect(dialog(page)).toHaveCount(0)
+  await expect(viewCase(page)).toBeFocused()
+  await expect(viewCase(page)).toBeInViewport({ ratio: 1 })
+})
+
+test('without its animation, which does not load, leaving a case for a section leaves the page there all the same', async ({ page }) => {
+  await page.route(/assets\/caseView-.*\.js/, (route) => route.abort())
+  await open(page)
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await expect(dialog(page)).toHaveAccessibleName(YOLO)
+  await writeAddress(page, '#contacto')
+  await isLeftAt(page, 'contacto')
+})
+
+for (const [name, leave] of Object.entries(WAYS)) {
+  test(`a case opened by hand with the address of a section closes as always with ${name}: that address is where it was opened`, async ({ page }) => {
+    await open(page)
+    await page.locator('header').getByRole('link', { name: 'Contacto' }).click()
+    await expect.poll(() => placeOf(page, 'contacto')).toBeLessThanOrEqual(2)
+    // The link has ended its jump.
+    await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+    await goTo(page, LAB)
+    expect(await address(page)).toBe('?lang=es#contacto')
+    const before = await scrollY(page)
+    await viewCase(page).click()
+    await isOpen(page, YOLO)
+    await leave(page)
+    await expect(dialog(page)).toHaveCount(0)
+    expect(await address(page)).toBe('?lang=es#contacto')
+    await expect(viewCase(page)).toBeFocused()
+    await page.waitForTimeout(700)
+    expect(await scrollY(page)).toBe(before)
+    await expect(viewCase(page)).toBeFocused()
   })
 }
 
