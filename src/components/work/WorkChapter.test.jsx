@@ -37,7 +37,7 @@ describe('WorkChapter: the constellation', () => {
     ]);
   });
 
-  it('shows the projects in the order of the chapter, linked to their cases, with the technologies of projects.ts', () => {
+  it('shows the projects in the order of the chapter, linked to their stops, with the technologies of projects.ts', () => {
     const { container } = renderInLanguage(<WorkChapter />, 'es');
     const windows = all(container, '[data-project]');
     expect(windows.map((one) => one.dataset.project)).toEqual([
@@ -47,15 +47,15 @@ describe('WorkChapter: the constellation', () => {
     const nameOf = Object.fromEntries(stack.flatMap((area) => area.techs).map((tech) => [tech.id, tech.name]));
     for (const one of windows) {
       const { slug, technologies } = projects.find((project) => project.slug === one.dataset.project);
-      expect(one.getAttribute('href')).toBe(`#/proyectos/${slug}`);
+      expect(one.getAttribute('href')).toBe(`#/proyectos/${one.closest('[data-project-group]') ? 'laboratorio' : slug}`);
       expect(one.dataset.techs.split(' ').map((id) => nameOf[id]), slug).toEqual(technologies);
     }
     expect(all(all(container, '[data-project-group]')[0], '[data-project]')).toHaveLength(4);
   });
 
   it.each([
-    ['es', ['01 TuyTu Tech', '02 DataInsight AI', '03 Chatbot RAG', '04 Pets', '05 Cuadros de mando', 'LAB Laboratorio'], ['YOLO', 'Email Automation', 'Domótica', 'Iris ML'], ' · Toca otra vez para abrir'],
-    ['en', ['01 TuyTu Tech', '02 DataInsight AI', '03 RAG Chatbot', '04 Pets', '05 Sales Dashboards', 'LAB Lab'], ['YOLO', 'Email Automation', 'Smart Home', 'Iris ML'], ' · Tap again to open'],
+    ['es', ['01 TuyTu Tech', '02 DataInsight AI', '03 Chatbot RAG', '04 Pets', '05 Cuadros de mando', 'LAB Laboratorio'], ['YOLO', 'Email Automation', 'Domótica', 'Iris ML'], ' · Toca otra vez para verlo'],
+    ['en', ['01 TuyTu Tech', '02 DataInsight AI', '03 RAG Chatbot', '04 Pets', '05 Sales Dashboards', 'LAB Lab'], ['YOLO', 'Email Automation', 'Smart Home', 'Iris ML'], ' · Tap again to see it'],
   ])('names every window and every capture of the lab (%s)', (lang, labels, captures, hint) => {
     const { container } = renderInLanguage(<WorkChapter />, lang);
     const shown = all(container, '[data-window-label]');

@@ -11,7 +11,13 @@ const PHONE = { width: 390, height: 844 }
 const dialog = (page) => page.getByRole('dialog')
 const caseOf = (page) => page.locator('[data-case]')
 const stopOf = (page, i) => page.locator('[data-tour-stop]').nth(i)
-const viewCase = (page, i) => stopOf(page, i).getByRole('link', { name: /^Ver caso/ })
+/** The only projects with a case are the ones of the lab, the last stop. */
+const LAB = 5
+const YOLO = 'Detección de objetos con YOLO'
+/** What opens the case of YOLO: its name in the panel. */
+const viewCase = (page) => stopOf(page, LAB).getByRole('link', { name: 'YOLO', exact: true })
+/** The link over a capture of the lab, by its project. */
+const shotOf = (page, slug) => page.locator(`[data-shot-of="${slug}"]`).getByRole('link')
 const scrollY = (page) => page.evaluate(() => window.scrollY)
 const address = (page) => page.evaluate(() => location.search + location.hash)
 
@@ -35,7 +41,7 @@ async function goTo(page, i) {
     await expect(stopOf(page, i)).toHaveAttribute('data-panel', 'ready')
     await expect(stopOf(page, i).locator('[data-window]')).toHaveAttribute('data-state', 'open')
     // A click on a link that still moves is tried again by Playwright, which scrolls the page meanwhile.
-    await viewCase(page, i).evaluate(async (link) => {
+    await stopOf(page, i).locator('[data-tour-panel] a').first().evaluate(async (link) => {
       const placeOf = () => Object.values(link.getBoundingClientRect().toJSON()).join()
       for (let still = 0, last = ''; still < 10; ) {
         await new Promise(requestAnimationFrame)
@@ -60,12 +66,12 @@ for (const size of [TOUR, PHONE]) {
   for (const [name, leave] of Object.entries(WAYS)) {
     test(`a case opens from its panel and ${name} leaves the page as it was, at ${size.width} px`, async ({ page }) => {
       await open(page, { size })
-      await goTo(page, 1)
-      await viewCase(page, 1).focus()
+      await goTo(page, LAB)
+      await viewCase(page).focus()
       const before = await scrollY(page)
-      await viewCase(page, 1).press('Enter')
-      await isOpen(page, 'DataInsight AI')
-      expect(await address(page)).toBe('?lang=es#/proyectos/data-insight-ai')
+      await viewCase(page).press('Enter')
+      await isOpen(page, YOLO)
+      expect(await address(page)).toBe('?lang=es#/proyectos/yolo')
       // The whole screen, and the page behind does not move.
       expect(await caseOf(page).boundingBox()).toEqual({ x: 0, y: 0, ...size })
       await page.mouse.move(100, 400)
@@ -77,7 +83,7 @@ for (const size of [TOUR, PHONE]) {
       await expect(caseOf(page)).toHaveAttribute('data-state', 'moving')
       await expect(dialog(page)).toHaveCount(0)
       expect(await address(page)).toBe('?lang=es')
-      await expect(viewCase(page, 1)).toBeFocused()
+      await expect(viewCase(page)).toBeFocused()
       expect(await scrollY(page)).toBe(before)
       await expect(page.locator('html')).not.toHaveAttribute('style', /overflow/)
     })
@@ -86,9 +92,9 @@ for (const size of [TOUR, PHONE]) {
 
 test('however many times Escape is pressed, the page stays in the site', async ({ page }) => {
   await open(page)
-  await goTo(page, 1)
-  await viewCase(page, 1).click()
-  await isOpen(page, 'DataInsight AI')
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   for (let i = 0; i < 4; i++) await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   await page.waitForTimeout(300)
@@ -97,16 +103,16 @@ test('however many times Escape is pressed, the page stays in the site', async (
 })
 
 for (const [size, slug, title, stop, focused] of [
-  [TOUR, 'pets', 'Pets - Plataforma de alojamiento de mascotas', 3, 'Ver caso de Pets'],
-  [TOUR, 'iris-ml', null, 5, 'Iris'],
-  [PHONE, 'pets', 'Pets - Plataforma de alojamiento de mascotas', 3, 'Ver caso de Pets'],
+  [TOUR, 'yolo', YOLO, LAB, 'YOLO'],
+  [TOUR, 'iris-ml', 'Iris ML Prediction', LAB, 'Iris'],
+  [PHONE, 'yolo', YOLO, LAB, 'YOLO'],
 ]) {
   test(`the address of ${slug} opens it over its project, and closing stays in the site, at ${size.width} px`, async ({ page }) => {
     await page.setViewportSize(size)
     await page.goto('about:blank')
     await page.goto(`${START}#/proyectos/${slug}`)
     await expect(caseOf(page)).toHaveAttribute('data-state', 'open', { timeout: 10_000 })
-    if (title) await isOpen(page, title)
+    await isOpen(page, title)
     await expect(stopOf(page, stop)).toBeInViewport()
     if (size === TOUR) await expect(stopOf(page, stop)).toHaveAttribute('data-panel', 'ready')
     const entries = await page.evaluate(() => history.length)
@@ -124,27 +130,27 @@ for (const [size, slug, title, stop, focused] of [
 
 test('the forward button opens it again, and the focus goes to its link', async ({ page }) => {
   await open(page)
-  await goTo(page, 1)
-  await viewCase(page, 1).click()
-  await isOpen(page, 'DataInsight AI')
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   await page.goBack()
   await expect(dialog(page)).toHaveCount(0)
   const before = await scrollY(page)
   await page.goForward()
-  await isOpen(page, 'DataInsight AI')
+  await isOpen(page, YOLO)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=es')
-  await expect(viewCase(page, 1)).toBeFocused()
+  await expect(viewCase(page)).toBeFocused()
   expect(await scrollY(page)).toBe(before)
 })
 
 test('the forward button halfway back brings the case out again, and it closes as always', async ({ page }) => {
   await open(page)
-  await goTo(page, 1)
+  await goTo(page, LAB)
   const before = await scrollY(page)
-  await viewCase(page, 1).click()
-  await isOpen(page, 'DataInsight AI')
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   for (const wait of [60, 250, 420]) {
     const states = await page.evaluate(async (ms) => {
       const caseState = () => document.querySelector('[data-case]').dataset.state
@@ -158,29 +164,29 @@ test('the forward button halfway back brings the case out again, and it closes a
       return [halfway, document.querySelector('dialog').open]
     }, wait)
     expect(states).toEqual(['moving', true])
-    await isOpen(page, 'DataInsight AI')
+    await isOpen(page, YOLO)
     await page.waitForTimeout(600)
-    await isOpen(page, 'DataInsight AI')
+    await isOpen(page, YOLO)
   }
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=es')
-  await expect(viewCase(page, 1)).toBeFocused()
+  await expect(viewCase(page)).toBeFocused()
   expect(await scrollY(page)).toBe(before)
 })
 
 test('another case asked for with the first one still closing opens with its own content', async ({ page }) => {
   await open(page)
-  await goTo(page, 1)
-  await viewCase(page, 1).click()
-  await isOpen(page, 'DataInsight AI')
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   await page.evaluate(async () => {
     history.back()
     await new Promise((done) => window.addEventListener('hashchange', done, { once: true }))
     await new Promise((done) => setTimeout(done, 150))
-    document.querySelector('[data-project="pets"]').click()
+    document.querySelector('[data-tour-panel] a[href="#/proyectos/email-automation"]').click()
   })
-  await isOpen(page, /^Pets/)
+  await isOpen(page, 'Email Automation Matrícula')
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=es')
@@ -189,23 +195,23 @@ test('another case asked for with the first one still closing opens with its own
 
 test('with the language changed between two entries, the case still follows the URL', async ({ page }) => {
   await open(page)
-  await goTo(page, 1)
-  await viewCase(page, 1).click()
-  await isOpen(page, 'DataInsight AI')
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, /YOLO/)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   // Chromium does not fire `hashchange` between entries whose query is different too.
   await page.getByRole('button', { name: 'View in English' }).evaluate((button) => button.click())
   await expect(page).toHaveURL(/lang=en$/)
   await page.goForward()
-  await isOpen(page, 'DataInsight AI')
+  await isOpen(page, /YOLO/)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=en')
   await page.goForward()
-  await isOpen(page, 'DataInsight AI')
+  await isOpen(page, /YOLO/)
   await page.reload()
-  await isOpen(page, 'DataInsight AI')
+  await isOpen(page, /YOLO/)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=en')
@@ -223,7 +229,7 @@ for (const when of ['before the effects arrive', 'just after loading', 'while th
     }
     await page.setViewportSize(TOUR)
     await page.goto('about:blank')
-    await page.goto(`${START}#/proyectos/pets`)
+    await page.goto(`${START}#/proyectos/yolo`)
     if (when === 'while the page is being taken to its project') {
       await page.waitForFunction(() => document.querySelector('[data-tech="react"]').hasAttribute('aria-pressed'), null, { polling: 'raf' })
     }
@@ -240,47 +246,73 @@ for (const when of ['before the effects arrive', 'just after loading', 'while th
   })
 }
 
-test('the forward button gives the focus back to the miniature that opened the case, and the page stays', async ({ page }) => {
+test('the forward button gives the focus back to the capture that opened the case, and the page stays', async ({ page }) => {
   await open(page)
-  await page.evaluate(() => document.querySelector('[data-work]').scrollIntoView({ behavior: 'instant' }))
-  await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
+  await goTo(page, LAB)
   const before = await scrollY(page)
-  const miniature = page.locator('[data-project="pets"]')
-  await miniature.click()
-  await isOpen(page, /^Pets/)
+  await shotOf(page, 'email-automation').click()
+  await isOpen(page, 'Email Automation Matrícula')
   await page.goBack()
   await expect(dialog(page)).toHaveCount(0)
   await page.goForward()
-  await isOpen(page, /^Pets/)
+  await isOpen(page, 'Email Automation Matrícula')
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
-  await expect(miniature).toBeFocused()
+  await expect(shotOf(page, 'email-automation')).toBeFocused()
   await page.waitForTimeout(500)
   expect(await scrollY(page)).toBe(before)
 })
 
-test('with the miniature that opened the case out of reach, the focus goes to the link of its panel', async ({ page }) => {
-  await open(page)
-  await page.evaluate(() => document.querySelector('[data-work]').scrollIntoView({ behavior: 'instant' }))
-  await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
-  await page.locator('[data-project="pets"]').click()
-  await isOpen(page, /^Pets/)
-  await page.goBack()
-  await expect(dialog(page)).toHaveCount(0)
-  // During the journey the constellation is inert.
-  await goTo(page, 1)
-  await page.goForward()
-  await isOpen(page, /^Pets/)
-  await page.keyboard.press('Escape')
-  await expect(dialog(page)).toHaveCount(0)
-  await expect(viewCase(page, 3)).toBeFocused()
+for (const [what, from, to] of [['the journey gone', TOUR, PHONE], ['the journey there', PHONE, TOUR]]) {
+  for (const opener of ['capture', 'name']) {
+    test(`with ${what} since the ${opener} opened the case, the focus goes back to it, in sight`, async ({ page }) => {
+      await open(page, { size: from })
+      if (from === TOUR) await goTo(page, LAB)
+      const link = opener === 'capture' ? shotOf(page, 'yolo') : viewCase(page)
+      await link.click()
+      await isOpen(page, YOLO)
+      await page.setViewportSize(to)
+      await expect(page.locator('[data-work]')).toHaveAttribute('data-mode', to === TOUR ? 'tour' : 'flow')
+      await page.waitForTimeout(300)
+      await page.keyboard.press('Escape')
+      await expect(dialog(page)).toHaveCount(0)
+      await expect(link).toBeFocused()
+      await expect(link).toBeInViewport({ ratio: 1 })
+      if (to === TOUR) await expect(stopOf(page, LAB)).toHaveAttribute('data-panel', 'ready')
+      await expect(page.locator('[data-shot-of="yolo"]')).toBeInViewport()
+    })
+  }
+}
+
+test('with the page somewhere else when the forward button opens it again, closing takes it to the lab, with the focus in sight', async ({ page }) => {
+  for (const size of [TOUR, PHONE]) {
+    await page.goto('about:blank')
+    await open(page, { size })
+    if (size === TOUR) await goTo(page, LAB)
+    await shotOf(page, 'iris-ml').click()
+    await isOpen(page, 'Iris ML Prediction')
+    await page.goBack()
+    await expect(dialog(page)).toHaveCount(0)
+    if (size === TOUR) await goTo(page, 1)
+    else await stopOf(page, 1).evaluate((el) => el.scrollIntoView({ behavior: 'instant' }))
+    await expect(shotOf(page, 'iris-ml')).not.toBeInViewport()
+    await page.goForward()
+    await isOpen(page, 'Iris ML Prediction')
+    await page.keyboard.press('Escape')
+    await expect(dialog(page)).toHaveCount(0)
+    // In the journey the window of the lab is not there yet, and its capture cannot take the focus: its name does.
+    const link = size === TOUR ? stopOf(page, LAB).getByRole('link', { name: 'Iris', exact: true }) : shotOf(page, 'iris-ml')
+    await expect(link).toBeFocused()
+    await expect(link).toBeInViewport({ ratio: 1 })
+    if (size === TOUR) await expect(stopOf(page, LAB)).toHaveAttribute('data-panel', 'ready')
+  }
 })
 
 test('a window that changes its size with the case open does not move the page on closing', async ({ page }) => {
   await open(page)
-  await goTo(page, 3)
-  await viewCase(page, 3).click()
-  await isOpen(page, /^Pets/)
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   const opened = await scrollY(page)
   await page.setViewportSize({ width: 1280, height: 640 })
   // The journey measures itself again a moment later.
@@ -299,40 +331,39 @@ test('a window that changes its size with the case open does not move the page o
   await expect(dialog(page)).toHaveCount(0)
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => window.farthest)).toBeLessThanOrEqual(2)
-  await expect(stopOf(page, 3)).toHaveAttribute('data-panel', 'ready')
+  await expect(stopOf(page, LAB)).toHaveAttribute('data-panel', 'ready')
   expect(await page.evaluate(() => history.scrollRestoration)).toBe('auto')
 })
 
 test('a reload with a case open from its panel keeps it, and the place of the page', async ({ page }) => {
   await open(page)
-  await goTo(page, 2)
-  await viewCase(page, 2).click()
-  await isOpen(page, 'Chatbot RAG con LangChain')
+  await goTo(page, LAB)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   await page.waitForTimeout(300)
   await page.reload()
-  await isOpen(page, 'Chatbot RAG con LangChain')
+  await isOpen(page, YOLO)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=es')
-  await expect(stopOf(page, 2)).toHaveAttribute('data-panel', 'ready')
+  await expect(stopOf(page, LAB)).toHaveAttribute('data-panel', 'ready')
 })
 
-test('from the constellation it comes out of its miniature, and the focus goes back to it', async ({ page }) => {
+test('from its capture or from its name it comes out of its capture, and the focus goes back to what opened it', async ({ page }) => {
   await open(page)
-  await page.evaluate(() => document.querySelector('[data-work]').scrollIntoView({ behavior: 'instant' }))
-  await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
-  for (const [slug, piece] of [['pets', '[data-project="pets"] [data-mini]'], ['yolo', '[data-project="yolo"]']]) {
-    await page.locator(`[data-project="${slug}"]`).click()
-    await expect(page.locator(piece)).toHaveAttribute('data-flip-out', '')
+  await goTo(page, LAB)
+  for (const opener of [shotOf(page, 'yolo'), viewCase(page)]) {
+    await opener.click()
+    await expect(page.locator('[data-shot-of="yolo"]')).toHaveAttribute('data-flip-out', '')
     await expect(caseOf(page)).toHaveAttribute('data-state', 'open')
     await page.keyboard.press('Escape')
     await expect(dialog(page)).toHaveCount(0)
-    await expect(page.locator(`[data-project="${slug}"]`)).toBeFocused()
-    await expect(page.locator(piece)).not.toHaveAttribute('data-flip-out')
+    await expect(opener).toBeFocused()
+    await expect(page.locator('[data-shot-of="yolo"]')).not.toHaveAttribute('data-flip-out')
   }
 })
 
-test('on a phone the first tap on a project of the constellation selects it, and the second opens its case', async ({ browser }) => {
+test('on a phone the first tap on a project of the constellation selects it, and the second goes to its card', async ({ browser }) => {
   const context = await browser.newContext({ viewport: PHONE, hasTouch: true, isMobile: true })
   const page = await context.newPage()
   await page.goto(START)
@@ -343,17 +374,19 @@ test('on a phone the first tap on a project of the constellation selects it, and
   await window.tap()
   await expect(window).toHaveAttribute('data-state', 'selected')
   await expect(dialog(page)).toHaveCount(0)
+  await expect(stopOf(page, 0).getByRole('heading')).not.toBeInViewport()
   await window.tap()
-  await isOpen(page, 'TuyTu Tech')
+  await expect(stopOf(page, 0).getByRole('heading')).toBeInViewport()
+  await expect(dialog(page)).toHaveCount(0)
   await context.close()
 })
 
 test('Escape closes the case and leaves the technology that was pinned', async ({ page }) => {
-  await open(page)
-  await page.evaluate(() => document.querySelector('[data-work]').scrollIntoView({ behavior: 'instant' }))
+  // Out of the journey, which lets go of it.
+  await open(page, { size: PHONE })
   await page.locator('[data-tech="sql"]').click()
-  await page.locator('[data-project="pets"]').click()
-  await isOpen(page, /^Pets/)
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
   await page.mouse.move(5, 5)
@@ -364,9 +397,9 @@ test('Escape closes the case and leaves the technology that was pinned', async (
 
 test('with Ctrl it opens in another tab, as any link', async ({ page, context }) => {
   await open(page)
-  await goTo(page, 0)
-  const [other] = await Promise.all([context.waitForEvent('page'), viewCase(page, 0).click({ modifiers: ['ControlOrMeta'] })])
-  await expect(other).toHaveURL(/#\/proyectos\/tuytu-tech$/)
+  await goTo(page, LAB)
+  const [other] = await Promise.all([context.waitForEvent('page'), viewCase(page).click({ modifiers: ['ControlOrMeta'] })])
+  await expect(other).toHaveURL(/#\/proyectos\/yolo$/)
   await expect(dialog(page)).toHaveCount(0)
   expect(await address(page)).toBe('?lang=es')
 })
@@ -375,8 +408,8 @@ test('the link of a panel that is not ready yet does nothing', async ({ page }) 
   await open(page)
   await goTo(page, 1)
   // The keyboard can get to it before the journey does.
-  await expect(stopOf(page, 4)).not.toHaveAttribute('data-panel', 'ready')
-  await viewCase(page, 4).evaluate((link) => link.click())
+  await expect(stopOf(page, LAB)).not.toHaveAttribute('data-panel', 'ready')
+  await viewCase(page).evaluate((link) => link.click())
   await page.waitForTimeout(300)
   expect(await address(page)).toBe('?lang=es')
   await expect(dialog(page)).toHaveCount(0)
@@ -391,8 +424,8 @@ test('a case opened before its animation arrives goes without it, and the next o
   })
   await page.setViewportSize(PHONE)
   await page.goto(START)
-  await viewCase(page, 0).click()
-  await expect(dialog(page)).toHaveAccessibleName('TuyTu Tech')
+  await viewCase(page).click()
+  await expect(dialog(page)).toHaveAccessibleName(YOLO)
   const arrived = page.waitForResponse(/assets\/caseView-.*\.js/)
   arrive()
   await (await arrived).finished()
@@ -400,8 +433,8 @@ test('a case opened before its animation arrives goes without it, and the next o
   await expect(caseOf(page)).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(dialog(page)).toHaveCount(0)
-  await viewCase(page, 0).click()
-  await isOpen(page, 'TuyTu Tech')
+  await viewCase(page).click()
+  await isOpen(page, YOLO)
 })
 
 for (const piece of ['caseView', 'workEffects']) {
@@ -409,12 +442,12 @@ for (const piece of ['caseView', 'workEffects']) {
     await page.route(new RegExp(`assets/${piece}-.*\\.js`), (route) => route.abort())
     await page.setViewportSize(PHONE)
     await page.goto(START)
-    await viewCase(page, 0).click()
-    await expect(dialog(page)).toHaveAccessibleName('TuyTu Tech')
+    await viewCase(page).click()
+    await expect(dialog(page)).toHaveAccessibleName(YOLO)
     await expect(caseOf(page)).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(dialog(page)).toHaveCount(0)
-    await expect(viewCase(page, 0)).toBeFocused()
+    await expect(viewCase(page)).toBeFocused()
     expect(await address(page)).toBe('?lang=es')
   })
 }
@@ -423,7 +456,7 @@ for (const size of [{ width: 320, height: 640 }, PHONE, { width: 1024, height: 6
   test(`everything in a case can be read and reached, at ${size.width} px`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
     await page.setViewportSize(size)
-    for (const [slug, last] of [['data-insight-ai', 'Demo pública con datos sintéticos, sin registro'], ['domotica-llm', null], ['cuadros-de-mando', null]]) {
+    for (const [slug, last] of [['iris-ml', 'Demo en Hugging Face: puede tardar ~30 s en arrancar'], ['domotica-llm', null], ['email-automation', null]]) {
       await page.goto('about:blank')
       await page.goto(`${START}#/proyectos/${slug}`)
       await expect(caseOf(page)).toHaveAttribute('data-state', 'open', { timeout: 10_000 })

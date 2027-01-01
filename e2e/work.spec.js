@@ -189,7 +189,7 @@ test('in flow, the bar is only seen when the keyboard reaches it, over the chapt
   await expect.poll(() => page.locator('#experiencia').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
 })
 
-test('on mobile, the first tap on a project selects it and says that another one opens it', async ({ page }) => {
+test('on mobile, the first tap on a project selects it and says that another one goes to it', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await open(page, 'en')
   await goToChapter(page)
@@ -199,7 +199,9 @@ test('on mobile, the first tap on a project selects it and says that another one
   await expect(pets).toHaveAttribute('data-state', 'selected')
   expect(new URL(page.url()).hash).toBe('')
   const hint = await pets.locator('.window-label').evaluate((el) => getComputedStyle(el, '::after').content)
-  expect(hint).toBe('" · Tap again to open"')
+  expect(hint).toBe('" · Tap again to see it"')
   await pets.click()
-  expect(new URL(page.url()).hash).toBe('#/proyectos/pets')
+  await expect(page.locator('[data-tour-stop]').nth(3).getByRole('heading', { name: 'Pets' })).toBeInViewport()
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  expect(new URL(page.url()).hash).toBe('')
 })

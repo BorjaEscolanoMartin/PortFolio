@@ -189,12 +189,30 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   const focused = stops.findIndex((stop) => stop.querySelector('[data-tour-panel]')?.contains(document.activeElement))
   if (focused !== -1) tour.goTo(focused)
 
-  // Only the keyboard gets to a link before its panel is ready. In flow there is no state: they are always there.
+  // Only the keyboard gets to a link of a stop before its panel is ready. In flow there is no state: they are always there.
   root.addEventListener(
     'click',
     (event) => {
-      const panel = (event.target as Element).closest('[data-tour-panel] a')?.closest<HTMLElement>('[data-tour-stop]')?.dataset.panel
+      const panel = (event.target as Element).closest('a')?.closest<HTMLElement>('[data-tour-stop]')?.dataset.panel
       if (panel !== undefined && panel !== 'ready') event.preventDefault()
+    },
+    { signal: listening.signal },
+  )
+
+  // A window of the constellation takes to its stop, as the buttons of the bar. The first tap on mobile, which
+  // selects it, comes already cancelled; and with a key like Ctrl it is a link like any other.
+  constellationEl.addEventListener(
+    'click',
+    (event) => {
+      if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      const item = (event.target as Element).closest('a')?.closest('li')
+      if (!item) return
+      event.preventDefault()
+      const stop = smalls.findIndex((small) => item.contains(small))
+      if (windows.length > 0) tour.goTo(stop)
+      else stops[stop].scrollIntoView({ behavior: 'instant' })
+      // With the keyboard, the focus goes too: during the journey the constellation is inert.
+      if (event.detail === 0) stops[stop].querySelector<HTMLElement>('[data-tour-panel] a')?.focus({ preventScroll: true })
     },
     { signal: listening.signal },
   )

@@ -133,9 +133,9 @@ test('has the letters, the colours and the straight corners of the design', asyn
   const dots = stop.locator('.big-dots > *')
   await expect(dots).toHaveCount(3)
   expect(await dots.evaluateAll((all) => all.map((dot) => getComputedStyle(dot).backgroundColor))).toEqual([LIME, 'rgb(58, 61, 51)', 'rgb(58, 61, 51)'])
-  // Only what leaves the site has an arrow, and neither it nor the ">" is read.
+  // All of them leave the site, and have an arrow; neither it nor the ">" is read.
   const arrows = await stop.locator('.panel-buttons a').evaluateAll((all) => all.map((link) => getComputedStyle(link, '::after').content))
-  expect(arrows).toEqual(['none', '"↗" / ""', '"↗" / ""'])
+  expect(arrows).toEqual(['"↗" / ""', '"↗" / ""'])
   expect(await css(stop.locator('.panel-points li').first(), 'content', '::before')).toBe('">" / ""')
   await expect(page.locator('.work')).toHaveCSS('background-color', 'rgb(10, 10, 11)')
   // Those colours are the chapter's: the rest of the page keeps its own.
@@ -352,13 +352,13 @@ test('behind the open project the constellation is almost out of sight', async (
 test('the names of the lab that open a case are underlined in lime, and show the focus', async ({ page }) => {
   await open(page)
   const lab = await rest(page, 5)
-  const link = lab.getByRole('link', { name: 'YOLO' })
+  const link = lab.getByRole('link', { name: 'YOLO', exact: true })
   await expect(link).toHaveCSS('text-decoration-line', 'underline')
   await expect(link).toHaveCSS('text-decoration-color', LIME)
   await expect(link).toHaveCSS('text-decoration-thickness', '1px')
   await expect(link).toHaveCSS('color', 'rgb(207, 209, 199)')
   await page.mouse.click(5, 300)
-  await lab.getByRole('link', { name: 'Email Automation' }).focus()
+  await lab.getByRole('link', { name: 'Email Automation', exact: true }).focus()
   await page.keyboard.press('Shift+Tab')
   await expect(link).toBeFocused()
   await expect(link).toHaveCSS('outline-style', 'solid')

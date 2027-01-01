@@ -827,11 +827,18 @@
   color: var(--color-bg);
 }
 .work .panel-buttons a:hover { filter: brightness(1.12); }
-/* What leaves the site. */
-.work .panel-buttons a[target]::after {
+/* They all leave the site. */
+.work .panel-buttons a::after {
   content: '↗';
   content: '↗' / '';
   margin-inline-start: 1ch;
+}
+/* Closer to its buttons than to the rest. */
+.work .panel-note {
+  margin-top: calc(-4 * var(--u));
+  color: var(--soft);
+  font-size: max(12px, calc(12.5 * var(--u)));
+  line-height: 1.4;
 }
 
 /* The large window. */
@@ -890,6 +897,34 @@
   object-fit: cover;
   object-position: top;
 }
+/* Each one opens its case, and says its name over the code of its compilation. */
+.work .shot-link {
+  position: relative;
+  display: block;
+  height: 100%;
+  outline: none;
+}
+.work .shot-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 100%;
+  padding: calc(5 * var(--u)) calc(9 * var(--u));
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 700 max(11px, calc(12 * var(--u))) / 1.3 var(--font-mono);
+}
+.work .shot-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.work .shot-link:is(:hover, :focus-visible)::after { opacity: 1; }
 /* The frames that follow the window have its corners. */
 .work .place > svg rect { rx: 0; }
 
@@ -1243,7 +1278,7 @@
   transition: opacity 160ms ease-out, translate 160ms ease-out;
 }
 .work[data-mode='tour'] .panel > :not(h3) { translate: 0 14px; }
-.work[data-mode='tour'] :is([data-panel='shown'] .panel > :not(.panel-buttons), [data-panel='ready'] .panel > *, :is([data-panel='shown'], [data-panel='ready']) .log) {
+.work[data-mode='tour'] :is([data-panel='shown'] .panel > :not(.panel-buttons, .panel-note), [data-panel='ready'] .panel > *, :is([data-panel='shown'], [data-panel='ready']) .log) {
   opacity: 1;
   translate: none;
   transition-duration: 360ms;
@@ -1256,7 +1291,7 @@
 .work .panel h3 { --block-reveal-cover: var(--accent); }
 .work[data-mode='tour'] .panel h3:has([data-block-reveal-cover]) { transition: none; }
 /* Pressing something before that would jump to the rest of the stop as well. */
-.work[data-mode='tour'] [data-panel='ready'] .panel { pointer-events: auto; }
+.work[data-mode='tour'] [data-panel='ready'] :is(.panel, .shot-link) { pointer-events: auto; }
 
 /* The gap that a window leaves while it is out. */
 .work [data-flip-out] {

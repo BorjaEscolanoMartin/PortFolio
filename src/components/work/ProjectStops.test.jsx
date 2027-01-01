@@ -59,33 +59,35 @@ describe('WorkChapter: the stops', () => {
   });
 
   it.each([
-    ['es', ['Ver caso', 'Demo', 'Código'], 'de'],
-    ['en', ['View case', 'Demo', 'Code'], 'for'],
-  ])('gives each project the buttons that it has, said with its name (%s)', (lang, [view, demo, code], of) => {
+    ['es', ['Demo', 'Código', 'Informe (PDF)'], 'de'],
+    ['en', ['Demo', 'Code', 'Report (PDF)'], 'for'],
+  ])('gives each project the buttons that it has, said with its name, and its note (%s)', (lang, [demo, code, report], of) => {
     renderInLanguage(<WorkChapter />, lang);
     const stops = screen.getAllByRole('article').slice(0, 5);
-    const kinds = [[view, demo], [view, demo, code], [view, demo, code], [view, code], [view, demo, code]];
+    const kinds = [[demo], [demo, code], [demo, code], [code], [demo, code, report]];
     for (const [i, stop] of stops.entries()) {
       const { id } = workStops[i];
-      const { demoUrl, githubUrl } = project(id);
-      const href = { [view]: `#/proyectos/${id}`, [demo]: demoUrl, [code]: githubUrl };
+      const { demoUrl, githubUrl, reportUrl, note } = project(id);
+      const href = { [demo]: demoUrl, [code]: githubUrl, [report]: reportUrl };
       expect(linksOf(stop)).toEqual(kinds[i].map((kind) => [`${kind} ${of} ${NAMES[lang][i]}`, href[kind]]));
       // What leaves the site opens apart, as in the rest of the page.
       for (const link of within(stop).getAllByRole('link')) {
-        const isCase = link.getAttribute('href').startsWith('#');
-        expect(link.getAttribute('target')).toBe(isCase ? null : '_blank');
-        expect(link.getAttribute('rel')).toBe(isCase ? null : 'noopener noreferrer');
+        expect(link).toHaveAttribute('target', '_blank');
+        expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       }
+      expect(stop.querySelector('.panel-note')?.textContent).toBe(note && localize(note, lang));
     }
   });
 
   it.each([
     ['es', ['YOLO', 'Email Automation', 'Domótica', 'Iris']],
     ['en', ['YOLO', 'Email Automation', 'Smart Home', 'Iris']],
-  ])('in the lab, each name opens its case and there are no buttons (%s)', (lang, names) => {
+  ])('in the lab, each name and each capture, with its label, opens its case, and there are no buttons (%s)', (lang, names) => {
     renderInLanguage(<WorkChapter />, lang);
     const slugs = ['yolo', 'email-automation', 'domotica-llm', 'iris-ml'];
-    expect(linksOf(screen.getByRole('article', { name: NAMES[lang][5] }))).toEqual(names.map((name, i) => [name, `#/proyectos/${slugs[i]}`]));
+    expect(linksOf(screen.getByRole('article', { name: NAMES[lang][5] }))).toEqual(
+      [...names, ...names].map((name, i) => [name, `#/proyectos/${slugs[i % 4]}`]),
+    );
   });
 
   it.each([

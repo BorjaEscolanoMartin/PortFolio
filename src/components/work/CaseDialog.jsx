@@ -12,6 +12,16 @@ import './case.css';
 const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 const HEADING_ID = 'case-heading';
 
+/**
+ * With the page somewhere else, or with other measures since the case opened, what has the focus may be
+ * out of the screen. In the journey, the focus already takes the page to its stop.
+ */
+function keepInSight(link) {
+  if (link.closest('[data-mode="tour"]')) return;
+  const { top, bottom } = link.getBoundingClientRect();
+  if (bottom <= 0 || top >= window.innerHeight) link.scrollIntoView({ behavior: 'instant', block: 'center' });
+}
+
 function CaseContent({ slug, onBack }) {
   const { lang, t } = useLanguage();
   const project = projectBySlug.get(slug);
@@ -19,7 +29,6 @@ function CaseContent({ slug, onBack }) {
   const links = [
     { text: t.work.demo, href: project.demoUrl },
     { text: t.work.code, href: project.githubUrl },
-    { text: t.projects.report, href: project.reportUrl },
   ].filter(({ href }) => href);
 
   return (
@@ -67,7 +76,7 @@ function CaseContent({ slug, onBack }) {
 }
 
 /**
- * The case view: a dialog as large as the screen with what projects.ts has of a project. The URL opens and
+ * The case view: a dialog as large as the screen with what projects.ts has of a project of the lab. The URL opens and
  * closes it (useCaseRoute.js); caseView.ts, which arrives apart, makes it come out of its window.
  * `showStop` takes the page to a stop, unless its signal is aborted before, and tells when it is there.
  */
@@ -107,10 +116,13 @@ export default function CaseDialog({ showStop }) {
       unlockRef.current();
       unlockRef.current = null;
       // The browser gives the focus back to what had it, which is not always what opened the case.
-      const opener = openerOf(lastRef.current) ?? panelLinkOf(lastRef.current);
-      opener?.focus({ preventScroll: true });
-      // During the journey the constellation is inert, and its miniatures cannot take it.
-      if (document.activeElement !== opener) panelLinkOf(lastRef.current)?.focus({ preventScroll: true });
+      // A capture cannot take it while its window is not there, with the journey at another stop: its name can.
+      for (const link of [openerOf(lastRef.current), panelLinkOf(lastRef.current)]) {
+        link?.focus({ preventScroll: true });
+        if (!link || document.activeElement !== link) continue;
+        keepInSight(link);
+        break;
+      }
       setShown(null);
     }
 
@@ -119,7 +131,7 @@ export default function CaseDialog({ showStop }) {
         if (isGone) return;
         makeViewRef.current = () =>
           caseView(root, {
-            from: () => windowOf(lastRef.current, openerOf(lastRef.current)),
+            from: () => windowOf(lastRef.current),
             // For the keys to scroll the case, unless the focus is already on something in it.
             onOpened: () => {
               if (!root.contains(document.activeElement)) root.focus({ preventScroll: true });

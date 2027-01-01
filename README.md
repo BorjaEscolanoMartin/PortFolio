@@ -25,7 +25,7 @@ Sitio web personal desarrollado con React 19 y Vite, desplegado en GitHub Pages.
 - Diseño responsive con tema oscuro y acento lime-green
 - Secciones: Hero, Trabajo, Sobre mí, Competencias, Experiencia, Contacto
 - Capítulo Trabajo: una constelación une las 49 tecnologías con los 9 proyectos y, en escritorio, el scroll los recorre uno a uno
-- Cada proyecto se abre en su propia vista, con una dirección que se puede compartir (`#/proyectos/<slug>`)
+- Cada proyecto tiene una dirección que se puede compartir (`#/proyectos/<slug>`): lleva a su parada y, en los del laboratorio, abre su ficha
 - Sección Competencias con 5 grupos (Frontend · Backend y bases de datos · Datos y BI · IA y Machine Learning · DevOps y herramientas)
 - Hero animado: entrada por pasos, nombre revelado por bloques, palabra que rota y estela de código en WebGL sobre la foto
 - Botón «Pausar animaciones» en la cabecera, que se recuerda entre visitas; con movimiento reducido no hay animaciones

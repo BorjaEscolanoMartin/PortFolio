@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { useCaseRoute } from './useCaseRoute';
 
-// The URL says which case is open: #/proyectos/<slug> (plan U4, D2 and 4.5).
+// The URL says which case of the lab is open: #/proyectos/<slug> (plan U4, D2 and 4.5).
 
 const START = '/PortFolio/?lang=es';
 const hash = () => window.location.hash;
@@ -36,8 +36,10 @@ describe('useCaseRoute', () => {
     ['#proyectos', null],
     ['#/proyectos/', null],
     ['#/proyectos/nada', null],
-    ['#/otra/pets', null],
-    ['#/proyectos/pets', 'pets'],
+    ['#/otra/yolo', null],
+    ['#/proyectos/pets', null],
+    ['#/proyectos/laboratorio', null],
+    ['#/proyectos/yolo', 'yolo'],
     ['#/proyectos/iris-ml', 'iris-ml'],
   ])('opened at "%s", the case is %s', (to, slug) => {
     window.history.replaceState(null, '', START + to);
@@ -46,8 +48,8 @@ describe('useCaseRoute', () => {
 
   it('follows the URL: a link opens the case, and the back button closes it', async () => {
     const { result } = renderHook(() => useCaseRoute());
-    await follow('#/proyectos/pets');
-    expect(result.current.slug).toBe('pets');
+    await follow('#/proyectos/yolo');
+    expect(result.current.slug).toBe('yolo');
     await goBack();
     expect(result.current.slug).toBeNull();
     await follow('#contacto');
@@ -56,7 +58,7 @@ describe('useCaseRoute', () => {
 
   it('closes a case opened from the page by going back, once however many times it is asked', async () => {
     const { result } = renderHook(() => useCaseRoute());
-    await follow('#/proyectos/pets');
+    await follow('#/proyectos/yolo');
     act(() => {
       result.current.close();
       result.current.close();
@@ -66,7 +68,7 @@ describe('useCaseRoute', () => {
     expect(back).toHaveBeenCalledTimes(1);
     expect(window.location.pathname + window.location.search + hash()).toBe(START);
     // And it can be opened and closed again.
-    await follow('#/proyectos/yolo');
+    await follow('#/proyectos/iris-ml');
     act(() => result.current.close());
     await waitFor(() => expect(result.current.slug).toBeNull());
     expect(back).toHaveBeenCalledTimes(2);
@@ -74,21 +76,21 @@ describe('useCaseRoute', () => {
 
   it('after the forward button it also closes by going back', async () => {
     const { result } = renderHook(() => useCaseRoute());
-    await follow('#/proyectos/pets');
+    await follow('#/proyectos/yolo');
     await goBack();
     await act(async () => {
       const changed = new Promise((done) => window.addEventListener('hashchange', done, { once: true }));
       window.history.forward();
       await changed;
     });
-    expect(result.current.slug).toBe('pets');
+    expect(result.current.slug).toBe('yolo');
     act(() => result.current.close());
     await waitFor(() => expect(result.current.slug).toBeNull());
     expect(hash()).toBe('');
   });
 
   it.each([false, true])('closes a case opened by its address without leaving the site (StrictMode: %s)', async (isStrict) => {
-    window.history.replaceState({ own: 1 }, '', `${START}#/proyectos/pets`);
+    window.history.replaceState({ own: 1 }, '', `${START}#/proyectos/yolo`);
     const entries = window.history.length;
     const { result } = renderHook(() => useCaseRoute(), { wrapper: isStrict ? StrictMode : undefined });
     act(() => result.current.close());
@@ -102,12 +104,12 @@ describe('useCaseRoute', () => {
   });
 
   it('a case opened by its address stays so when the page comes back to it', async () => {
-    window.history.replaceState(null, '', `${START}#/proyectos/pets`);
+    window.history.replaceState(null, '', `${START}#/proyectos/yolo`);
     const { result } = renderHook(() => useCaseRoute());
     await follow('#contacto');
     expect(result.current.slug).toBeNull();
     await goBack();
-    expect(result.current.slug).toBe('pets');
+    expect(result.current.slug).toBe('yolo');
     act(() => result.current.close());
     await settle();
     expect(back).toHaveBeenCalledTimes(1);
@@ -116,9 +118,9 @@ describe('useCaseRoute', () => {
 
   it('from one case to another, closing goes to the page and not to the first one', async () => {
     const { result } = renderHook(() => useCaseRoute());
-    await follow('#/proyectos/pets');
     await follow('#/proyectos/yolo');
-    expect(result.current.slug).toBe('yolo');
+    await follow('#/proyectos/iris-ml');
+    expect(result.current.slug).toBe('iris-ml');
     act(() => result.current.close());
     expect(result.current.slug).toBeNull();
     expect(back).not.toHaveBeenCalled();
@@ -132,8 +134,8 @@ describe('useCaseRoute', () => {
       window.history.replaceState(null, '', to);
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
-    travel(`${START}#/proyectos/pets`);
-    expect(result.current.slug).toBe('pets');
+    travel(`${START}#/proyectos/yolo`);
+    expect(result.current.slug).toBe('yolo');
     travel('/PortFolio/?lang=en');
     expect(result.current.slug).toBeNull();
   });
@@ -154,11 +156,11 @@ describe('useCaseRoute', () => {
     window.history.scrollRestoration = 'auto';
     const { result } = renderHook(() => useCaseRoute());
     const link = document.body.appendChild(document.createElement('a'));
-    link.href = '#/proyectos/pets';
+    link.href = '#/proyectos/yolo';
     const click = new MouseEvent('click', { bubbles: true, cancelable: true, ...keys });
     act(() => void link.dispatchEvent(click));
     expect(window.history.scrollRestoration ?? 'auto').toBe(restoration);
-    expect(result.current.openersRef.current.get('pets')).toBe(restoration === 'manual' ? link : undefined);
+    expect(result.current.openersRef.current.get('yolo')).toBe(restoration === 'manual' ? link : undefined);
     link.remove();
     if (restoration === 'manual') await waitFor(() => expect(window.history.scrollRestoration).toBe('auto'));
   });
@@ -166,7 +168,7 @@ describe('useCaseRoute', () => {
   it('stops listening when unmounted', async () => {
     const { result, unmount } = renderHook(() => useCaseRoute());
     unmount();
-    await follow('#/proyectos/pets');
+    await follow('#/proyectos/yolo');
     expect(result.current.slug).toBeNull();
     expect(window.history.state ?? null).toBeNull();
   });

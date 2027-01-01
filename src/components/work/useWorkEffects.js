@@ -29,6 +29,7 @@ export function useWorkEffects(rootRef, lang, texts) {
   const roomRef = useRef(null);
   /** Who waits for the effects to start, or to be given up. */
   const waitingRef = useRef([]);
+  const isSettledRef = useRef(false);
 
   // Before the browser paints, and before it looks for the anchor of the URL.
   useLayoutEffect(() => {
@@ -55,7 +56,10 @@ export function useWorkEffects(rootRef, lang, texts) {
   useEffect(() => {
     let cancelled = false;
     let stopWaiting = () => {};
-    const settle = () => waitingRef.current.splice(0).forEach((go) => go());
+    const settle = () => {
+      isSettledRef.current = true;
+      waitingRef.current.splice(0).forEach((go) => go());
+    };
     loadWorkEffects().then(
       ({ startWorkEffects }) => {
         if (cancelled) return;
@@ -101,7 +105,7 @@ export function useWorkEffects(rootRef, lang, texts) {
           rootRef.current?.querySelectorAll('[data-tour-stop]')[stop]?.scrollIntoView({ behavior: 'instant' });
           done();
         }
-        if (effectsRef.current) go();
+        if (isSettledRef.current) go();
         else waitingRef.current.push(go);
       }),
     [rootRef],

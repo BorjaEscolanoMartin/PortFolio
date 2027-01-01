@@ -13,6 +13,7 @@ vi.mock('./caseView', () => {
   throw new Error('offline');
 });
 
+const cases = projects.filter(({ group }) => group === 'lab');
 const showStop = vi.fn(() => Promise.resolve());
 const at = (slug) => window.history.replaceState(null, '', `/PortFolio/?lang=es#/proyectos/${slug}`);
 const dialog = () => screen.findByRole('dialog');
@@ -20,8 +21,8 @@ const dialog = () => screen.findByRole('dialog');
 beforeEach(() => showStop.mockClear());
 afterEach(() => window.history.replaceState(null, '', '/'));
 
-describe.each(['es', 'en'])('the case of each project (%s)', (lang) => {
-  it.each(projects.map((project) => [project.slug, project]))('%s tells what projects.ts has', async (slug, project) => {
+describe.each(['es', 'en'])('the case of each project of the lab (%s)', (lang) => {
+  it.each(cases.map((project) => [project.slug, project]))('%s tells what projects.ts has', async (slug, project) => {
     renderInLanguage(<CaseDialog showStop={showStop} />, lang);
     act(() => {
       window.location.hash = `#/proyectos/${slug}`;
@@ -42,7 +43,6 @@ describe.each(['es', 'en'])('the case of each project (%s)', (lang) => {
       [
         ['Demo', project.demoUrl],
         [lang === 'es' ? 'Código' : 'Code', project.githubUrl],
-        [lang === 'es' ? 'Informe (PDF)' : 'Report (PDF)', project.reportUrl],
       ]
         .filter(([, href]) => href)
         .map((link) => [...link, '_blank', 'noopener noreferrer']),
@@ -77,7 +77,7 @@ describe('CaseDialog without its animation', () => {
     ['the browser', () => act(() => document.querySelector('dialog').close())],
   ])('%s closes it, cleans the URL and gives the page its scroll back', async (_, leave) => {
     const user = userEvent.setup();
-    at('pets');
+    at('yolo');
     render(<CaseDialog showStop={showStop} />);
     await dialog();
     expect(document.documentElement.style.overflowY).toBe('hidden');
@@ -89,7 +89,7 @@ describe('CaseDialog without its animation', () => {
   });
 
   it('unmounted with a case open, leaves the page as it was', async () => {
-    at('pets');
+    at('yolo');
     const { unmount } = render(<CaseDialog showStop={showStop} />);
     await dialog();
     unmount();

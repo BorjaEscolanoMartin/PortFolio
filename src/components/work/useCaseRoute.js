@@ -1,18 +1,6 @@
 // src/components/work/useCaseRoute.js
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { projects } from '../../data/projects';
-
-const PREFIX = '#/proyectos/';
-const slugs = new Set(projects.map(({ slug }) => slug));
-
-/** The address of a project's case. */
-export const caseHref = (slug) => PREFIX + slug;
-
-/** The project whose case a hash opens, or null. */
-function caseOf(hash) {
-  const slug = hash.startsWith(PREFIX) ? hash.slice(PREFIX.length) : '';
-  return slugs.has(slug) ? slug : null;
-}
+import { caseOf, PREFIX } from './stopLinks';
 
 /** In the history entry of a case, whether the page is the entry before it: then, closing is going back. */
 const FROM_PAGE = 'portfolioCaseFromPage';

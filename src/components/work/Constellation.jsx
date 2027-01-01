@@ -7,6 +7,7 @@ import { stack } from '../../data/stack';
 import { captureSizes, shortNames, workStops } from '../../data/work';
 import { localize } from '../../i18n/localize';
 import { useLanguage } from '../../i18n/useLanguage';
+import { hrefOf } from './stopLinks';
 
 const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 const techIdByName = new Map(stack.flatMap((area) => area.techs).map((tech) => [tech.name, tech.id]));
@@ -43,9 +44,12 @@ function Capture({ slug, alt }) {
   );
 }
 
-/** What the link of a project needs, whether it is a window or a capture of the lab. */
-const projectLink = (slug) => ({
-  href: `#/proyectos/${slug}`,
+/**
+ * What the link of a project to its stop needs, whether it is a window or a capture of the lab. During the
+ * effects, workEffects.ts takes the page there without changing the URL.
+ */
+const projectLink = (slug, stop) => ({
+  href: hrefOf(stop.id),
   'data-project': slug,
   'data-techs': projectBySlug.get(slug).technologies.map((name) => techIdByName.get(name)).join(' '),
   'aria-describedby': `work-project-${slug}`,
@@ -75,7 +79,7 @@ function ProjectWindow({ stop, lang, tapHint }) {
 
   if (stop.projects.length === 1) {
     return (
-      <a className="window" {...projectLink(stop.id)}>
+      <a className="window" {...projectLink(stop.id, stop)}>
         <span className="mini" data-mini>
           <WindowBar address={stop.address} />
           {/* The label already names the link. */}
@@ -91,7 +95,7 @@ function ProjectWindow({ stop, lang, tapHint }) {
         <WindowBar address={stop.address} />
         <span className="group-shots">
           {stop.projects.map((slug) => (
-            <a key={slug} className="group-shot" {...projectLink(slug)}>
+            <a key={slug} className="group-shot" {...projectLink(slug, stop)}>
               <Capture slug={slug} alt={localize(shortNames[slug], lang)} />
             </a>
           ))}

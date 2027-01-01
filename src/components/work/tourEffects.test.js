@@ -75,7 +75,7 @@ function start({ paused = false, lang = 'es' } = {}) {
     <div data-tour-scene><p data-word></p><div data-constellation>
       <ol>${NAMES.map(() => '<li><span data-mini></span></li>').join('')}</ol>
     </div></div>
-    ${NAMES.map((name, i) => `<article data-tour-stop><div data-tour-panel><p data-stop-number>${workStops[i].number}</p><h3><span>${name}</span></h3><a href="#">Ver caso</a></div></article>`).join('')}`;
+    ${NAMES.map((name, i) => `<article data-tour-stop><div data-tour-panel><p data-stop-number>${workStops[i].number}</p><h3><span>${name}</span></h3><a href="#">Demo</a></div></article>`).join('')}`;
   document.body.append(root);
   const effects = startWorkEffects(root, { paused }, texts);
   expect(tour, 'the journey has been made').toBeDefined();

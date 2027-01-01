@@ -6,6 +6,7 @@ import CaseDialog from './CaseDialog';
 import ChapterBar from './ChapterBar';
 import Constellation from './Constellation';
 import ProjectStop from './ProjectStop';
+import { useStopRoute } from './useStopRoute';
 import { useWorkEffects } from './useWorkEffects';
 import './work.css';
 
@@ -16,6 +17,7 @@ export default function WorkChapter() {
   const { lang, t } = useLanguage();
   const rootRef = useRef(null);
   const showStop = useWorkEffects(rootRef, lang, t.work);
+  useStopRoute(showStop);
 
   return (
     <>

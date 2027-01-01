@@ -7,31 +7,47 @@ import { captureSizes, shortNames, stackOf } from '../../data/work';
 import { localize } from '../../i18n/localize';
 import { useLanguage } from '../../i18n/useLanguage';
 import { builtText } from './buildLog';
+import { hrefOf } from './stopLinks';
 
 const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
 /** The name of its capture, which is the one of its code in src/data/projectCode.ts. */
 const codeOf = (slug) => projectBySlug.get(slug).image.match(/([^/]+)\.webp$/)[1];
-const caseHref = (slug) => `#/proyectos/${slug}`;
 
+/** What a project has to see, the first one as its main button, and its note. */
 function PanelButtons({ slug, name }) {
-  const { work } = useLanguage().t;
-  const { demoUrl, githubUrl } = projectBySlug.get(slug);
-  const apart = { target: '_blank', rel: 'noopener noreferrer' };
+  const { lang, t } = useLanguage();
+  const { demoUrl, githubUrl, reportUrl, note } = projectBySlug.get(slug);
   const links = [
-    { text: work.viewCase, href: caseHref(slug) },
-    { text: work.demo, href: demoUrl, ...apart },
-    { text: work.code, href: githubUrl, ...apart },
+    { text: t.work.demo, href: demoUrl },
+    { text: t.work.code, href: githubUrl },
+    { text: t.projects.report, href: reportUrl },
   ].filter(({ href }) => href);
 
   return (
-    <p className="panel-buttons">
-      {links.map(({ text, ...link }) => (
-        <a key={text} {...link}>
-          {text}
-          <span className="sr-only">{` ${work.of} ${name}`}</span>
-        </a>
-      ))}
-    </p>
+    <>
+      <p className="panel-buttons">
+        {links.map(({ text, href }) => (
+          <a key={href} href={href} target="_blank" rel="noopener noreferrer">
+            {text}
+            <span className="sr-only">{` ${t.work.of} ${name}`}</span>
+          </a>
+        ))}
+      </p>
+      {note && <p className="panel-note">{localize(note, lang)}</p>}
+    </>
+  );
+}
+
+/** A capture of the lab, which opens its case; its name is the one of its point in the text. */
+function CaseLink({ slug, name, children }) {
+  return (
+    <a className="shot-link" href={hrefOf(slug)}>
+      {children}
+      {/* The image already names the link. */}
+      <span className="shot-name" aria-hidden="true">
+        {name}
+      </span>
+    </a>
   );
 }
 
@@ -96,7 +112,7 @@ export default function ProjectStop({ stop }) {
                 <span>
                   {slug && (
                     <>
-                      <a href={caseHref(slug)}>{localize(pointName, lang)}</a>
+                      <a href={hrefOf(slug)}>{localize(pointName, lang)}</a>
                       {': '}
                     </>
                   )}
@@ -119,8 +135,8 @@ export default function ProjectStop({ stop }) {
             </p>
             {/* One on its own has the code trail over it, out of the element where it compiles. */}
             <div className="big-shots" data-trail={isLab ? undefined : ''}>
-              {stop.projects.map((slug) => (
-                <div key={slug} className="big-shot" data-shot-of={slug} data-code={codeOf(slug)}>
+              {stop.projects.map((slug) => {
+                const shot = (
                   <div data-compile-shot>
                     <img
                       src={projectBySlug.get(slug).image}
@@ -129,8 +145,19 @@ export default function ProjectStop({ stop }) {
                       loading="lazy"
                     />
                   </div>
-                </div>
-              ))}
+                );
+                return (
+                  <div key={slug} className="big-shot" data-shot-of={slug} data-code={codeOf(slug)}>
+                    {isLab ? (
+                      <CaseLink slug={slug} name={localize(stop.points.find((point) => point.slug === slug).name, lang)}>
+                        {shot}
+                      </CaseLink>
+                    ) : (
+                      shot
+                    )}
+                  </div>
+                );
+              })}
             </div>
           </div>
           <StopLog stop={stop} />
