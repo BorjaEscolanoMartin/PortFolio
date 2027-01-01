@@ -76,7 +76,7 @@ test('after a change of language the lines still end on the dots, and the entry 
   // stars move, and the constellation keeps its size.
   await page.setViewportSize({ width: 900, height: 800 })
   await open(page)
-  await page.addStyleTag({ content: '[data-galaxy="automation"] .galaxy-title { max-width: 125px; min-height: 0; white-space: normal }' })
+  await page.addStyleTag({ content: '[data-galaxy="automation"] .galaxy-title { max-width: 110px; min-height: 0; white-space: normal }' })
   await goToChapter(page)
   await expect.poll(() => constellation(page).locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
   const top = () => tech(page, 'openhab').evaluate((el) => el.offsetTop)

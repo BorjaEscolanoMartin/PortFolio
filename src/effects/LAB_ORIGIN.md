@@ -78,10 +78,11 @@ by the effect tests.
   `color-scheme` is set on `.work`; the text of the second tap comes from `data-tap-hint`.
   Its look is the one approved for the Portfolio, not the lab's (plan U12; the open project and the
   miniatures, U17 to U22). In the stack: names in
-  JetBrains Mono and area titles in the accent; dots that grow with the projects that use a technology
-  (`data-uses`), from their centre; on desktop, rows, letters and gaps that go with the room over the
+  JetBrains Mono and area titles in the accent; the main stack in Ryver Sans Bold, larger, also during a
+  selection (plan U17, block 2c); dots that grow with the projects that use a technology
+  (`data-uses`), from their centre; on desktop, rows, letters and gaps that go with the room under the
   chapter's bar, also out of the journey, and a smaller sway below 1024 px, where the titles keep the room
-  of two lines; on mobile, the main stack keeps its size during a selection, so that no name changes row.
+  of two lines.
   In the windows, on desktop: the frame is only the miniature's, which has the lab's journey shape and
   no address; the label is out of it, in Ryver Sans Bold, with the number (or its ✓) dark on the
   accent; larger dots in the bar, and the four captures of the lab fill their cells.

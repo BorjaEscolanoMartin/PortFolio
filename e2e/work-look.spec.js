@@ -127,11 +127,32 @@ for (const [width, height] of SIZES) {
     const [one, next] = await Promise.all(['vite', 'tailwind'].map((id) => tech(page, id).evaluate((el) => el.getBoundingClientRect().top)))
     expect(next - one).toBeCloseTo(clamp(24, free * 0.033, 34), 1)
     expect(await px(tech(page, 'vite').locator('.star-name'), 'font-size')).toBeCloseTo(names, 1)
-    expect(await px(tech(page, 'react').locator('.star-name'), 'font-size')).toBeCloseTo(names * 1.08, 1)
+    // The main stack is larger, in its letter and in its row.
+    expect(await px(tech(page, 'react').locator('.star-name'), 'font-size')).toBeCloseTo(names * 1.42, 1)
+    expect(await tech(page, 'react').evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(clamp(24, free * 0.033, 34) * 1.34, 1)
+    const title = page.locator('.galaxy-title').first()
+    expect(await px(title, 'font-size')).toBeCloseTo(width <= 1200 ? 11 : names, 1)
+    expect(await px(title, 'margin-bottom')).toBe(10)
     const gap = await stars(page).evaluate((root) => root.querySelector('.windows').getBoundingClientRect().top - root.querySelector('.galaxies').getBoundingClientRect().bottom)
     expect(gap).toBeCloseTo(clamp(14, free * 0.05, 52), 1)
     // The width goes with the room too.
     expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.95), 1)
+  })
+
+  test(`the stack has five equal columns and the margins of the design, at ${width}×${height}`, async ({ page }) => {
+    await open(page, { width, height })
+    const { root, areas, sway } = await stars(page).evaluate((el) => {
+      const plain = (one) => { const { left, right } = one.getBoundingClientRect(); return { left, right } }
+      const first = [...el.querySelector('[data-galaxy]').querySelectorAll('[data-tech]')].slice(0, 5).map((one) => one.getBoundingClientRect().left)
+      return { root: plain(el), areas: [...el.querySelectorAll('[data-galaxy]')].map(plain), sway: first.map((left) => left - first[0]) }
+    })
+    expect(areas).toHaveLength(5)
+    const wide = areas.map(({ left, right }) => right - left)
+    for (const one of wide) expect(one).toBeCloseTo(wide[0], 1)
+    for (const i of [1, 2, 3, 4]) expect(areas[i].left - areas[i - 1].right).toBeCloseTo(24, 1)
+    expect(areas[0].left - root.left).toBeCloseTo(Math.max(20, width * 0.03), 1)
+    expect(root.right - areas[4].right).toBeCloseTo(Math.max(56, width * 0.03), 1)
+    expect(sway).toEqual([0, 12, 24, 8, 0].map((value) => expect.closeTo(value, 1)))
   })
 
   test(`the windows keep their distance and their shape, at ${width}×${height}`, async ({ page }) => {
@@ -151,6 +172,29 @@ for (const [width, height] of SIZES) {
   })
 }
 
+// On a wide and low window the columns are as narrow as on a small one.
+for (const lang of ['es', 'en']) {
+  for (const [width, height] of [[1280, 500], [1093, 520], [1280, 600], [1920, 600], [1440, 649]]) {
+    test(`during a selection no title of an area reaches the next one nor moves its stars, at ${width}×${height} (${lang})`, async ({ page }) => {
+      await open(page, { width, height, lang })
+      const before = await places(page)
+      await tech(page, 'react').click()
+      const titles = page.locator('.galaxy-title')
+      await expect(titles.last()).toContainText(/0 (de|of) \d/)
+      const gaps = await titles.evaluateAll((all) => {
+        const boxes = all.map((one) => {
+          const text = document.createRange()
+          text.selectNodeContents(one)
+          return text.getBoundingClientRect()
+        })
+        return boxes.slice(1).map((box, i) => box.left - boxes[i].right)
+      })
+      expect(Math.min(...gaps)).toBeGreaterThanOrEqual(8)
+      expect(await places(page)).toEqual(before)
+    })
+  }
+}
+
 /** Diameters: main or 2 projects, 12; then by how many use it. */
 const DOTS = { vite: 9, 'power-bi': 12, tailwind: 12, postgresql: 14, docker: 16, python: 20 }
 
@@ -160,9 +204,13 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
     const nameOf = (id) => tech(page, id).locator('.star-name')
     const dotOf = (id) => tech(page, id).locator('[data-tech-dot]')
 
-    expect(await css(nameOf('vite'), 'color', 'font-weight')).toEqual({ color: 'rgb(180, 184, 169)', 'font-weight': '400' })
+    expect(await css(nameOf('vite'), 'color', 'font-weight')).toEqual({ color: 'rgb(146, 150, 138)', 'font-weight': '400' })
     expect(await css(nameOf('react'), 'color', 'font-weight')).toEqual({ color: 'rgb(255, 255, 255)', 'font-weight': '700' })
-    for (const id of ['vite', 'react']) expect((await css(nameOf(id), 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
+    expect((await css(nameOf('vite'), 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
+    expect((await css(nameOf('react'), 'font-family'))['font-family']).toMatch(/^"?Ryver Sans/)
+    expect((await px(nameOf('react'), 'font-size')) / (await px(nameOf('vite'), 'font-size'))).toBeCloseTo(1.42, 2)
+    // Their exact width: a button rounds each letter to pixels of its own, and the names come out wider.
+    for (const id of ['vite', 'react']) await expect(nameOf(id)).toHaveCSS('text-rendering', 'geometricprecision')
     const title = page.locator('.galaxy-title').first()
     expect(await css(title, 'color', 'font-weight')).toEqual({ color: LIME, 'font-weight': '400' })
     expect((await css(title, 'font-family'))['font-family']).toMatch(/^"?JetBrains Mono/)
@@ -194,6 +242,14 @@ for (const [width, height] of [[1366, 650], [390, 844]]) {
     expect((await ring('react')).border).toBe(1)
     expect((await ring('react')).apart).toBeGreaterThanOrEqual(2)
     expect((await ring('docker')).content).toBe('none')
+
+    // A selection changes the colour of the main stack, never its letter: lit, selected or dim.
+    const letter = (id) => css(nameOf(id), 'font-family', 'font-size', 'font-weight', 'letter-spacing')
+    const main = ['sql', 'pandas', 'react']
+    const letters = await Promise.all(main.map(letter))
+    await tech(page, 'pandas').click()
+    for (const [id, state] of [['pandas', 'selected'], ['react', 'dim']]) await expect(tech(page, id)).toHaveAttribute('data-state', state)
+    expect(await Promise.all(main.map(letter))).toEqual(letters)
 
     // During a selection, the areas with nothing lit turn grey, and the rest stay.
     await tech(page, 'sql').click()
@@ -320,10 +376,10 @@ for (const [width, height] of SIZES) {
       expect(ink.left, word).toBeGreaterThan(0)
       expect(ink.right, word).toBeLessThan(screen)
       expect(Math.abs(ink.left - (screen - ink.right)), `${word}: the two margins`).toBeLessThanOrEqual(2)
-      if (lang === 'es') expect((ink.right - ink.left) / screen, 'as wide as it was').toBeCloseTo(0.9, 1)
+      expect(size / screen, 'the size of the design').toBeCloseTo(0.234, 3)
       heights.push(ink.height)
 
-      expect((box.bottom - scene.bottom) / box.height).toBeCloseTo(0.11, 2)
+      expect((box.bottom - scene.bottom) / box.height).toBeCloseTo(0.14, 2)
       await expect(page.locator('.scene')).toHaveCSS('overflow-y', 'clip')
       expect(await coveredByWord(page)).toBe(0)
     }
@@ -394,7 +450,7 @@ for (const lang of ['es', 'en']) {
       expect(Math.abs(ink.left - (width - ink.right)), 'the two margins of the word').toBeLessThanOrEqual(2)
       // Cut by the edge of the screen, as out of the journey.
       const word = await page.locator('.word').boundingBox()
-      expect((word.y + word.height - height) / word.height).toBeCloseTo(0.11, 2)
+      expect((word.y + word.height - height) / word.height).toBeCloseTo(0.14, 2)
       expect(await coveredByWord(page)).toBe(0)
     })
   }
