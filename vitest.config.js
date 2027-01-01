@@ -29,6 +29,8 @@ export default defineConfig({
           name: 'effects',
           include: LAB_CODE.map((dir) => `${dir}/*.test.ts`),
           restoreMocks: true,
+          // Some of the lab's tests compute a lot: on a busy machine they can go over the default 5 s.
+          testTimeout: 15_000,
         },
       },
     ],

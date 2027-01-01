@@ -7,6 +7,14 @@ describe('ui texts', () => {
     expect(Object.keys(ui.en.nav).sort()).toEqual(Object.keys(ui.es.nav).sort());
   });
 
+  it('has the same work chapter keys in Spanish and English, all with text', () => {
+    expect(ui.es.work).toBeDefined();
+    expect(Object.keys(ui.en.work ?? {}).sort()).toEqual(Object.keys(ui.es.work).sort());
+    for (const lang of ['es', 'en']) {
+      for (const text of Object.values(ui[lang].work)) expect(text.trim()).not.toBe('');
+    }
+  });
+
   it('has the redesigned hero texts in Spanish, as in the lab demo', () => {
     const { hero, nav } = ui.es;
     expect(hero.titleParts).toEqual(['Desarrollador Full-Stack ·', 'Datos e IA aplicada']);

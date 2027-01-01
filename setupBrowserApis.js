@@ -1,9 +1,12 @@
-// Browser APIs the hero effects use and jsdom does not have, for the `app` test project only
+import { afterAll } from 'vitest';
+
+// Browser APIs the page's effects use and jsdom does not have, for the `app` test project only
 // (plan C1): the `effects` project runs the lab's copied tests in the environment they were
 // written for, where each test stubs what it needs. Each stub does the least that lets the
 // effects run, and all but getContext are installed only when jsdom lacks the API (jsdom
 // has getContext, but it only logs "Not implemented"): no media query matches, the
-// observers never report, the fonts are ready at once and images decode at once.
+// observers never report, the fonts are ready at once and report no later load, and images
+// decode at once.
 
 if (typeof window.matchMedia !== 'function') {
   window.matchMedia = (media) => ({
@@ -32,7 +35,12 @@ if (typeof window.ResizeObserver !== 'function') window.ResizeObserver = NoopObs
 if (!document.fonts) {
   Object.defineProperty(document, 'fonts', {
     configurable: true,
-    value: { ready: Promise.resolve(), load: () => Promise.resolve([]) },
+    value: {
+      ready: Promise.resolve(),
+      load: () => Promise.resolve([]),
+      addEventListener() {},
+      removeEventListener() {},
+    },
   });
 }
 
@@ -66,3 +74,27 @@ if (typeof Range.prototype.getClientRects !== 'function') {
     return [{ left: 0, top: 0, right: width, bottom: 16, width, height: 16, x: 0, y: 0 }];
   };
 }
+
+// jsdom has <dialog> and its `open` attribute, but not the methods: these show it, close it and tell of it
+// a moment later, as the browser does. There is no top layer, nor Escape.
+if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    if (!this.open) return;
+    this.open = false;
+    queueMicrotask(() => this.dispatchEvent(new Event('close')));
+  };
+}
+
+// ScrollTrigger never stops its interval: one that fires with jsdom already gone fails the whole run, with
+// every test passed. What a file leaves running ends with it.
+const startInterval = globalThis.setInterval;
+const running = [];
+globalThis.setInterval = (...args) => {
+  const interval = startInterval(...args);
+  running.push(interval);
+  return interval;
+};
+afterAll(() => running.forEach((interval) => clearInterval(interval)));

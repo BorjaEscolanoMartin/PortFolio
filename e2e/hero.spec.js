@@ -24,6 +24,13 @@ test.beforeEach(async ({ page }) => {
       if (document.documentElement?.hasAttribute(mark)) window.__heroMarkSeen = true
     }).observe(document, { attributes: true, subtree: true, attributeFilter: [mark] })
   }, MARK)
+  // And the covers of the name, which last less than a second.
+  await page.addInitScript(() => {
+    window.__heroCoversSeen = false
+    new MutationObserver(() => {
+      window.__heroCoversSeen ||= document.querySelector('[data-hero] [data-block-reveal-cover]') !== null
+    }).observe(document, { childList: true, subtree: true })
+  })
 })
 
 test.afterEach(() => {
@@ -32,11 +39,14 @@ test.afterEach(() => {
 
 const markSeen = (page) => page.evaluate(() => window.__heroMarkSeen)
 const hero = (page) => page.locator('[data-hero]')
-const covers = (page) => page.locator('[data-block-reveal-cover]')
+/** The chapter's bar has another one. */
+const headerPause = (page) => page.locator('header').getByRole('button', { name: 'Pausar animaciones' })
+/** Of the hero: the titles of the journey have theirs. */
+const covers = (page) => hero(page).locator('[data-block-reveal-cover]')
 
 test('plays the entry and ends it: the mark goes, the name reveal runs, the trail canvas is there', async ({ page }) => {
   await page.goto(PAGE)
-  await expect(covers(page).first()).toBeAttached()
+  await page.waitForFunction(() => window.__heroCoversSeen)
   await expect(page.locator('html')).not.toHaveAttribute(MARK, /.*/, { timeout: 10_000 })
   await expect(covers(page)).toHaveCount(0, { timeout: 10_000 })
   expect(await markSeen(page)).toBe(true)
@@ -46,14 +56,14 @@ test('plays the entry and ends it: the mark goes, the name reveal runs, the trai
 
 test('saves "Pausar animaciones": the next visit starts paused, without the head script mark', async ({ page }) => {
   await page.goto(PAGE)
-  const pause = page.getByRole('button', { name: 'Pausar animaciones' })
+  const pause = headerPause(page)
   await expect(pause).toHaveAttribute('aria-pressed', 'false')
   await pause.click()
   await expect(pause).toHaveAttribute('aria-pressed', 'true')
   expect(await page.evaluate((key) => localStorage.getItem(key), PAUSE_KEY)).toBe('true')
 
   await page.reload()
-  await expect(page.getByRole('button', { name: 'Pausar animaciones' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(headerPause(page)).toHaveAttribute('aria-pressed', 'true')
   await expect(hero(page).locator('[data-code-trail] canvas')).toHaveCount(1)
   expect(await markSeen(page)).toBe(false)
   await expect(covers(page)).toHaveCount(0)
@@ -97,7 +107,7 @@ for (const width of HEADER_WIDTHS) {
 test('at 375 px the header pause button is named "Pausar animaciones"', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 })
   await page.goto(PAGE)
-  await expect(page.getByRole('button', { name: 'Pausar animaciones' })).toBeVisible()
+  await expect(headerPause(page)).toBeVisible()
 })
 
 for (const width of HEADER_WIDTHS) {
@@ -173,7 +183,7 @@ test('the header lies over the hero, edge to edge, and scrolls away with the pag
 
 test('the links and the pause text are in the bar from 768 px, and in the menu or hidden below', async ({ page }) => {
   await page.goto(PAGE)
-  const pause = page.getByRole('button', { name: 'Pausar animaciones' })
+  const pause = headerPause(page)
   const link = page.locator('header').getByRole('link', { name: 'Trabajo' })
   const menu = page.getByRole('button', { name: 'Menú' })
   await page.setViewportSize({ width: 768, height: 800 })
@@ -226,7 +236,7 @@ for (const width of [375, 1280]) {
         const { fontFamily, fontSize, fontWeight, textTransform } = getComputedStyle(el)
         return { fontFamily, fontSize, fontWeight, textTransform }
       })
-    const pauseFont = await font(page.getByRole('button', { name: 'Pausar animaciones' }))
+    const pauseFont = await font(headerPause(page))
     expect(pauseFont.fontFamily).toMatch(/^"?JetBrains Mono"?,/)
     expect(pauseFont.textTransform).toBe('none')
     for (const name of ['Trabajo', 'Trayectoria', 'Contacto']) {

@@ -1,0 +1,1307 @@
+/*
+ * Styles of the work chapter, adapted from lab-efectos (demos/constellation/constellation.css and
+ * demos/scroll-tour/chapter.css at 1c3fbdb); not a byte copy. Differences, listed in
+ * src/effects/LAB_ORIGIN.md: everything hangs from .work, as the lab's names are generic; the accent
+ * and the fonts come from the @theme in src/index.css; the text that the lab's CSS writes comes from the
+ * page. "NOTES.md" and the S numbers in the comments are lab-efectos'.
+ */
+@import '@fontsource/jetbrains-mono/700.css';
+
+/* Full width, with its own background, like the hero. */
+.work {
+  /* The design's own background and ink, a touch apart from the hero's. */
+  --color-bg: #0a0a0b;
+  --color-ink: #f2f2ec;
+  /* The letters keep their exact width: rounded to pixels, some systems break the lines elsewhere. */
+  text-rendering: geometricPrecision;
+  position: relative;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 400 1rem/1.4 var(--font-sans);
+  /* Dark scrollbar for the row of projects on mobile. */
+  color-scheme: dark;
+  --accent: var(--color-accent);
+  --line: #2a2e22;
+  /* The open project: its lines, its greys and the background of its window. */
+  --edge: #2c2f26;
+  --dot-off: #3a3d33;
+  --soft: #a2a698;
+  --window-black: #0b0d09;
+  /* The height of the bar on top, and its letter. */
+  --bh: clamp(72px, 3.8vw, 96px);
+  --bf: clamp(13px, 0.7vw, 17px);
+  /* The room under the bar: on desktop, the constellation grows with it. */
+  --free: calc(100vh - var(--bh));
+}
+
+/* The chapter's word, behind the constellation; only on desktop. The entry fades it in, so it is out
+   of the constellation, on its own element. */
+.work .word { display: none; }
+
+/* The constellation. The effect never positions anything: it only measures. */
+.work .constellation {
+  --bg: var(--color-bg);
+  --ink: var(--color-ink);
+  /* The lab's own grey for this chapter, lighter than --color-muted. */
+  --muted: #c4c6bd;
+  --name: #b4b8a9;
+  --name-rest: #92968a;
+  --dot: #cfd1c7;
+  --dim: #3a3d35;
+  --grey: #6e6e6e;
+  --window-bg: #14170f;
+  --window-line: #2a2e22;
+  /* Halo: dark outline hugging the letters, so a line crossing a name breaks only around them. */
+  --halo: 0 0 1px var(--bg), 1px 0 1px var(--bg), -1px 0 1px var(--bg), 0 1px 1px var(--bg), 0 -1px 1px var(--bg),
+    1px 1px 1px var(--bg), -1px -1px 1px var(--bg), 1px -1px 1px var(--bg), -1px 1px 1px var(--bg), 0 0 4px var(--bg);
+  /* The effect's contract (NOTES.md): containing block of the line layer, and a stacking
+     context so the layer sits behind the pieces but above the root's own background. */
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  /* 80rem of content, as in the lab: Tailwind counts the padding in the width. */
+  max-width: 83rem;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+/* Stack: five columns, one per galaxy. */
+.work .galaxies {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.work .galaxy-title {
+  margin: 0 0 1rem;
+  font: 400 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  text-shadow: var(--halo);
+}
+
+/* "of <total>" only means something during a selection. */
+.work [data-constellation]:not([data-selection]) .galaxy-total {
+  display: none;
+}
+
+/* A galaxy with no lit or selected tech during a selection: its title turns grey. */
+.work [data-galaxy][data-state='dim'] .galaxy-title {
+  color: var(--grey);
+}
+
+.work .stars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The stars sway left and right so they do not form a rigid column. */
+.work .stars li:nth-child(4n + 2) { margin-inline-start: 0.75rem; }
+.work .stars li:nth-child(4n + 3) { margin-inline-start: 1.5rem; }
+.work .stars li:nth-child(4n) { margin-inline-start: 0.5rem; }
+
+.work .star {
+  display: inline-flex;
+  align-items: center;
+  /* Room for the largest dot and its ring. */
+  gap: 0.75rem;
+  padding: 0.15rem 0.3rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: none;
+  color: var(--name);
+  font: 400 0.875rem var(--font-mono);
+  /* Buttons do not inherit it, and would round each letter to pixels. */
+  text-rendering: inherit;
+  /* A fixed line height in rem, never relative to the font size: a state that changes the
+     name's size or weight must not change the layout (see NOTES.md). */
+  line-height: 1.25rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.work .star:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Every dot takes the same room and grows from its centre: a negative margin gives back what is over
+   9 px, so the names stay in line and the lines, which end in the centre, do not move. Never with a
+   scale, which the entry animates. */
+.work .star-dot {
+  --size: 9px;
+  position: relative;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  margin: calc((9px - var(--size)) / 2);
+  border-radius: 50%;
+  background: var(--dot);
+}
+
+/* The main stack, and what several projects use: the more projects, the larger. */
+.work .star:is([data-main], [data-uses]) .star-dot {
+  --size: 12px;
+  background: var(--accent);
+}
+.work .star[data-uses='3'] .star-dot { --size: 14px; }
+.work .star[data-uses='4'] .star-dot { --size: 16px; }
+.work .star[data-uses='5'] .star-dot { --size: 18px; }
+.work .star[data-uses='6'] .star-dot { --size: 20px; }
+
+/* The main stack has its own letter, larger, also during a selection: that one only changes colours,
+   so that nothing moves. */
+.work .star[data-main] .star-name {
+  font: 700 1.42em/1.1 var(--font-sans);
+  letter-spacing: -0.005em;
+}
+
+/* At rest the main stack is white, with an accent ring on the dot, and the other names step back. Only
+   without a selection (S21): during one, only the lit pieces stand out. [data-constellation]
+   is in the page's HTML, so without JavaScript the highlight shows. */
+.work [data-constellation]:not([data-selection]) .star-name { color: var(--name-rest); }
+.work [data-constellation]:not([data-selection]) .star[data-main] .star-name { color: #ffffff; }
+
+/* The ring's defaults are the start of the pulse (scale 1, opacity 0.6), never its end, so it
+   shows whenever the pulse is not running and there is no selection. The pulse animates
+   these two variables. */
+.work [data-constellation]:not([data-selection]) .star[data-main] .star-dot::after {
+  content: '';
+  position: absolute;
+  /* Thin, and 3 px away from the dot. */
+  inset: -4px;
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  transform: scale(var(--ring-scale, 1));
+  opacity: var(--ring-opacity, 0.6);
+  pointer-events: none;
+}
+
+.work .star-name {
+  /* A name never wraps, whatever its weight or size (see NOTES.md). */
+  white-space: nowrap;
+  text-shadow: var(--halo);
+}
+
+/* A transition takes the duration of the rule of the state it reaches: the base rule has the
+   way out of a selection, each state's rule the way in (the effect sets both variables). */
+.work .star,
+.work .star-name,
+.work .star-dot {
+  transition:
+    color var(--constellation-select-out, 0ms) ease-out,
+    background-color var(--constellation-select-out, 0ms) ease-out,
+    border-color var(--constellation-select-out, 0ms) ease-out,
+    box-shadow var(--constellation-select-out, 0ms) ease-out;
+}
+
+/* Lit techs come in with the selection's duration, each after its delay (the effect orders them
+   by distance to the window). Only this rule has the delay: going dim or back to rest is at once. */
+.work .star[data-state='lit'],
+.work .star[data-state='lit'] .star-name,
+.work .star[data-state='lit'] .star-dot {
+  transition-duration: var(--constellation-select-in, 0ms);
+  transition-delay: var(--constellation-delay, 0ms);
+}
+
+/* Lit techs: dot and name in the accent colour, the dot with a halo. */
+.work .star[data-state='lit'] .star-name {
+  color: var(--accent);
+}
+
+.work .star[data-state='lit'] .star-dot {
+  background: var(--accent);
+  box-shadow: 0 0 6px 1px var(--accent);
+}
+
+/* The selected tech: name in the accent, bold, and a thin accent frame (the base border is
+   1 px transparent, so nothing moves). Never an accent background. */
+.work .star[data-state='selected'],
+.work .star[data-state='selected'] .star-name {
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .star[data-state='selected'] {
+  border-color: var(--accent);
+}
+
+.work .star[data-state='selected'] .star-name {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* Dim techs change colour to a dark grey, never opacity, so the lines do not show through. */
+.work .star[data-state='dim'],
+.work .star[data-state='dim'] .star-name,
+.work .star[data-state='dim'] .star-dot {
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .star[data-state='dim'] .star-name {
+  color: var(--dim);
+}
+
+.work .star[data-state='dim'] .star-dot {
+  background: var(--dim);
+}
+
+/* Projects: one row of small windows, in order. */
+.work .windows {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  align-items: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The states set the frame here and its box draws it: the whole window on mobile, and only its
+   miniature on desktop. */
+.work .window {
+  --frame: var(--window-line);
+  --halo-box: none;
+  --frame-time: var(--constellation-select-out, 0ms);
+  display: flex;
+  flex-direction: column;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    border-color var(--frame-time) ease-out,
+    box-shadow var(--frame-time) ease-out,
+    translate var(--frame-time) ease-out,
+    opacity var(--frame-time) ease-out;
+}
+
+.work .mini {
+  display: block;
+  transition:
+    border-color var(--frame-time) ease-out,
+    box-shadow var(--frame-time) ease-out;
+}
+
+/* The selected project's window: accent frame, halo, and up 4 px. The lift is a transform (the
+   `translate` property), so it moves neither the layout nor the lines, which are measured
+   without transforms; and it is separate from `transform`, which the entry animates. */
+.work .window[data-state='selected'] {
+  --frame: var(--accent);
+  --halo-box: 0 0 14px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+  --frame-time: var(--constellation-select-in, 0ms);
+  translate: 0 -4px;
+}
+
+/* A lit project's window (one of the selected tech's projects): accent frame only, with no
+   halo and no lift, which stay the selected window's. */
+.work .window[data-state='lit'] {
+  --frame: var(--accent);
+  --frame-time: var(--constellation-select-in, 0ms);
+}
+
+/* A group window is framed with any of its captures; it has the halo of a selected window, without
+   the lift (the captures stay in place), only when one of them is selected. */
+.work [data-project-group][data-state='lit'] {
+  --frame: var(--accent);
+  --frame-time: var(--constellation-select-in, 0ms);
+}
+.work [data-project-group]:has(.group-shot[data-state='selected']) {
+  --halo-box: 0 0 14px 2px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* The other windows lose opacity during a selection, on one level only: a dim group window
+   fades as a whole, and inside a group that is not dim only the dim captures fade. */
+.work .window[data-state='dim'] {
+  --frame-time: var(--constellation-select-in, 0ms);
+}
+.work .window[data-state='dim'],
+.work [data-project-group]:not([data-state='dim']) .group-shot[data-state='dim'] {
+  opacity: 0.45;
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+.work .window:focus-visible,
+.work .group-shot:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.work .window-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border-bottom: 1px solid var(--window-line);
+  color: var(--muted);
+  font: 0.7rem/1 var(--font-mono);
+  white-space: nowrap;
+}
+
+/* Two dots: two whole tiles, as with 1rem the second dot is cut. */
+.work .window-dots {
+  flex: none;
+  width: 1.2rem;
+  height: 0.4rem;
+  background: radial-gradient(circle, #3a3f30 0.2rem, transparent 0.21rem) 0 0 / 0.6rem 0.4rem repeat-x;
+}
+
+.work .window-address {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Capture: frame and mask both clip, so the entry sweep can move them (see the spec's 900 ms row). */
+.work .shot,
+.work .shot-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.work .shot {
+  aspect-ratio: 16 / 10;
+}
+
+.work .shot-mask {
+  height: 100%;
+}
+
+.work .shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.work .window-label {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.8rem;
+  text-shadow: var(--halo);
+}
+
+.work .window-name { font-weight: 700; }
+
+/* The number, dark on the accent. */
+.work .window-mark {
+  flex: none;
+  align-self: start;
+  padding: 0 4px;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--color-bg);
+  /* A line and a half, with its border. */
+  font: 700 0.8em / calc(1.5em - 2px) var(--font-mono);
+  text-shadow: none;
+}
+/* A ✓ after the name once its stop has passed; its room is there from the start, so nothing moves. It
+   is drawn: Ryver Sans has no such letter, and each system would put its own. */
+.work .window-check {
+  flex: none;
+  width: 0.71em;
+  height: 0.55em;
+  /* In the middle of the first line of the name. */
+  margin-top: calc(0.5lh - 0.34em);
+  visibility: hidden;
+  background: var(--accent);
+  /* High contrast takes the backgrounds away, and this one is the drawing. */
+  forced-color-adjust: none;
+  clip-path: polygon(0 0.28em, 0.105em 0.175em, 0.27em 0.34em, 0.605em 0.005em, 0.71em 0.11em, 0.27em 0.55em);
+}
+.work [data-passed] .window-check { visibility: visible; }
+
+/* The lab is not one more number. */
+.work [data-project-group] .window-mark {
+  background: none;
+  color: var(--accent);
+}
+
+/* Lines and chains the effect draws: their colour is the page's. */
+.work .constellation > svg line,
+.work .constellation > svg polyline {
+  stroke: var(--muted);
+  stroke-width: 1;
+}
+
+/* With the whole journey seen, every line stays green. */
+.work[data-phase='after'] .constellation > svg line:not([data-state]) { stroke: #7ba32f; }
+
+/* The selected piece's lines take the accent; their opacity is the effect's (see NOTES.md). */
+.work .constellation > svg line[data-state='lit'] {
+  stroke: var(--accent);
+}
+
+/* Group window: the small projects' captures in a grid, each its own project. */
+.work .group-shots {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+}
+
+.work .group-shot {
+  display: block;
+  /* Transparent at rest, so a lit capture's outline fades in its colour; inside the capture,
+     as the group window clips what goes past its edges. */
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  transition:
+    opacity var(--constellation-select-out, 0ms) ease-out,
+    outline-color var(--constellation-select-out, 0ms) ease-out;
+}
+
+/* A lit capture (one of the selected tech's projects): a thin accent outline. */
+.work .group-shot[data-state='lit'] {
+  outline-color: var(--accent);
+  transition-duration: var(--constellation-select-in, 0ms);
+}
+
+/* The chapter's bar, on top of the journey and with no background nor border (plan, block 2b). Out of
+   the journey it lies over the constellation only while the keyboard is in it, without moving the
+   page, and with the controls that work there. */
+.work .chapter-bar {
+  position: absolute;
+  z-index: 3;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  height: var(--bh);
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  color: #ecece6;
+  font: 400 var(--bf) / 1 var(--font-mono);
+}
+.work:not([data-mode='tour']) .chapter-bar { background: var(--color-bg); }
+.work:not([data-mode='tour']) .chapter-bar:not(:focus-within) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.work:not([data-mode='tour']) :is(.bar-home, .bar-where, .bar-net, .bar-stack, .veil) { display: none; }
+.work :is(.chapter-bar, .panel) :is(a, button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Buttons do not take it from the chapter, and their letters would be wider. */
+.work .chapter-bar button { text-rendering: inherit; }
+
+.work .bar-home {
+  flex: none;
+  margin: -4px;
+  padding: 4px;
+}
+.work .bar-home svg {
+  width: calc(var(--bf) * 2.3);
+  height: auto;
+  overflow: visible;
+}
+/* For its entry, which traces it first. */
+.work .bar-home path {
+  stroke: #ecece6;
+  stroke-width: 14;
+  stroke-opacity: 0;
+}
+.work .bar-home path:first-child { stroke: var(--accent); }
+
+/* Where the journey is: what comes and what goes roll one after another. */
+.work .bar-where {
+  position: relative;
+  flex: none;
+  width: calc(var(--bf) * 18);
+  height: calc(var(--bf) * 2.7);
+  margin-left: calc(var(--bf) * 1.1);
+}
+.work .bar-where::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--dot-off);
+  transform: scaleY(var(--rule, 1));
+}
+.work .bar-roll {
+  position: absolute;
+  inset: 0 0 0 calc(var(--bf) * 1.1);
+  overflow: hidden;
+}
+.work .bar-roll > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: calc(var(--bf) * 0.75);
+  align-content: center;
+  align-items: center;
+  white-space: nowrap;
+}
+.work .bar-roll > span:not(:has(b)) { grid-template-columns: 1fr; }
+.work .bar-roll b {
+  grid-row: 1 / 3;
+  color: var(--accent);
+  font: 900 calc(var(--bf) * 2.35) / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.work .bar-roll strong { font: 700 calc(var(--bf) * 1.18) / 1.25 var(--font-sans); }
+.work .bar-roll small {
+  color: var(--soft);
+  font-size: calc(var(--bf) * 0.9);
+  line-height: 1.35;
+}
+.work .bar-roll em {
+  color: var(--accent);
+  font-style: normal;
+}
+/* The dot of the main stack, with its ring. */
+.work .bar-roll i {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin: 0 0.75em 0 0.3em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3px var(--accent);
+}
+
+/* The projects, as a small constellation: chapterBar.ts places the stars and draws the rest. */
+.work .bar-net {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(262px, 30vw, 760px);
+  height: 100%;
+  translate: -50% 0;
+}
+.work .bar-net svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.work .bar-line { stroke: #454a3c; }
+.work .bar-line-on {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.work .bar-dust { fill: #8a8d81; }
+.work .bar-head {
+  fill: #efffd2;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+.work .bar-burst {
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0;
+}
+/* Around the current star, a dot for each technology of its project. */
+.work .bar-satellites {
+  opacity: 0;
+  scale: 0.2;
+  transition: opacity 0.25s, scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.work .bar-satellites[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+.work .bar-spin { animation: bar-spin 24s linear infinite paused; }
+.work .chapter-bar:not([data-paused]) .bar-satellites[data-open] .bar-spin { animation-play-state: running; }
+@keyframes bar-spin {
+  to { rotate: 360deg; }
+}
+.work .bar-satellites circle {
+  fill: #5c6350;
+  transition: fill 0.2s;
+}
+.work .bar-satellites circle[data-lit] { fill: var(--accent); }
+.work .bar-net li { position: absolute; }
+.work .bar-net button {
+  position: absolute;
+  top: calc(var(--bh) * -0.24);
+  width: calc(var(--bf) * 3.4);
+  height: calc(var(--bh) * 0.72);
+  color: #8a8d81;
+  cursor: pointer;
+  translate: -50% 0;
+}
+.work .bar-star {
+  position: absolute;
+  top: calc(var(--bh) * 0.24);
+  left: 50%;
+  width: var(--star);
+  height: var(--star);
+  margin: calc(var(--star) / -2);
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1.5px #6b7060;
+  transition: background 0.25s, box-shadow 0.25s;
+}
+.work .bar-number {
+  position: absolute;
+  inset: calc(var(--bh) * 0.24 + 1.45 * var(--bf)) 0 auto;
+  font-size: calc(var(--bf) * 0.92);
+  transition: color 0.2s;
+}
+.work [data-seen] .bar-star {
+  background: var(--accent);
+  box-shadow: none;
+}
+.work .bar-net :is([data-seen], :hover, :focus-visible) .bar-number { color: #ecece6; }
+.work .bar-net button:is(:hover, :focus-visible) .bar-star { box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px var(--accent); }
+.work .bar-net [data-current] .bar-star {
+  background: var(--accent);
+  box-shadow: 0 0 16px rgb(163 230 53 / 75%);
+}
+.work .bar-net [data-current] .bar-number {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* The controls: under the cursor, a block of the accent sweeps their background, as in the titles. */
+.work .bar-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+.work .bar-controls > * {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: calc(var(--bf) * 2.7);
+  padding: 0 calc(var(--bf) * 1.1);
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0 100% no-repeat;
+  font: 700 calc(var(--bf) * 1.18) / 1.2 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-size 0.28s cubic-bezier(0.6, 0, 0.2, 1), color 0.16s 0.06s;
+}
+.work .bar-controls > :is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: var(--color-bg);
+}
+.work .bar-controls svg {
+  flex: none;
+  width: 0.75em;
+  height: auto;
+  color: var(--accent);
+  transition: color 0.16s 0.06s;
+}
+.work .bar-controls > :is(:hover, :focus-visible) svg { color: var(--color-bg); }
+.work .chapter-bar:not([data-paused]) .bar-controls a:hover svg { animation: bar-down 0.5s; }
+@keyframes bar-down {
+  50% { translate: 0 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work .bar-spin,
+  .work .chapter-bar .bar-controls a:hover svg { animation: none; }
+  .work .bar-controls > * { transition: none; }
+}
+.work .bar-stack + a::before {
+  content: '';
+  position: absolute;
+  inset: 28% auto 28% 0;
+  width: 1px;
+  background: var(--dot-off);
+}
+.work .bar-controls .bar-pause {
+  justify-content: center;
+  width: calc(var(--bf) * 2.6);
+  height: calc(var(--bf) * 2.6);
+  margin-left: calc(var(--bf) * 0.7);
+  padding: 0;
+  box-shadow: inset 0 0 0 1px #4a5140;
+}
+.work .bar-pause[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--accent); }
+.work .bar-pause svg { width: calc(var(--bf) * 1.15); }
+@media (max-width: 1100px) {
+  .work .bar-controls > :not(.bar-pause) { padding: 0 calc(var(--bf) * 0.6); }
+}
+
+/* A stop: its text, its window and its log, as in the approved design (plan U17). Every measure is in
+   --u, which is a pixel on a screen of 1280 × 640 under the bar; the texts have a smallest size. */
+.work .stop {
+  --u: min(1px, 100vw / 440);
+  /* One column, as wide as the large window. */
+  max-width: 45.5rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem;
+}
+.work .frame {
+  display: grid;
+  gap: calc(28 * var(--u));
+}
+.work .panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(12 * var(--u));
+}
+.work .panel-number {
+  color: var(--accent);
+  font: 900 calc(120 * var(--u)) / 0.8 var(--font-sans);
+  letter-spacing: -0.04em;
+}
+.work .panel h3 {
+  font: 700 calc(56 * var(--u)) / 1 var(--font-sans);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.work [data-stop='cuadros-de-mando'] h3 { font-size: calc(48 * var(--u)); }
+.work .panel-line {
+  color: #e8e9e2;
+  font: 400 max(14px, calc(17 * var(--u))) / 1.45 var(--font-mono);
+}
+/* What is not typed yet keeps its room, and is there for screen readers. */
+.work [data-untyped] { color: transparent; }
+/* The cursor takes no room, and gives no place to break a word. */
+.work [data-cursor] { position: relative; }
+.work [data-cursor]::after {
+  content: '';
+  position: absolute;
+  bottom: 0.12em;
+  left: 0.12em;
+  width: 0.55em;
+  height: 1.1em;
+  background: var(--accent);
+  animation: work-cursor 1.1s steps(1) 5;
+}
+@keyframes work-cursor {
+  50% { opacity: 0; }
+}
+.work .panel-points {
+  display: flex;
+  flex-direction: column;
+  gap: calc(8 * var(--u));
+  list-style: none;
+}
+.work .panel-points li {
+  display: flex;
+  gap: 0.65em;
+  color: #cfd1c7;
+  font-size: max(13px, calc(15 * var(--u)));
+  line-height: 1.4;
+}
+.work .panel-points li::before {
+  /* Not to be read; the first one is for browsers without the second. */
+  content: '>';
+  content: '>' / '';
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+.work .panel-points a {
+  /* Easier to press: 24 px high, without moving the text. */
+  display: inline-block;
+  margin-block: -3px;
+  padding-block: 3px;
+  text-decoration: underline 1px var(--accent);
+  text-underline-offset: 3px;
+}
+.work .panel-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(10 * var(--u));
+  padding-top: calc(6 * var(--u));
+}
+.work .panel-buttons a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(36px, calc(44 * var(--u)));
+  padding: 0 calc(18 * var(--u));
+  border: 1px solid var(--accent);
+  border-radius: 2px;
+  color: var(--accent);
+  font: 700 max(12px, calc(14 * var(--u))) / 1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.work .panel-buttons a:first-child {
+  background: var(--accent);
+  color: var(--color-bg);
+}
+.work .panel-buttons a:hover { filter: brightness(1.12); }
+/* They all leave the site. */
+.work .panel-buttons a::after {
+  content: '↗';
+  content: '↗' / '';
+  margin-inline-start: 1ch;
+}
+/* Closer to its buttons than to the rest. */
+.work .panel-note {
+  margin-top: calc(-4 * var(--u));
+  color: var(--soft);
+  font-size: max(12px, calc(12.5 * var(--u)));
+  line-height: 1.4;
+}
+
+/* The large window. */
+.work .place {
+  min-width: 0;
+}
+.work .big {
+  overflow: hidden;
+  border: 1px solid var(--edge);
+  background: var(--window-black);
+}
+.work .big-bar {
+  display: flex;
+  align-items: center;
+  gap: calc(16 * var(--u));
+  height: calc(34 * var(--u));
+  padding: 0 calc(12 * var(--u));
+  border-bottom: 1px solid var(--edge);
+  color: var(--soft);
+  font: 400 max(11px, calc(12 * var(--u))) / 1 var(--font-mono);
+}
+.work .big-dots {
+  display: flex;
+  gap: calc(8 * var(--u));
+}
+.work .big-dots span {
+  width: calc(8 * var(--u));
+  height: calc(8 * var(--u));
+  border-radius: 50%;
+  background: var(--dot-off);
+}
+.work .big-dots span:first-child { background: var(--accent); }
+.work .big-shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* Out of the journey every capture is seen whole, with its own shape; Pets, only its upper part. */
+.work [data-shot-of='pets'] img {
+  aspect-ratio: 1.5;
+  object-fit: cover;
+  object-position: top;
+}
+/* The lab: four cells of the same size in the shape of any other capture, each from its top. */
+.work [data-stop='laboratorio'] .big-shots {
+  display: grid;
+  grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+  gap: 2px;
+  aspect-ratio: 1.89;
+  background: var(--edge);
+}
+.work [data-stop='laboratorio'] .big-shot { min-height: 0; }
+.work [data-stop='laboratorio'] :is(.big-shot, [data-compile-shot]) { height: 100%; }
+.work [data-stop='laboratorio'] .big-shot img {
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+/* Each one opens its case, and says its name over the code of its compilation. */
+.work .shot-link {
+  position: relative;
+  display: block;
+  height: 100%;
+  outline: none;
+}
+.work .shot-name {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  max-width: 100%;
+  padding: calc(5 * var(--u)) calc(9 * var(--u));
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: 700 max(11px, calc(12 * var(--u))) / 1.3 var(--font-mono);
+}
+.work .shot-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border: 2px solid var(--accent);
+  opacity: 0;
+  pointer-events: none;
+}
+.work .shot-link:is(:hover, :focus-visible)::after { opacity: 1; }
+/* The frames that follow the window have its corners. */
+.work .place > svg rect { rx: 0; }
+
+/* The log under the window. */
+.work .log {
+  margin-top: calc(14 * var(--u));
+  color: var(--soft);
+  font: 400 max(12px, calc(13 * var(--u))) / 1.6 var(--font-mono);
+}
+.work :is(.log-prompt, .log-tech) { color: var(--accent); }
+.work .log-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 1ch;
+  color: #e8e9e2;
+}
+/* One block per character: as many as --cells, lit whole ones. Without the journey, all of them. */
+.work .log-blocks {
+  --cells: 32;
+  --off: #23271c;
+  position: relative;
+  flex: none;
+  width: calc(var(--cells) * 1ch);
+  height: 1em;
+  background: repeating-linear-gradient(90deg, var(--off) 0 calc(1ch - 1px), transparent 0 1ch);
+}
+.work .log-blocks::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 calc(1ch - 1px), transparent 0 1ch);
+  clip-path: inset(0 calc(100% - 100% * round(var(--built, 1) * var(--cells), 1) / var(--cells)) 0 0);
+}
+@media (max-width: 1250px) {
+  .work .log-blocks { --cells: 20; }
+}
+.work .log-stack {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 2.4ch;
+  margin-top: calc(8 * var(--u));
+  font-size: max(11.5px, calc(11.5 * var(--u)));
+  line-height: 1.7;
+}
+.work .log-area { white-space: nowrap; }
+.work .log-tech + .log-tech { margin-inline-start: 1ch; }
+/* The narrowest screens have less room than the longest area. */
+@media (max-width: 419px) {
+  .work .log-area { white-space: normal; }
+}
+
+/* Desktop: the measures go with the room under the chapter's bar, so that everything grows together. */
+@media (min-width: 860px) {
+  .work .scene {
+    position: relative;
+    container-type: inline-size;
+    /* It cuts the word by the bottom edge; `clip` does not make it a scroll container. */
+    overflow: clip;
+  }
+
+  .work .word {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    display: block;
+    /* 14 % of its height, which is 0.8 em, goes under the edge. The left one centres the letters as
+       they are drawn: from their start to their middle, measured with Ryver Sans Black. */
+    margin: 0 0 -0.112em -2.1034em;
+    /* TRABAJO takes almost the whole width; WORK has the same letter, so it is no taller. */
+    font: 900 23.4cqi / 0.8 var(--font-sans);
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: #fff;
+    opacity: 0.035;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .work .word:lang(en) { margin-left: -1.399em; }
+
+  .work .constellation {
+    /* Never under 24 px: it is the smallest target for a pointer. */
+    --row: clamp(24px, calc(var(--free) * 0.033), 34px);
+    /* With the width too: on a narrow and tall window the names would reach the next column. */
+    --name-size: clamp(12px, min(calc(var(--free) * 0.0165), 1.17vw), 16px);
+    justify-content: center;
+    gap: clamp(14px, calc(var(--free) * 0.05), 52px);
+    min-height: var(--free);
+    /* The width goes with the height too, as in the lab's journey. */
+    max-width: calc(var(--free) * 1.95);
+    padding: 0 max(56px, 3vw) 0 max(20px, 3vw);
+  }
+
+  .work .galaxies {
+    /* The last one is as wide as its title, which ends where the last window does. */
+    grid-template-columns: repeat(4, minmax(0, 1fr)) calc(var(--name-size) * 11.9);
+    gap: 24px;
+  }
+
+  .work .galaxy-title {
+    margin-bottom: 10px;
+    font-size: var(--name-size);
+    line-height: 1.3;
+    /* One that breaks during a selection, with "12 de 12", would move its stars from under the lines. */
+    white-space: nowrap;
+  }
+
+  .work .stars { gap: 0; }
+  .work .stars li { display: flex; }
+
+  .work .star {
+    height: var(--row);
+    gap: 8px;
+    padding-block: 0;
+    font-size: var(--name-size);
+  }
+  .work .star[data-main] { height: calc(var(--row) * 1.34); }
+
+  .work .windows { gap: clamp(18px, 3.6vw, 84px); }
+
+  /* The miniature: a bar, and the capture cropped to the shape that it has in the large window. */
+  .work .constellation {
+    --window-bg: var(--window-black);
+    --window-line: var(--edge);
+  }
+  .work .mini {
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 1px solid var(--frame);
+    background: var(--window-bg);
+    box-shadow: var(--halo-box);
+  }
+
+  .work .window-bar {
+    box-sizing: border-box;
+    height: 20px;
+    padding: 0 0.6rem;
+  }
+  .work .mini .window-address { display: none; }
+
+  .work .mini > .shot { aspect-ratio: 1.89; }
+  /* The lab: its four captures share that same shape. */
+  .work .group-shots {
+    aspect-ratio: 1.89;
+    grid-template: repeat(2, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr));
+    background: var(--edge);
+  }
+  .work .group-shot { min-height: 0; }
+  .work .group-shot .shot {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  /* Out of the miniature. A long name takes two lines under the narrowest ones. */
+  .work .window-label {
+    gap: 8px;
+    padding: 8px 0 0;
+    font-size: clamp(12px, min(calc(var(--free) * 0.018), 1.17vw), 17px);
+    line-height: 1.3;
+  }
+}
+
+/* Short enough for its column, also with "12 de 12": the columns are narrow on a low window too. */
+@media (min-width: 860px) and (max-width: 1200px), (min-width: 860px) and (max-height: 649px) {
+  .work .galaxy-title {
+    font-size: 11px;
+    letter-spacing: 0.02em;
+  }
+}
+
+/* Lower still, out of the journey: room for two lines, so that its stars do not move during a selection. */
+@media (min-width: 860px) and (max-height: 599px) {
+  .work .galaxy-title {
+    min-height: 2.6em;
+    white-space: normal;
+  }
+}
+
+/* "Laboratorio" and its mark need the room: it has no space where to take another line. */
+@media (min-width: 1024px) and (max-width: 1200px) {
+  .work .window-label { gap: 6px; }
+  .work .window-check { margin-inline-start: -3px; }
+}
+
+/* The narrowest five columns: the long names need the room of the gaps and of the sway. */
+@media (min-width: 860px) and (max-width: 1023px) {
+  .work .constellation {
+    padding-inline: 12px;
+    --name-size: 12px;
+  }
+
+  .work .galaxies {
+    /* Never by their content, which changes during a selection. */
+    grid-template-columns:
+      minmax(0, 1fr) minmax(0, 1.15fr) minmax(0, 1.02fr) minmax(0, 1.1fr) minmax(0, 0.93fr);
+    gap: 8px;
+  }
+
+  /* Room for the two lines that "12 de 12" takes, so that its stars do not move from under the lines. */
+  .work .galaxy-title {
+    min-height: 2.6em;
+    white-space: normal;
+  }
+
+  .work .stars li:nth-child(4n + 2) { margin-inline-start: 0.25rem; }
+  .work .stars li:nth-child(4n + 3) { margin-inline-start: 0.5rem; }
+  .work .stars li:nth-child(4n) { margin-inline-start: 0.25rem; }
+
+  /* The name under the number. */
+  .work .window-label { flex-wrap: wrap; }
+}
+
+/* Mobile: projects first, scrolling sideways; galaxies below as blocks, techs inline. */
+@media (max-width: 859px) {
+  .work .window {
+    overflow: hidden;
+    border: 1px solid var(--frame);
+    border-radius: 8px;
+    background: var(--window-bg);
+    box-shadow: var(--halo-box);
+  }
+
+  .work .constellation {
+    padding: 2rem 1rem;
+  }
+
+  .work .windows { order: -1; }
+
+  .work .windows {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: min(70%, 16rem);
+    overflow-x: auto;
+    /* overflow-x: auto clips vertically too (overflow-y computes to auto): room above and
+       below for the selected window's 4 px lift and its halo (14 px blur, 2 px spread),
+       given back with negative margins so the rest of the layout does not move. The bottom
+       keeps its former 0.5rem before the scrollbar. */
+    --row-room: 1.25rem;
+    padding-block: var(--row-room) calc(var(--row-room) + 0.5rem);
+    margin-block: calc(-1 * var(--row-room));
+    scroll-snap-type: x proximity;
+  }
+
+  .work .windows > li {
+    scroll-snap-align: start;
+  }
+
+  .work .galaxies {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+
+  .work .stars {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+  }
+
+  .work .stars li:nth-child(n) {
+    margin-inline-start: 0;
+  }
+
+  /* A tapped project tells that a second tap opens its case (spec "Móvil"): on its window's
+     label, or on the group's label when the project is one of its captures. */
+  .work .window[data-state='selected'] .window-label::after,
+  .work [data-project-group]:has(.group-shot[data-state='selected']) .window-label::after {
+    /* The page writes the text, in its language. */
+    content: attr(data-tap-hint);
+    color: var(--accent);
+  }
+}
+
+/* The journey: all of it in one screen, under the bar. */
+.work[data-mode='tour'] {
+  height: calc(var(--tour-screens) * 100vh);
+}
+.work[data-mode='tour'] .stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: clip;
+}
+/* Until its effect arrives there is only its room, and the constellation. */
+.work[data-mode='tour']:not([data-phase]) :is(.stop, .chapter-bar) { visibility: hidden; }
+
+.work[data-mode='tour'] .veil {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  background: var(--color-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* As wide as the screen, for the word; the constellation is centred. */
+.work[data-mode='tour'] .scene {
+  position: absolute;
+  inset: var(--bh) 0 0;
+  /* During the whole journey: put on by phases, its layer would be made in the same frame as a selection. */
+  will-change: transform, opacity;
+}
+.work[data-mode='tour'] .constellation {
+  width: min(var(--free) * 1.95, 100%);
+  max-width: none;
+  height: 100%;
+}
+
+/* The open project: a frame of 1280 × 640 u, centred under the bar, so that it grows the same on every
+   screen. The panel on the left and the window on the right, in the same place in every stop. */
+.work[data-mode='tour'] .stop {
+  --u: min(100vw / 1280, (100vh - var(--bh)) / 640);
+  position: absolute;
+  inset: var(--bh) 0 0;
+  display: grid;
+  place-items: center;
+  max-width: none;
+  padding: 0;
+  pointer-events: none;
+}
+.work[data-mode='tour'] .frame {
+  position: relative;
+  display: block;
+  width: calc(1280 * var(--u));
+  height: calc(640 * var(--u));
+}
+.work[data-mode='tour'] :is(.panel, .place) {
+  position: absolute;
+  top: calc(76 * var(--u));
+}
+.work[data-mode='tour'] .panel {
+  left: calc(48 * var(--u));
+  width: calc(440 * var(--u));
+}
+.work[data-mode='tour'] .place {
+  left: calc(520 * var(--u));
+  width: calc(680 * var(--u));
+}
+/* Every capture has the same shape, from its top; in the lab, the four of them together. */
+.work[data-mode='tour'] .big-shots { aspect-ratio: 1.89; }
+.work[data-mode='tour'] :is(.big-shot, [data-compile-shot]) { height: 100%; }
+.work[data-mode='tour'] .big-shot img {
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+  object-position: top;
+}
+/* Only a capture with its trail takes the pointer. */
+.work[data-mode='tour'] [data-trail='on'] { pointer-events: auto; }
+
+/* The panel comes in by time, one text after another, and its buttons once it is ready. Hidden with
+   opacity, so that it stays in the accessibility tree. */
+.work[data-mode='tour'] :is(.panel > *, .log) {
+  opacity: 0;
+  transition: opacity 160ms ease-out, translate 160ms ease-out;
+}
+.work[data-mode='tour'] .panel > :not(h3) { translate: 0 14px; }
+.work[data-mode='tour'] :is([data-panel='shown'] .panel > :not(.panel-buttons, .panel-note), [data-panel='ready'] .panel > *, :is([data-panel='shown'], [data-panel='ready']) .log) {
+  opacity: 1;
+  translate: none;
+  transition-duration: 360ms;
+  transition-delay: var(--wait, 0ms);
+}
+.work .panel-line { --wait: 160ms; }
+.work .panel-points { --wait: 240ms; }
+.work .log { --wait: 100ms; }
+/* The first time, the title has its own way in: it is there from the start, under its covers. */
+.work .panel h3 { --block-reveal-cover: var(--accent); }
+.work[data-mode='tour'] .panel h3:has([data-block-reveal-cover]) { transition: none; }
+/* Pressing something before that would jump to the rest of the stop as well. */
+.work[data-mode='tour'] [data-panel='ready'] :is(.panel, .shot-link) { pointer-events: auto; }
+
+/* The gap that a window leaves while it is out. */
+.work [data-flip-out] {
+  background: none;
+  outline: 1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+  outline-offset: -1px;
+}
+.work [data-flip-out] > * { visibility: hidden; }

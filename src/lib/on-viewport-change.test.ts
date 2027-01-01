@@ -33,11 +33,11 @@ class FakeIntersectionObserver {
   }
 }
 
-function observe() {
+function observe(...rest: [rootMargin?: string]) {
   vi.stubGlobal('IntersectionObserver', FakeIntersectionObserver);
   const el = document.createElement('div');
   const cb = vi.fn();
-  const stop = onViewportChange(el, cb);
+  const stop = onViewportChange(el, cb, ...rest);
   return { el, cb, stop, observer: FakeIntersectionObserver.last };
 }
 
@@ -51,6 +51,12 @@ describe('onViewportChange', () => {
     const { el, observer } = observe();
     expect(observer?.observed).toBe(el);
     expect(observer?.options?.rootMargin ?? '0px').toMatch(/^0(px)?( 0(px)?)*$/);
+    expect(observer?.options?.threshold ?? 0).toBe(0);
+  });
+
+  it('S-compile: onViewportChange: with a rootMargin, the observer counts that much around the screen too', () => {
+    const { observer } = observe('100% 0px');
+    expect(observer?.options?.rootMargin).toBe('100% 0px');
     expect(observer?.options?.threshold ?? 0).toBe(0);
   });
 

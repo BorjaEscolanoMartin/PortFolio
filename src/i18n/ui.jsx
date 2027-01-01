@@ -34,6 +34,30 @@ export const ui = {
       credential: 'MÁSTER FP · Inteligencia Artificial y Big Data · 2026',
       portraitAlt: 'Retrato de Borja Escolano',
     },
+    work: {
+      title: 'Stack y proyectos',
+      // Behind the constellation, only for the eye.
+      word: 'TRABAJO',
+      // "3 de 8": how many technologies of an area are lit during a selection.
+      countOf: 'de',
+      technologies: 'Tecnologías',
+      projects: 'Proyectos',
+      tapAgain: 'Toca otra vez para verlo',
+      home: 'BEM_DEV, volver al inicio',
+      // What the bar says along the journey: "comparten TypeScript", under the next project.
+      share: 'comparten',
+      mainStack: 'mi stack principal',
+      tourEnd: 'Recorrido completo',
+      back: 'Volver',
+      demo: 'Demo',
+      code: 'Código',
+      // "Demo de TuyTu Tech", for screen readers.
+      of: 'de',
+      // Under each window, along the compilation: "54% · compilando…".
+      building: 'compilando…',
+      built: '✓ compilado',
+      hoverForCode: 'pasa el cursor para ver el código',
+    },
     about: {
       title: 'SOBRE MÍ',
       paragraphs: [
@@ -66,15 +90,9 @@ export const ui = {
       title: 'EXPERIENCIA',
     },
     projects: {
-      title: 'PROYECTOS',
-      subtitle:
-        'Una colección de proyectos que combina desarrollo web full-stack con análisis de datos e inteligencia artificial, desde aplicaciones completas hasta modelos y dashboards de datos.',
-      filters: { all: 'Todos', web: 'Web', 'datos-ia': 'Datos e IA' },
       status: { completed: 'Completado', 'in-progress': 'En desarrollo', 'coming-soon': 'Próximamente' },
       screenshotAlt: 'Captura del proyecto',
       report: 'Informe (PDF)',
-      ctaQuestion: '¿Tienes un proyecto en mente? ¡Hablemos!',
-      ctaButton: 'Contactar',
     },
     contact: {
       title: 'CONTACTO',
@@ -136,6 +154,25 @@ Un saludo.`,
       credential: "VOCATIONAL MASTER'S · AI & Big Data · 2026",
       portraitAlt: 'Portrait of Borja Escolano',
     },
+    work: {
+      title: 'Stack and projects',
+      word: 'WORK',
+      countOf: 'of',
+      technologies: 'Technologies',
+      projects: 'Projects',
+      tapAgain: 'Tap again to see it',
+      home: 'BEM_DEV, back to the top',
+      share: 'both use',
+      mainStack: 'my main stack',
+      tourEnd: 'Tour complete',
+      back: 'Back',
+      demo: 'Demo',
+      code: 'Code',
+      of: 'for',
+      building: 'compiling…',
+      built: '✓ compiled',
+      hoverForCode: 'hover to see the code',
+    },
     about: {
       title: 'ABOUT ME',
       paragraphs: [
@@ -168,15 +205,9 @@ Un saludo.`,
       title: 'EXPERIENCE',
     },
     projects: {
-      title: 'PROJECTS',
-      subtitle:
-        'A collection of projects combining full-stack web development with data analysis and artificial intelligence, from complete applications to models and data dashboards.',
-      filters: { all: 'All', web: 'Web', 'datos-ia': 'Data & AI' },
       status: { completed: 'Completed', 'in-progress': 'In progress', 'coming-soon': 'Coming soon' },
       screenshotAlt: 'Screenshot of',
       report: 'Report (PDF)',
-      ctaQuestion: "Have a project in mind? Let's talk!",
-      ctaButton: 'Get in touch',
     },
     contact: {
       title: 'CONTACT',
