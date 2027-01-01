@@ -70,6 +70,12 @@ by the effect tests.
 - `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
   window and its captures are made apart. `tourRoom.js` (the room of the journey until its effect
   arrives) and `pageMoves.js` (links that cross the chapter go at once) are the Portfolio's own.
+- `src/components/work/caseView.ts` adapts `demos/flip-window/case-view.ts`, and `scrollLock.ts` is
+  `demos/flip-window/scroll-lock.ts` with another path. Differences: the URL opens and closes the case
+  (`useCaseRoute.js`), so Escape, the focus and the scroll of the page are in `CaseDialog.jsx`, which also
+  works without the animation. `caseWindow.js` adapts what `demos/scroll-tour/chapter-cases.ts` does to
+  choose the window that a case comes out of. `case.css` takes the dialog's rules from
+  `demos/scroll-tour/chapter.css`; the look of what is in it is the Portfolio's own.
 - `src/components/work/work.css` adapts `demos/constellation/constellation.css` and
   `demos/scroll-tour/chapter.css`. Differences: every rule hangs from `.work`; no `body` or `:root`
   rules; colours and fonts from the `@theme`; no background or border on `.constellation`, as in the

@@ -1,5 +1,5 @@
 // src/components/work/useWorkEffects.js
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { usePauseAnimations } from '../../motion/usePauseAnimations';
 import { jumpOverChapter, whenStill } from './pageMoves';
 import { keepTourRoom } from './tourRoom';
@@ -18,6 +18,7 @@ function loadWorkEffects() {
 /**
  * Starts the chapter's effects once, after the first render, and stops them on unmount, like
  * useHeroEffects in Hero.jsx: a mount undone before the module arrives never starts them.
+ * Returns what takes the page to a stop, which waits for them: they give the chapter its final height.
  */
 export function useWorkEffects(rootRef, lang, texts) {
   const { paused } = usePauseAnimations();
@@ -26,6 +27,8 @@ export function useWorkEffects(rootRef, lang, texts) {
   const langRef = useRef(lang);
   const textsRef = useRef(texts);
   const roomRef = useRef(null);
+  /** Who waits for the effects to start, or to be given up. */
+  const waitingRef = useRef([]);
 
   // Before the browser paints, and before it looks for the anchor of the URL.
   useLayoutEffect(() => {
@@ -52,6 +55,7 @@ export function useWorkEffects(rootRef, lang, texts) {
   useEffect(() => {
     let cancelled = false;
     let stopWaiting = () => {};
+    const settle = () => waitingRef.current.splice(0).forEach((go) => go());
     loadWorkEffects().then(
       ({ startWorkEffects }) => {
         if (cancelled) return;
@@ -63,15 +67,19 @@ export function useWorkEffects(rootRef, lang, texts) {
           } catch (error) {
             // Without its effect, the room would be many screens with no projects in them.
             roomRef.current?.({ giveBack: true });
+            settle();
             throw error;
           }
           roomRef.current?.();
+          settle();
         });
       },
       // Only a failed load is silenced: the chapter stays as written, with everything in view. An
       // error while starting the effects is not caught.
       () => {
-        if (!cancelled) roomRef.current?.({ giveBack: true });
+        if (cancelled) return;
+        roomRef.current?.({ giveBack: true });
+        settle();
       },
     );
     return () => {
@@ -81,4 +89,21 @@ export function useWorkEffects(rootRef, lang, texts) {
       effectsRef.current = null;
     };
   }, [rootRef]);
+
+  return useCallback(
+    (stop, signal) =>
+      new Promise((done) => {
+        function go() {
+          // Whoever has gone elsewhere meanwhile stays there.
+          if (signal.aborted) return void done();
+          if (effectsRef.current) return void effectsRef.current.showStop(stop, signal).then(done);
+          // Without effects, every project is in the page, one after another.
+          rootRef.current?.querySelectorAll('[data-tour-stop]')[stop]?.scrollIntoView({ behavior: 'instant' });
+          done();
+        }
+        if (effectsRef.current) go();
+        else waitingRef.current.push(go);
+      }),
+    [rootRef],
+  );
 }

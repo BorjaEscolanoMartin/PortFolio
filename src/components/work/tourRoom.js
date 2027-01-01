@@ -1,12 +1,16 @@
 // src/components/work/tourRoom.js
-import { screensOf } from '../../effects/scroll-tour/tour-position';
+import { progressAt, REST, screensOf } from '../../effects/scroll-tour/tour-position';
 import { workStops } from '../../data/work';
 import { matchesMedia, onMediaChange } from '../../lib/on-media-change';
 import { prefersReducedMotion } from '../../lib/prefers-reduced-motion';
 
 /** Where the journey is pinned, and its length: the defaults of scroll-tour.ts, which loads later. */
 const TOUR_QUERY = '(min-width: 1024px) and (min-height: 600px)';
-const SCREENS = screensOf({ stops: workStops.length, screensPerStop: 1.5, screensBefore: 0.5, screensAfter: 0.5 });
+const SHAPE = { stops: workStops.length, screensPerStop: 1.5, screensBefore: 0.5, screensAfter: 0.5 };
+const SCREENS = screensOf(SHAPE);
+
+/** The share of the journey at which a stop is read. */
+export const restProgressOf = (stop) => progressAt(stop + REST, SHAPE);
 
 /**
  * Keeps the room of the journey until its effect arrives, which then writes the same: otherwise the

@@ -295,9 +295,9 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 
 ### Pendientes
 
+- Fallo intermitente, anterior a este plan: con la máquina muy cargada, `npm test` puede acabar con error aunque pasen todos los tests. Va en un commit aparte.
 - «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
 - Conectar el punto de la barra a `onTravel` cuando el lab tenga la versión nueva de S-scroll-tour.
-- **Para el 2c**, además del stack principal: márgenes, altura y tamaño de la constelación y de las miniaturas como en la referencia, y la palabra TRABAJO (23.4vw, centrada).
 
 ## 9. Riesgos
 
@@ -368,3 +368,13 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - Con menos de 650 px de alto, que el prototipo tampoco cubre, las columnas se estrechan con el alto y los títulos pasan a 11 px: a 1366 × 600 dos se montaban durante una selección. Por debajo de 600 px, ya fuera del recorrido, tienen además sitio para dos líneas, y las estrellas no se mueven (hallazgos del revisor; tienen su test).
   - Diferencias con la captura a 1440: unos 7 px a la derecha, por el hueco de la barra de desplazamiento de la captura, y unos 5 px en vertical, porque en el prototipo los puntos grandes ensanchan su fila y aquí todas miden lo mismo (U12).
   - Cambian tests con commit: `work-look.spec.js` (medidas que sustituye el 2c) y `work.spec.js` (el título que se estrecha para ocupar dos líneas pasa de 125 a 110 px, porque su letra es menor; las aserciones no cambian).
+- L43 (2027-01-01). Bloque 3: la vista de caso, según 4.5. Lecturas y diferencias con el plan:
+  - La tecla Escape, el foco y el bloqueo del scroll están en `CaseDialog.jsx`, y no en `caseView.ts`, porque también hacen falta cuando el módulo no carga. Escape se escucha en la fase de captura: por eso ya no importa el orden de creación con la constelación (4.1).
+  - El módulo de la animación se pide al montar. Si el caso se abre antes de que llegue, ese caso se abre y se cierra sin animación.
+  - De un caso a otro por la URL (escribiéndola a mano), cerrar deja la página en `#proyectos` y no en el primer caso.
+  - Con enlace directo, la página va a la parada y el caso espera a que la ventana esté en su sitio, 3 s como mucho.
+  - Aspecto: no hay diseño aprobado de la vista abierta. Sigue el del proyecto abierto (barra con los tres puntos y la dirección, letra, verde y botones), con la captura entera a un 62 % del alto como máximo. La dirección es la de su parada: los cuatro del laboratorio comparten `~/laboratorio`.
+  - Además de `hashchange` se escucha `popstate`: Chromium no lanza el primero entre dos entradas con distinto `?lang=`, y el caso no se abría o se quedaba atascado (hallazgo del revisor).
+  - Con enlace directo no se usa `goTo`, sino un salto directo al reposo de la parada: el salto largo del efecto no se puede cortar, y quien pulsaba «Contacto» mientras tanto acababa en el proyecto (hallazgo del revisor).
+  - Con el botón adelante, el foco vuelve al último enlace que abrió ese caso, y no siempre al «Ver caso». Si ese enlace no puede recibirlo, como una miniatura durante el recorrido, va al «Ver caso». Si era el de un panel y la página está ya en otro sitio, al cerrar va a esa parada: el foco siempre está a la vista.
+  - Una recarga con un caso abierto desde la constelación deja la página en la parada de ese proyecto.

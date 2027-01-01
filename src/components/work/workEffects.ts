@@ -14,9 +14,12 @@ import { chapterBar, type BarTexts } from './chapterBar'
 import { cardCaptures, type CardCaptures } from './cardCaptures'
 import { openProject, type OpenProject } from './openProject'
 import { stopWindow, type StopWindow } from './stopWindow'
+import { restProgressOf } from './tourRoom'
 
 /** How long the captures wait to be prepared in a page that nobody moves: the entry of the hero goes first. */
 const PREPARE_MS = 3000
+/** How long a stop that the page is taken to is waited for: someone may take the page elsewhere meanwhile. */
+const SHOW_STOP_MS = 3000
 /** How much of the constellation is left behind an open project. */
 const SCENE_OPACITY = 0.03
 
@@ -33,6 +36,8 @@ export interface WorkEffects {
   setPaused(paused: boolean): void
   /** The page has written its texts in another language: what was measured from them is made again. */
   refreshTexts(texts: WorkTexts): void
+  /** Takes the page to a stop at once, and tells when its window is in its place. */
+  showStop(stop: number, signal: AbortSignal): Promise<void>
   destroy(): void
 }
 
@@ -47,6 +52,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   const smalls = [...root.querySelectorAll<HTMLElement>('[data-mini]')]
   let paused = options.paused
   let destroyed = false
+  const listening = new AbortController()
   /** The entry has been seen, or has been given up: a new constellation must not play it. */
   let entered = false
 
@@ -183,7 +189,30 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   const focused = stops.findIndex((stop) => stop.querySelector('[data-tour-panel]')?.contains(document.activeElement))
   if (focused !== -1) tour.goTo(focused)
 
+  // Only the keyboard gets to a link before its panel is ready. In flow there is no state: they are always there.
+  root.addEventListener(
+    'click',
+    (event) => {
+      const panel = (event.target as Element).closest('[data-tour-panel] a')?.closest<HTMLElement>('[data-tour-stop]')?.dataset.panel
+      if (panel !== undefined && panel !== 'ready') event.preventDefault()
+    },
+    { signal: listening.signal },
+  )
+
   return {
+    async showStop(stop, signal) {
+      if (windows.length === 0) {
+        stops[stop].scrollIntoView({ behavior: 'instant' })
+        return
+      }
+      // Not `tour.goTo`, whose far jump cannot be cut short: the visitor may be leaving.
+      const top = root.getBoundingClientRect().top + window.scrollY
+      window.scrollTo({ top: top + restProgressOf(stop) * (root.offsetHeight - window.innerHeight), behavior: 'instant' })
+      const isThere = () =>
+        stops[stop].dataset.panel === 'ready' && stops[stop].querySelector<HTMLElement>('[data-window]')!.dataset.state === 'open'
+      const end = performance.now() + SHOW_STOP_MS
+      while (!destroyed && !signal.aborted && !isThere() && performance.now() < end) await new Promise(requestAnimationFrame)
+    },
     setPaused(next) {
       if (destroyed || next === paused) return
       paused = next
@@ -211,6 +240,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
     destroy() {
       if (destroyed) return
       destroyed = true
+      listening.abort()
       waiting.abort()
       clearTimeout(timer)
       tour.destroy()

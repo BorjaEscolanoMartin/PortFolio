@@ -72,3 +72,16 @@ if (typeof Range.prototype.getClientRects !== 'function') {
     return [{ left: 0, top: 0, right: width, bottom: 16, width, height: 16, x: 0, y: 0 }];
   };
 }
+
+// jsdom has <dialog> and its `open` attribute, but not the methods: these show it, close it and tell of it
+// a moment later, as the browser does. There is no top layer, nor Escape.
+if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
+  HTMLDialogElement.prototype.showModal = function showModal() {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function close() {
+    if (!this.open) return;
+    this.open = false;
+    queueMicrotask(() => this.dispatchEvent(new Event('close')));
+  };
+}
