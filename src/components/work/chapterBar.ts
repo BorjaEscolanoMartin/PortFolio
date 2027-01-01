@@ -25,7 +25,7 @@ export interface ChapterBar extends EffectInstance {
 }
 
 /** Where each star is, in shares of the width and of the height. */
-const PLACES = [[0, 0.47], [0.18, 0.27], [0.38, 0.5], [0.6, 0.29], [0.79, 0.47], [1, 0.27]]
+const PLACES = [[0, 0.52], [0.18, 0.38], [0.38, 0.54], [0.6, 0.39], [0.79, 0.52], [1, 0.38]]
 const DUST = 22
 /** The letter of the bar at which the measures below are pixels. */
 const LETTER = 13

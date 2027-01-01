@@ -304,6 +304,7 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 
 - «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
 - Conectar el punto de la barra a `onTravel` cuando el lab tenga la versión nueva de S-scroll-tour.
+- Test intermitente: `e2e/case.spec.js`, «whoever leaves a case's address while the page is being taken to its project». Con la máquina cargada, quien pulsa «Contacto» durante el salto acaba a veces en el proyecto (una vez, a 4644 px de Contacto). Cifras del revisor, con 12 procesos: 2 fallos de 120 en `7832952` y 0 de 120 en `39fcd08`; con 3 procesos, 0 de 40 en `39fcd08`. Falló además una vez en el código de `f3830f9`. Causa sin encontrar; puede ser un fallo real. No se arregla aquí: el efecto de scroll del lab va a cambiar esa parte. Repetirlo 120 veces después de copiar el efecto nuevo.
 
 ## 9. Riesgos
 
@@ -392,3 +393,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 - L48 (2027-01-01). Rojo de U23, primera ronda: CAMBIOS. El borrador aprobado perdía o debilitaba tres aserciones que no se habían contado al usuario: la URL tras el segundo toque en móvil, el estado de la ficha según `projects.ts` y que el primer toque no abre ninguna. Restauradas. Tampoco se había contado que otros dos tests de `case.spec.js` abren ahora desde un nombre del Laboratorio, y no desde la constelación; uno de ellos («Escape… pinned») pasa por eso a la medida de móvil.
   Hallazgos al escribir el código: si los efectos no cargaban, quien pedía una parada después de ese fallo se quedaba esperando; y una captura cuya ventana no está en su sitio no puede recibir el foco, que va entonces a su nombre.
 - L49 (2027-01-01). U24: borrados `Projects.jsx`, su test y sus textos (título, subtítulo, filtros y llamada a contactar). Se conservan `categories` en los datos y los textos de estado, captura e informe, que usa el capítulo.
+- L50 (2027-01-01). Ajuste de la barra, pedido por el usuario: las seis estrellas bajan a .52, .38, .54, .39, .52 y .38 del alto. Los puntos que rodean a la actual quedan a 11,1 px o más del borde de arriba en cualquier punto de su giro (15,2 a 2560). Diff de `chapter-bar.spec.js` aprobado, con un test nuevo de las distancias; después se le añadió la espera a que la página reaccione, sin cambiar ninguna aserción, porque a 1024 fallaba 5 de 12 veces (hallazgo del revisor).

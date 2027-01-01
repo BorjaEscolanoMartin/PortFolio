@@ -8,7 +8,7 @@ const DARK = 'rgb(10, 10, 11)'
 /** How many technologies each project has, from projects.ts; the lab, those of its four. */
 const TECHS = [10, 11, 7, 8, 5, 21]
 /** Where each star is, in shares of the width and of the height. */
-const PLACES = [[0, 0.47], [0.18, 0.27], [0.38, 0.5], [0.6, 0.29], [0.79, 0.47], [1, 0.27]]
+const PLACES = [[0, 0.52], [0.18, 0.38], [0.38, 0.54], [0.6, 0.39], [0.79, 0.52], [1, 0.38]]
 const REST = 0.74
 const clamp = (min, value, max) => Math.min(max, Math.max(min, value))
 const letterOf = (width) => clamp(13, width * 0.007, 17)
@@ -110,6 +110,32 @@ for (const [width, height] of [[1024, 600], [1280, 800], [1440, 800], [2560, 127
     }
     await expect(net(page).locator('.bar-dust circle')).toHaveCount(22)
     expect(await drawn(page)).toBeLessThanOrEqual(1.5)
+  })
+}
+
+for (const [width, height] of [[1024, 600], [1440, 800], [2560, 1271]]) {
+  test(`the small constellation keeps its distance from the top and from the titles, at ${width} px`, async ({ page }) => {
+    await open(page, { width, height })
+    for (const i of TECHS.keys()) {
+      await goTo(page, i + REST)
+      await expect(satellites(page).nth(i)).toHaveCSS('opacity', '1')
+      // Wherever they are in their turn: the farthest that any of them gets from its star.
+      const top = await satellites(page).nth(i).evaluate((group) => {
+        const star = group.getScreenCTM()
+        return Math.min(...[...group.querySelectorAll('circle')].map((dot) => star.f - Math.hypot(dot.cx.baseVal.value, dot.cy.baseVal.value) - dot.r.baseVal.value))
+      })
+      expect(top, `${i}`).toBeGreaterThanOrEqual(10)
+    }
+    await goTo(page, -0.2)
+    await expect(page.locator('[data-work]')).toHaveAttribute('data-phase', 'before')
+    const { under, toTitles } = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect()
+      const numbers = Math.max(...[...document.querySelectorAll('.bar-number')].map((el) => box(el).bottom))
+      const titles = Math.min(...[...document.querySelectorAll('.galaxy-title')].map((el) => box(el).top))
+      return { under: box(document.querySelector('.chapter-bar')).bottom - numbers, toTitles: titles - numbers }
+    })
+    expect(under).toBeGreaterThanOrEqual(0)
+    expect(toTitles).toBeGreaterThanOrEqual(8)
   })
 }
 
