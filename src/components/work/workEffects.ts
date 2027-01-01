@@ -224,7 +224,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         stops[stop].scrollIntoView({ behavior: 'instant' })
         return
       }
-      // Not `tour.goTo`, whose far jump cannot be cut short: the visitor may be leaving.
+      // Not `tour.goTo`, which goes there by steps: an address takes to its stop at once. What is seen is there
+      // at once too, or half a second later from the stop next to it, as it goes after the page.
       const top = root.getBoundingClientRect().top + window.scrollY
       window.scrollTo({ top: top + restProgressOf(stop) * (root.offsetHeight - window.innerHeight), behavior: 'instant' })
       const isThere = () =>

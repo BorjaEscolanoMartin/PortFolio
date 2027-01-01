@@ -69,12 +69,16 @@ export function jumpOverChapter(root) {
     const crossed = Math.min(to, chapter.bottom) - Math.max(from, chapter.top);
     // The chapter's own link always: with the page already there, the browser could be about to take
     // it back to show the link.
-    if (crossed > window.innerHeight || root.contains(link)) jump(target);
+    if (crossed <= window.innerHeight && !root.contains(link)) return;
+    // Once the journey has heard the click too, and has let go of the page: while it moves it, what
+    // `scroll-behavior` says is the journey's, and the jump would leave it written for good.
+    window.addEventListener('click', () => jump(target), { once: true, signal: listening.signal });
   }
-  document.addEventListener('click', onClick);
+  const listening = new AbortController();
+  document.addEventListener('click', onClick, { signal: listening.signal });
 
   return () => {
-    document.removeEventListener('click', onClick);
+    listening.abort();
     stopJump();
   };
 }

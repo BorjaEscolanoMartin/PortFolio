@@ -12,6 +12,8 @@ const CHANGE = { timeout: 15_000 }
 const chapter = (page) => page.locator('[data-work]')
 const stopOf = (page, i) => page.locator('[data-tour-stop]').nth(i)
 const star = (page, name) => page.getByRole('navigation', { name: 'Proyectos' }).getByRole('button', { name })
+const scrollY = (page) => page.evaluate(() => window.scrollY)
+const topOf = (page, id) => page.locator(`#${id}`).evaluate((el) => Math.abs(Math.round(el.getBoundingClientRect().top)))
 
 async function open(page, hash = '') {
   await page.goto('about:blank')
@@ -121,3 +123,108 @@ for (const [from, to, name] of [[0, 3, 'Pets'], [4, 1, 'DataInsight AI']]) {
     expect(after.every((one, i) => i === 0 || one >= after[i - 1] - 0.001), 'never back').toBe(true)
   })
 }
+
+test('with the mouse, a window of the constellation opens its project by steps, and no other one', async ({ page }) => {
+  await open(page)
+  await goTo(page, -0.2)
+  await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
+  await record(page)
+  await page.locator('[data-project="pets"]').click()
+  await isAt(page, 3)
+  const frames = await recorded(page)
+  expect(placesOf(frames)).toHaveLength(2)
+  expect([...new Set(frames.flatMap(({ out }) => out))]).toEqual([3])
+  expect(Math.max(...frames.map(({ veil }) => veil))).toBe(0)
+  // From the constellation there is nothing to close: 0.74 s of wait and 3.16 s to open.
+  expect(frames.find(({ ready }) => ready.includes(3)).at).toBeGreaterThan(2500)
+})
+
+test('with Enter it is the jump of the focus that takes there, at once, with the focus in sight', async ({ page }) => {
+  await open(page)
+  for (const [slug, stop, name] of [['pets', 3, 'Código de Pets'], ['yolo', LAB, 'YOLO']]) {
+    await goTo(page, -0.2)
+    await expect.poll(() => page.locator('.window[style*="opacity"]').count(), { timeout: 10_000 }).toBe(0)
+    await page.locator(`[data-project="${slug}"]`).focus()
+    await record(page)
+    await page.keyboard.press('Enter')
+    await isAt(page, stop)
+    // A change under way would go on from here.
+    await page.waitForTimeout(1500)
+    const frames = await recorded(page)
+    expect(frames.find(({ ready }) => ready.includes(stop)).at, slug).toBeLessThan(1500)
+    expect(placesOf(frames), slug).toHaveLength(2)
+    expect([...new Set(frames.flatMap(({ out }) => out))], slug).toEqual([stop])
+    // Its veil has come and gone.
+    expect(Math.max(...frames.map(({ veil }) => veil)), slug).toBeGreaterThan(0.5)
+    expect(frames.at(-1).veil, slug).toBe(0)
+    const focused = stopOf(page, stop).getByRole('link', { name, exact: true })
+    await expect(focused).toBeFocused()
+    await expect(focused).toBeInViewport({ ratio: 1 })
+    await expect(stopOf(page, stop).locator('[data-tour-panel]')).toHaveCSS('opacity', '1')
+    await isAt(page, stop)
+  }
+})
+
+// Going to a stop by its address is still at once (showStop), but what is seen goes after the page.
+for (const [what, from, hash, stop] of [
+  ['the next project', 2, 'pets', 3],
+  ['a far one', 0, 'cuadros-de-mando', 4],
+  ['the lab, from the project before it', 4, 'laboratorio', LAB],
+  ['the lab, from the first one', 0, 'laboratorio', LAB],
+]) {
+  test(`the address of ${what} gets there well before giving up`, async ({ page }) => {
+    await open(page)
+    await goTo(page, from + REST)
+    const ms = await page.evaluate(async ([hash, stop]) => {
+      const el = document.querySelectorAll('[data-tour-stop]')[stop]
+      const start = performance.now()
+      location.hash = `#/proyectos/${hash}`
+      const isThere = () => el.dataset.panel === 'ready' && el.querySelector('[data-window]').dataset.state === 'open'
+      while (!isThere()) {
+        if (performance.now() - start > 5000) break
+        await new Promise(requestAnimationFrame)
+      }
+      return performance.now() - start
+    }, [hash, stop])
+    console.log(`showStop ${what}: ${Math.round(ms)} ms`)
+    expect(ms).toBeLessThan(2000)
+    await isAt(page, stop)
+  })
+}
+
+// The links out of the chapter go at once, whatever is moving the page: theirs is the last word.
+for (const [when, wait] of [['while the project closes', 300], ['while the other one opens', 2000]]) {
+  for (const [link, id] of [['header a[href="#contacto"]', 'contacto'], ['#inicio a[href="#contacto"]', 'contacto'], ['header a[href="#experiencia"]', 'experiencia']]) {
+    test(`a link outside (${link}) goes at once to its section ${when}`, async ({ page }) => {
+      await open(page)
+      await goTo(page, 1 + REST)
+      await star(page, 'Cuadros de mando').click()
+      await page.waitForTimeout(wait)
+      await record(page)
+      // They are out of sight: as the keyboard, without moving the page to them.
+      await page.locator(link).first().evaluate((el) => el.click())
+      await expect.poll(() => topOf(page, id)).toBeLessThanOrEqual(1)
+      // The change would have ended by now.
+      await page.waitForTimeout(3500)
+      const frames = await recorded(page)
+      const end = await scrollY(page)
+      expect(await topOf(page, id)).toBeLessThanOrEqual(1)
+      expect(placesOf(frames).slice(1).filter((y) => Math.abs(y - end) > 200)).toEqual([])
+      expect(new URL(page.url()).hash).toBe(`#${id}`)
+      await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+    })
+  }
+}
+
+// The effect itself moves the page little by little here, and for that it writes the behaviour of the scroll.
+test('a link outside, pressed while the page is being moved, leaves the page moving little by little for the rest', async ({ page }) => {
+  await open(page)
+  await goTo(page, 1.3)
+  await star(page, 'DataInsight AI').click()
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto')
+  await page.locator('header a[href="#contacto"]').first().evaluate((el) => el.click())
+  await expect.poll(() => topOf(page, 'contacto')).toBeLessThanOrEqual(1)
+  // Once the jump is over, and not before.
+  await page.waitForTimeout(1500)
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+})
