@@ -3,9 +3,11 @@ import type { TourEffect } from '../../lib/effect';
 import { matchesMedia, onMediaChange } from '../../lib/on-media-change';
 import { prefersReducedMotion } from '../../lib/prefers-reduced-motion';
 import { followBlocks, type FlowBlocks, showBlock, showEnd } from './flow-blocks';
+import { exitOf } from './tour-leave';
 import { createMover, type TourMover } from './tour-mover';
 import { coveredAt, momentAt, panelAt, positionAt, progressAt, REST, screensOf, type TourMoment, type TourPanel, type TourPhase, type TourShape, type TourValues, valuesAt } from './tour-position';
 import { followScroll, type TourScroll } from './tour-scroll';
+import { createView, type TourView } from './tour-view';
 
 export type TourMode = 'tour' | 'flow';
 
@@ -24,6 +26,10 @@ export interface ScrollTourOptions {
   /** The part of a stop where it does, from 0 to 1. Default from 0.44 to 0.87. */
   magnetStart?: number;
   magnetEnd?: number;
+  /** How long what is seen takes to go after the scroll, in milliseconds: at 0 it is always where the scroll is. Default 220. */
+  smoothing?: number;
+  /** Multiplies the times of a change of project. Default 1. */
+  changePace?: number;
   /** How the scene is with a window all the way out. Default 1.08 and 0.06. */
   sceneScale?: number;
   sceneOpacity?: number;
@@ -33,6 +39,8 @@ export interface ScrollTourOptions {
   onStop?: (stop: number, values: TourValues) => void;
   /** Called each time the phase or the current stop changes; there is none in `before` nor in `after`. */
   onPhase?: (phase: TourPhase, stop: number | null) => void;
+  /** Called each time the point of the rail changes, from 0 to the number of stops: in a change of project it goes straight to the new one. */
+  onTravel?: (point: number) => void;
 }
 
 const sceneEase = gsap.parseEase('power2.inOut');
@@ -55,7 +63,8 @@ function recede(scene: HTMLElement, zoom: number, { scale, opacity }: { scale: n
 interface Shown extends TourMoment {
   values: TourValues[];
   panels: TourPanel[];
-  /** How much of each stop has been covered, from 0 to 1. */
+  /** The point of the rail, and how much of each stop it has covered, from 0 to 1. */
+  travel: number;
   covered: number[];
   /** Of the current stop. */
   zoom: number;
@@ -75,7 +84,7 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
   const stops = [...root.querySelectorAll<HTMLElement>('[data-tour-stop]')];
   if (!stage || stops.length === 0) return { destroy() {}, goTo() {}, goToEnd() {} };
 
-  const { screensPerStop = 1.5, screensBefore = 0.5, screensAfter = 0.5, minWidth = 1024, minHeight = 600, magnet = true, magnetStart = 0.44, magnetEnd = 0.87, sceneScale = 1.08, sceneOpacity = 0.06 } = options;
+  const { screensPerStop = 1.5, screensBefore = 0.5, screensAfter = 0.5, minWidth = 1024, minHeight = 600, magnet = true, magnetStart = 0.44, magnetEnd = 0.87, smoothing = 220, changePace = 1, sceneScale = 1.08, sceneOpacity = 0.06 } = options;
   const shape: TourShape = { stops: stops.length, screensPerStop, screensBefore, screensAfter };
   const tourQuery = `(min-width: ${minWidth}px) and (min-height: ${minHeight}px)`;
   const away = { scale: sceneScale, opacity: sceneOpacity };
@@ -90,15 +99,27 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
   /** What is running in each mode. */
   let scroll: TourScroll | null = null;
   let mover: TourMover | null = null;
+  let view: TourView | null = null;
   let flow: FlowBlocks | null = null;
   /** What is on the page during the journey. */
   let last: Shown | null = null;
+  /** The last point of the rail that the page has been told. */
+  let told: number | null = null;
 
-  /** Everything that depends on a position. */
-  function momentOf(position: number): Shown {
+  /** What ends in the next frame. */
+  let ending = 0;
+  function endLater(end: () => void) {
+    cancelAnimationFrame(ending);
+    ending = requestAnimationFrame(end);
+  }
+
+  /** Everything that depends on a position, and on the stop that is closing in a change, if any. */
+  function momentOf(position: number, travel: number, closing: number | null = null): Shown {
     const values = stops.map((_, i) => valuesAt(position, i));
-    const { phase, stop } = momentAt(position, shape.stops);
-    return { phase, stop, values, panels: stops.map((_, i) => panelAt(position, i)), covered: stops.map((_, i) => coveredAt(position, i)), zoom: stop === null ? 0 : values[stop].zoom };
+    // The stop that is left goes back all the way: neither its buttons show up nor the next one is announced.
+    const { phase, stop } = closing === null ? momentAt(position, shape.stops) : { phase: 'back' as const, stop: closing };
+    const panelOf = (i: number) => (i === closing && panelAt(position, i) === 'ready' ? 'shown' : panelAt(position, i));
+    return { phase, stop, values, panels: stops.map((_, i) => panelOf(i)), travel, covered: stops.map((_, i) => coveredAt(travel, i)), zoom: stop === null ? 0 : values[stop].zoom };
   }
 
   /** Puts a moment on the page: only what is not like in the one before. */
@@ -128,17 +149,35 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
     });
     if (isDestroyed()) return;
     if (now.phase !== before?.phase || now.stop !== before.stop) options.onPhase?.(now.phase, now.stop);
+    // What the page does in the notices before may have told a newer one already.
+    if (isDestroyed() || !last || last.travel === told) return;
+    told = last.travel;
+    options.onTravel?.(told);
   }
 
-  /** The page has moved. */
-  function move() {
+  /** Whether the page has moved more than one stop. One more pixel is not: the page rounds where it goes. */
+  function isFar(step: number) {
+    const stop = progressAt(1, shape) - progressAt(0, shape);
+    return (Math.abs(step) - stop) * scroll!.length() > 1;
+  }
+
+  /** The page has moved, or it has been put there at once. */
+  function move(isAtOnce: boolean, step: number) {
     // Not yet while it is being placed at the start.
-    if (!scroll || !last) return;
-    const before = last;
+    if (!scroll || !view) return;
     const position = positionAt(scroll.progress(), shape);
-    last = momentOf(position);
-    write(last, before);
+    // Before the notices of the page, where it can ask for a jump.
     mover?.moved(position);
+    if (isAtOnce) view.snap(position);
+    else view.follow(position, isFar(step));
+  }
+
+  /** Puts on the page a position, which is the one that is seen from now on, and the point of the rail. */
+  function showAt(position: number, travel: number, closing: number | null) {
+    if (!last) return;
+    const before = last;
+    last = momentOf(position, travel, closing);
+    write(last, before);
     notify(last, before);
   }
 
@@ -152,8 +191,10 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
       return to === null ? null : progressAt(to, shape);
     });
     if (block) scroll.place(block === scene ? 0 : progressAt(stops.indexOf(block) + REST, shape));
-    mover = createMover({ root, scroll, shape, veil, magnet: magnet ? { start: magnetStart, end: magnetEnd } : null });
-    last = momentOf(positionAt(scroll.progress(), shape));
+    const position = positionAt(scroll.progress(), shape);
+    view = createView({ position, stops: shape.stops, smoothing, show: showAt });
+    mover = createMover({ root, scroll, shape, view, currentStop: () => last?.stop ?? null, pace: changePace, veil, magnet: magnet ? { start: magnetStart, end: magnetEnd } : null, endLater });
+    last = momentOf(position, view.travel());
     write(last, null);
     const now = last;
     options.onMode?.('tour');
@@ -162,16 +203,20 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
 
   /** Takes away the pinned journey, and says how to put in sight what was being seen. */
   function stopTour(): () => void {
-    if (!scroll || !last) return () => {};
+    if (!scroll) return () => {};
     // Where it was going, if something is still moving it: a change of width alone does not move the section.
     const to = mover?.finish() ?? null;
-    const { stop, phase } = to === null ? last : momentAt(to, shape.stops);
+    // What counts is where the page is, and not what is still seen.
+    const { stop, phase } = momentAt(to ?? positionAt(scroll.progress(), shape), shape.stops);
     mover?.stop();
     mover = null;
+    view?.stop();
+    view = null;
     const isInside = scroll.isInside();
     scroll.stop();
     scroll = null;
     last = null;
+    told = null;
     root.removeAttribute('data-phase');
     root.style.removeProperty('--tour-screens');
     if (root.style.length === 0) root.removeAttribute('style');
@@ -226,8 +271,16 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
     mover?.goTo(shape.stops + shape.screensAfter / shape.screensPerStop);
   }
 
-  root.addEventListener('click', ({ target }) => {
+  root.addEventListener('click', (event) => {
+    const { target } = event;
     if (!(target instanceof Element)) return;
+    const exit = mover && exitOf(event, root);
+    if (exit) {
+      // The effect follows it at the end.
+      event.preventDefault();
+      mover?.leave(exit);
+      return;
+    }
     const go = target.closest('[data-tour-go]');
     if (go) goTo(stopOf(go));
     else if (target.closest('[data-tour-end]')) goToEnd();
@@ -243,10 +296,12 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
     const stop = stops.findIndex((el) => el.contains(panel));
     const isBack = target === left;
     left = null;
-    if (isBack || stop === -1 || !last || !mover) return;
+    if (isBack || stop === -1 || !last || !scroll || !mover) return;
     const rest = stop + REST;
     const isStaying = (mover.destination() ?? rest) === rest;
-    if (last.panels[stop] !== 'ready' || !isStaying) mover.goTo(rest, true);
+    // The page may be gone while its panel is still seen. With the offset, which reads the scroll now: ScrollTrigger knows later.
+    const isPageThere = panelAt(positionAt(scroll.offset(), shape), stop) === 'ready';
+    if (last.panels[stop] !== 'ready' || !isPageThere || !isStaying) mover.jumpTo(rest);
   }, { signal: listening.signal });
 
   return {
@@ -256,6 +311,8 @@ export const scrollTour: TourEffect<ScrollTourOptions> = (root, options = {}) =>
       listening.abort();
       stopWatching();
       stopTour();
+      // Ending a way out asks for it again.
+      cancelAnimationFrame(ending);
       flow?.stop();
       flow = null;
       root.removeAttribute('data-mode');

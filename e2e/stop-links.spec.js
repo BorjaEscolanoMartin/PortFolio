@@ -59,7 +59,8 @@ test('in the constellation, each window takes to its stop, and the four of the l
   for (const [slug, stop] of [['tuytu-tech', 0], ['pets', 3], ['yolo', LAB], ['iris-ml', LAB]]) {
     await seeProjects(page)
     await project(page, slug).click()
-    await expect(stopOf(page, stop), slug).toHaveAttribute('data-panel', 'ready')
+    // A change of project takes 4.3 s.
+    await expect(stopOf(page, stop), slug).toHaveAttribute('data-panel', 'ready', { timeout: 15_000 })
     await expect(dialog(page)).toHaveCount(0)
     expect(await address(page), slug).toBe('?lang=es')
   }

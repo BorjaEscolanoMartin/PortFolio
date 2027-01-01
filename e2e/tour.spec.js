@@ -224,7 +224,8 @@ test('the stars of the bar take to a stop, and "Stack" to the end', async ({ pag
   const net = page.getByRole('navigation', { name: 'Proyectos' })
   await expect(net.getByRole('button')).toHaveCount(6)
   await net.getByRole('button', { name: 'Pets' }).click()
-  await expect(stopOf(page, 3)).toHaveAttribute('data-panel', 'ready')
+  // A change of project takes 4.3 s.
+  await expect(stopOf(page, 3)).toHaveAttribute('data-panel', 'ready', { timeout: 15_000 })
   await expect(net.getByRole('button', { name: 'Pets' })).toHaveAttribute('aria-current', 'step')
   await expect(page.getByRole('button', { name: 'Stack', exact: true })).toHaveCount(1)
   await page.getByRole('button', { name: 'Stack', exact: true }).click()

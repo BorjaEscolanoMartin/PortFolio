@@ -1,7 +1,7 @@
 # Code copied from lab-efectos
 
 The files listed below are byte-for-byte copies from the lab repository
-(`~/proyectos/lab-efectos`, branch `main`) at commit `1c3fbdb`.
+(`~/proyectos/lab-efectos`, branch `main`) at commit `dda01d0`.
 
 **Do not edit them here.** Change them in the lab, then copy them again and
 update this list (path and md5). `md5sum -c` from the repository root checks
@@ -151,13 +151,17 @@ ec4254b80434f9be067ae3a5525d31bd  src/effects/flip-window/flip-window.ts
 4d7ae3e57438f091cfd16c2319ece1e3  src/effects/hero-intro/hero-intro.ts
 7ce01b1b3b4b433ab7932421359515c3  src/effects/hero-intro/mark.ts
 ca136374ad8011c0bee6c32e19186716  src/effects/scroll-tour/flow-blocks.ts
-f5746ddac40c362f4c253123698a57a3  src/effects/scroll-tour/scroll-tour.test.ts
-3c733697a10f95f8bb103cb802aa3094  src/effects/scroll-tour/scroll-tour.ts
-c9cdba8342035407e9f414c313b36777  src/effects/scroll-tour/tour-mover.ts
+39eaa9d88c9ef76a156361a44409eda7  src/effects/scroll-tour/scroll-tour.test.ts
+2c347ada6a9ed1cd4eeef6d1335fd381  src/effects/scroll-tour/scroll-tour.ts
+482092cfc1efada5915b6f17f1fc5e30  src/effects/scroll-tour/tour-change.test.ts
+400cd4c7067d29f15a39836c13ad4e67  src/effects/scroll-tour/tour-change.ts
+71841ac2fde3318339b722423e864a97  src/effects/scroll-tour/tour-leave.ts
+8b05758d74322aa57871578d2216be2d  src/effects/scroll-tour/tour-mover.ts
 77d90722e957e154c04c463015693ff5  src/effects/scroll-tour/tour-position.test.ts
-db430a5c132ed9731dce1d1b2d2c1383  src/effects/scroll-tour/tour-position.ts
-4542d68c27ae9c20b55bb0bf15ba5f94  src/effects/scroll-tour/tour-scroll.test.ts
-add9b6fe1614cdfcfe3b46d71f71bc03  src/effects/scroll-tour/tour-scroll.ts
+c755741a0db6bece154b9189d91f1cfa  src/effects/scroll-tour/tour-position.ts
+0222c0c1575879f41f53ba5b7daa7535  src/effects/scroll-tour/tour-scroll.test.ts
+60e570861334d8abb435ec05ba65a89a  src/effects/scroll-tour/tour-scroll.ts
+801727c11d6e34d8afe50fd85b962d7b  src/effects/scroll-tour/tour-view.ts
 b7c237f24ade7dab65da35349eeeb6a6  src/effects/word-rotate/word-rotate.css
 ab35002ebdd635738c22312f5b90877f  src/effects/word-rotate/word-rotate.test.ts
 20a4cdd5f6e8418e11489929e5e806a4  src/effects/word-rotate/word-rotate.ts

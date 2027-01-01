@@ -8,7 +8,7 @@ export interface TourShape {
 }
 
 /** To six decimals, so a sum that should be a whole number is one; adding 0 turns a -0 into 0. */
-const rounded = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
+export const rounded = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
 
 /** How many screens of scroll the whole journey takes. */
 function scrolledScreens({ stops, screensPerStop, screensBefore, screensAfter }: TourShape): number {
@@ -40,16 +40,16 @@ export interface TourMoment {
 }
 
 /** Where each part of a stop starts, from 0 to 1. The only place where these numbers are. */
-const LIT_START = 0.03;
-const ZOOM_START = 0.1;
-const COMPILE_START = 0.34;
-const COMPILED_START = 0.62;
-const BACK_START = 0.86;
+export const LIT_START = 0.03;
+export const ZOOM_START = 0.1;
+export const COMPILE_START = 0.34;
+export const COMPILED_START = 0.62;
+export const BACK_START = 0.86;
 /** From here on the stop counts as seen. */
 const PASSED_START = 0.9;
 const NEXT_START = 0.93;
 /** The window is back in its place, with the next stop already announced. */
-const BACK_END = 0.97;
+export const BACK_END = 0.97;
 /** Where a stop is read: compiled, and with its buttons. */
 export const REST = 0.74;
 /** While its panel can be seen. */
