@@ -379,3 +379,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - Una recarga con un caso abierto desde la constelación deja la página en la parada de ese proyecto.
 - L44 (2027-01-01). Commit 16: las tarjetas dejan de montarse. Cambia `Home.test.jsx`, como estaba previsto. `Projects.jsx`, su test y sus textos siguen en el repo hasta que el usuario decida (punto 8).
 - L45 (2027-01-01). Aparte: con la máquina muy cargada, `npm test` podía acabar con error aunque pasaran todos los tests, por un intervalo de ScrollTrigger que seguía vivo con jsdom ya desmontado. Ahora cada fichero de tests para los suyos al terminar.
+- L46 (2027-01-01). El README se adelanta: describe ya el capítulo, sin esperar a la decisión sobre los ficheros viejos.
