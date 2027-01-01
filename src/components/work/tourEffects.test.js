@@ -280,6 +280,24 @@ describe('startWorkEffects: what moves in the bar', () => {
     expect(ring.style.opacity).toBe('0.8');
   });
 
+  it('puts its point where the journey says, and not at the star of the phase', () => {
+    const { root } = start();
+    const lit = () => [...root.querySelectorAll('.bar-line-on')].map((line) => (line.style.opacity === '1' ? Number.parseFloat(line.style.strokeDasharray) : 0));
+    const head = root.querySelector('.bar-head');
+    tour.options.onPhase('compiled', 1);
+    expect(lit()).toEqual([0, 0, 0, 0, 0]);
+    tour.options.onTravel(1.75);
+    expect(lit()).toEqual([1, 0.75, 0, 0, 0]);
+    expect(head.style.opacity).toBe('1');
+    // The next one is announced, and the point is not there yet.
+    tour.options.onPhase('next', 1);
+    expect(lit()).toEqual([1, 0.75, 0, 0, 0]);
+    // After the last star there is no line.
+    tour.options.onTravel(6);
+    expect(lit()).toEqual([1, 1, 1, 1, 1]);
+    expect(head.style.opacity).toBe('0');
+  });
+
   it('writes its text at once with the animations paused, and opens no ring', () => {
     const { root } = start({ paused: true });
     tour.options.onPhase('lit', 1);

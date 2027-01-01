@@ -15,6 +15,8 @@ export interface BarTexts {
 export interface ChapterBar extends EffectInstance {
   /** Where the journey is. */
   show(now: { phase: TourPhase; stop: number | null }): void
+  /** Puts the point of the journey on the line, in stops: 1.5 is half way from the second star to the third. */
+  place(point: number): void
   /** How much of a stop is compiled, from 0 to 1: the technologies around its star. */
   compile(stop: number, value: number): void
   /** Its entry, if it has not been seen nor ended yet. */
@@ -209,10 +211,6 @@ export function chapterBar(root: HTMLElement, start: { texts: BarTexts; paused: 
     mark()
   }
 
-  /**
-   * Puts the point of the journey on the line, in stops: 1.5 is half way from the second to the third.
-   * Until the lab's scroll-tour tells how the point travels, it only goes from star to star.
-   */
   function place(position: number) {
     travelled = position
     for (const [i, { on }] of lines.entries()) {
@@ -305,11 +303,11 @@ export function chapterBar(root: HTMLElement, start: { texts: BarTexts; paused: 
   return {
     show(next) {
       now = next
-      place(now.phase === 'after' ? workStops.length - 1 : (current() ?? 0))
       mark()
       arrive()
       say()
     },
+    place,
     compile(stop, value) {
       if (compiled[stop] === value) return
       compiled[stop] = value

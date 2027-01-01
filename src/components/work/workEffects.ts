@@ -1,5 +1,5 @@
 // The work chapter's effects, wired as in lab-efectos' scroll-tour demo (demos/scroll-tour/main.ts
-// at 1c3fbdb). useWorkEffects.js loads this module with a dynamic import(), so GSAP stays out of
+// at dda01d0). useWorkEffects.js loads this module with a dynamic import(), so GSAP stays out of
 // the initial bundle.
 import { stack } from '../../data/stack'
 import { workStops } from '../../data/work'
@@ -184,6 +184,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       select(selectionOf(now))
       bar?.show(now)
     },
+    onTravel: (point) => bar?.place(point),
   })
   // The effect only knows of a focus that comes later.
   const focused = stops.findIndex((stop) => stop.querySelector('[data-tour-panel]')?.contains(document.activeElement))

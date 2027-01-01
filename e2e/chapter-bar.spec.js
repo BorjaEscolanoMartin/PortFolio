@@ -203,15 +203,15 @@ test('the line is lit up to the current star, and the stars already seen stay li
     net(page).evaluate((el) => ({
       seen: [...el.querySelectorAll('button')].map((button) => button.hasAttribute('data-seen')),
       current: [...el.querySelectorAll('button')].findIndex((button) => button.hasAttribute('data-current')),
-      lit: [...el.querySelectorAll('.bar-line-on')].map((line) => getComputedStyle(line).opacity === '1' && Number.parseFloat(line.style.strokeDasharray) === 1),
+      lit: [...el.querySelectorAll('.bar-line-on')].map((line) => (getComputedStyle(line).opacity === '1' ? Number.parseFloat(line.style.strokeDasharray) : 0)),
     }))
   for (const [position, at, seen] of [[-0.2, -1, 0], [2 + REST, 2, 2], [2.95, 3, 3], [5 + REST, 5, 5], [6.2, -1, 6]]) {
     await goTo(page, position)
-    const reached = position > 6 ? 5 : Math.max(at, 0)
     await expect.poll(state, { message: `${position}` }).toEqual({
       seen: PLACES.map((_, i) => i < seen),
       current: at,
-      lit: [0, 1, 2, 3, 4].map((i) => i < reached),
+      // The line to the next star, as far as the journey has gone.
+      lit: [0, 1, 2, 3, 4].map((i) => expect.closeTo(clamp(0, position - i, 1), 2)),
     })
   }
   await goTo(page, 2 + REST)
