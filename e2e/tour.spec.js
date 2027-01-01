@@ -7,6 +7,11 @@ const NAMES = {
   es: ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'Laboratorio'],
   en: ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'],
 }
+/** What each project is, under its name in the bar. */
+const KINDS = {
+  es: ['Web de una startup', 'Datos e informes con IA', 'IA sobre documentos', 'Aplicación full-stack', 'Power BI y Tableau', 'Cuatro experimentos'],
+  en: ['Startup website', 'AI-powered data reports', 'AI for your documents', 'Full-stack app', 'Power BI & Tableau', 'Four experiments'],
+}
 const NUMBERS = ['01', '02', '03', '04', '05', 'LAB']
 /** What each stop leaves lit at its rest: in the lab, the last of its projects. */
 const LIT = ['tuytu-tech', 'data-insight-ai', 'chatbot-rag', 'pets', 'cuadros-de-mando', 'iris-ml']
@@ -71,7 +76,8 @@ test.describe('while the effects have not arrived', () => {
     await expect(page.locator('[data-tech="react"]')).toBeVisible()
     for (const window of await page.locator('[data-window]').all()) await expect(window).toBeHidden()
     await expect(page.getByRole('navigation', { name: 'Proyectos' })).toBeHidden()
-    await expect(page.getByRole('button', { name: 'Ir al stack' })).toBeHidden()
+    await expect(page.getByText('Stack', { exact: true })).toHaveCount(1)
+    await expect(page.getByText('Stack', { exact: true })).toBeHidden()
     release()
     await waitForTour(page)
     expect(await pageHeight(page)).toBe(before)
@@ -167,7 +173,7 @@ for (const lang of ['es', 'en']) {
         await expect(shot).toHaveAttribute('data-state', 'compiled')
       }
       await expect(stop.getByRole('heading', { name })).toBeInViewport()
-      await expect(page.locator('[data-where]')).toHaveText(`${NUMBERS[i]} ${name}`)
+      await expect(page.locator('[data-where]')).toHaveText(`${NUMBERS[i]} ${name} ${KINDS[lang][i]}`)
       await expect(page.locator('[data-constellation]')).toHaveAttribute('data-selection', `project:${LIT[i]}`)
       // The scene stays pinned: an ancestor with overflow would take that away.
       expect(await page.locator('[data-tour-stage]').evaluate((el) => el.getBoundingClientRect().top)).toBe(0)
@@ -176,8 +182,8 @@ for (const lang of ['es', 'en']) {
 }
 
 for (const [lang, start, next, last, end] of [
-  ['es', 'Stack y proyectos', 'Siguiente: 02 DataInsight AI · comparten TypeScript', 'Siguiente: 05 Cuadros de mando', '✓ Recorrido completo: explora el stack'],
-  ['en', 'Stack and projects', 'Next: 02 DataInsight AI · both use TypeScript', 'Next: 05 Sales Dashboards', '✓ Tour complete: explore the stack'],
+  ['es', 'Stack y proyectos mi stack principal', '02 DataInsight AI comparten TypeScript', '05 Cuadros de mando Power BI y Tableau', 'Recorrido completo mi stack principal'],
+  ['en', 'Stack and projects my main stack', '02 DataInsight AI both use TypeScript', '05 Sales Dashboards Power BI & Tableau', 'Tour complete my main stack'],
 ]) {
   test(`the bar says where the journey is, and lights the technology that leads to the next one (${lang})`, async ({ page }) => {
     await open(page, { lang })
@@ -212,40 +218,41 @@ test('the title of a panel is uncovered with it, the first time only', async ({ 
   await expect(covers).toHaveCount(0)
 })
 
-test('the bar beside the scene takes to a stop, and "Ir al stack" to the end', async ({ page }) => {
+test('the stars of the bar take to a stop, and "Stack" to the end', async ({ page }) => {
   await open(page)
   await goTo(page, 0.1)
-  const rail = page.getByRole('navigation', { name: 'Proyectos' })
-  await expect(rail.getByRole('button')).toHaveCount(6)
-  await rail.getByRole('button', { name: 'Pets' }).click()
+  const net = page.getByRole('navigation', { name: 'Proyectos' })
+  await expect(net.getByRole('button')).toHaveCount(6)
+  await net.getByRole('button', { name: 'Pets' }).click()
   await expect(stopOf(page, 3)).toHaveAttribute('data-panel', 'ready')
-  await expect(rail.getByRole('button', { name: 'Pets' })).toHaveAttribute('aria-current', 'step')
-  await page.getByRole('button', { name: 'Ir al stack' }).click()
-  await expect(page.locator('[data-where]')).toHaveText('✓ Recorrido completo: explora el stack')
+  await expect(net.getByRole('button', { name: 'Pets' })).toHaveAttribute('aria-current', 'step')
+  await expect(page.getByRole('button', { name: 'Stack', exact: true })).toHaveCount(1)
+  await page.getByRole('button', { name: 'Stack', exact: true }).click()
+  // The cursor is no longer over a star, whose name the bar would say.
+  await expect(page.locator('[data-where]')).toHaveText('Recorrido completo mi stack principal')
 })
 
-test('the bar is whole at the bottom of the screen during the journey, without the keyboard', async ({ page }) => {
+test('the bar is whole on top of the screen during the journey, without the keyboard', async ({ page }) => {
   await open(page)
-  const height = page.viewportSize().height
   for (const position of [-0.2, 0.3, 3 + REST, 6.2]) {
     await goTo(page, position)
     await expect(page.locator('[data-where]')).toBeInViewport({ ratio: 1 })
-    await expect(page.getByRole('button', { name: 'Ir al stack' })).toBeInViewport({ ratio: 1 })
-    await expect(page.getByRole('link', { name: 'Saltar recorrido' })).toBeInViewport({ ratio: 1 })
+    await expect(page.getByRole('button', { name: 'Stack', exact: true })).toBeInViewport({ ratio: 1 })
+    await expect(chapter(page).getByRole('link', { name: 'Trayectoria' })).toBeInViewport({ ratio: 1 })
     await expect(chapter(page).getByRole('button', { name: 'Pausar animaciones' })).toBeInViewport({ ratio: 1 })
-    const box = await page.locator('.chapter-bar').boundingBox()
-    expect(box.y + box.height).toBe(height)
+    expect((await page.locator('.chapter-bar').boundingBox()).y).toBe(0)
   }
 })
 
-test('"Saltar recorrido" arrives also when it is pressed while the page still moves to show it', async ({ page }) => {
+test('"Trayectoria", in the chapter, arrives also when it is pressed while the page still moves to show it', async ({ page }) => {
   // Twelve jumps on a slowed processor: with the whole suite they take longer than the usual limit.
   test.slow()
   await page.setViewportSize({ width: 900, height: 800 })
   await page.goto('/PortFolio/?lang=es')
   await expect(chapter(page)).toHaveAttribute('data-mode', 'flow')
   await page.waitForFunction(() => document.documentElement.classList.contains('smooth-scroll'))
-  const skip = page.getByRole('link', { name: 'Saltar recorrido' })
+  const skip = chapter(page).getByRole('link', { name: 'Trayectoria' })
+  await expect(skip).toHaveCount(1)
   const client = await page.context().newCDPSession(page)
   await client.send('Emulation.setCPUThrottlingRate', { rate: 4 })
   // The jump was lost only sometimes.
@@ -254,7 +261,7 @@ test('"Saltar recorrido" arrives also when it is pressed while the page still mo
     await skip.focus()
     await page.keyboard.press('Enter')
     await page.waitForTimeout(700)
-    expect(await page.locator('#sobre-mi').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), `time ${time + 1}`).toBeLessThanOrEqual(1)
+    expect(await page.locator('#experiencia').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), `time ${time + 1}`).toBeLessThanOrEqual(1)
     // The jump has ended, so that the next one starts anew.
     await expect(page.locator('html')).not.toHaveAttribute('style', /scroll-behavior/)
     await page.evaluate(() => document.activeElement.blur())
@@ -289,13 +296,14 @@ const CROSSING = [
   ['the header', (page) => page.locator('header').getByRole('link', { name: 'Trayectoria' }), 'experiencia'],
   ['the header', (page) => page.locator('header').getByRole('link', { name: 'Contacto' }), 'contacto'],
   ['the hero', (page) => page.locator('#inicio a[href="#contacto"]'), 'contacto'],
-  ['the chapter', (page) => page.getByRole('link', { name: 'Saltar recorrido' }), 'sobre-mi'],
+  ['the chapter', (page) => chapter(page).getByRole('link', { name: 'Trayectoria' }), 'experiencia'],
 ]
 for (const [from, link, id] of CROSSING) {
   test(`the link of ${from} to #${id} goes there at once, without passing over the stops`, async ({ page }) => {
     await open(page)
     if (from === 'the chapter') await goTo(page, 0.1)
     await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'smooth')
+    await expect(link(page)).toHaveCount(1)
     // What the test itself moves, to press the link, is not part of the jump.
     await link(page).scrollIntoViewIfNeeded()
     await page.evaluate(async () => {
@@ -396,7 +404,7 @@ test('a change of language in the middle of the journey keeps the place, the win
   const box = await stop.locator('[data-window]').boundingBox()
   // The switch is in the header, out of sight: only the keyboard gets there, and without moving the page here.
   await page.getByRole('button', { name: 'View in English' }).evaluate((el) => el.click())
-  await expect(page.locator('[data-where]')).toHaveText('03 RAG Chatbot')
+  await expect(page.locator('[data-where]')).toHaveText('03 RAG Chatbot AI for your documents')
   await expect(stop.getByRole('heading', { name: 'RAG Chatbot' })).toBeInViewport()
   await expect(stop).toHaveAttribute('data-panel', 'ready')
   expect(Math.abs((await scrollY(page)) - before)).toBeLessThanOrEqual(2)
@@ -407,7 +415,7 @@ test('a change of language in the middle of the journey keeps the place, the win
   const title = stopOf(page, 4).getByRole('heading', { name: 'Sales Dashboards' })
   await expect(title).toBeInViewport()
   await expect(stopOf(page, 4).locator('h3 [data-block-reveal-cover]')).toHaveCount(0)
-  await expect(page.locator('[data-where]')).toHaveText('05 Sales Dashboards')
+  await expect(page.locator('[data-where]')).toHaveText('05 Sales Dashboards Power BI & Tableau')
 })
 
 // Across the chapter.
@@ -422,7 +430,7 @@ for (const lang of ['es', 'en']) {
         const stop = stopOf(page, i)
         await expect(stop).toHaveAttribute('data-panel', 'ready')
         await expect(stop.locator('[data-window]')).toHaveAttribute('data-state', 'open')
-        const { panel, big, bar, rail } = await stop.evaluate((el) => {
+        const { panel, big, bar } = await stop.evaluate((el) => {
           const plain = (box) => ({ left: box.left, right: box.right, top: box.top, bottom: box.bottom })
           // Its texts line by line, as one that does not fit goes out of its box; not the ones
           // for screen readers only, which are not seen.
@@ -444,21 +452,39 @@ for (const lang of ['es', 'en']) {
             },
             big: plain(el.querySelector('[data-window]').getBoundingClientRect()),
             bar: plain(document.querySelector('.chapter-bar').getBoundingClientRect()),
-            rail: plain(document.querySelector('.rail').getBoundingClientRect()),
           }
         })
         expect(panel.left, `${i}`).toBeGreaterThanOrEqual(0)
-        expect(panel.top, `${i}`).toBeGreaterThanOrEqual(0)
-        expect(big.top, `${i}`).toBeGreaterThanOrEqual(0)
+        expect(panel.top, `${i}`).toBeGreaterThanOrEqual(bar.bottom)
+        expect(big.top, `${i}`).toBeGreaterThanOrEqual(bar.bottom)
         expect(panel.right, `${i}: the panel and its window`).toBeLessThan(big.left)
-        expect(big.right, `${i}`).toBeLessThanOrEqual(rail.left)
-        expect(Math.max(panel.bottom, big.bottom), `${i}`).toBeLessThanOrEqual(bar.top)
+        expect(big.right, `${i}`).toBeLessThanOrEqual(width)
+        expect(Math.max(panel.bottom, big.bottom), `${i}`).toBeLessThanOrEqual(height)
       }
-      // What the bar says is not cut, at its longest.
-      await goTo(page, 0.95)
-      const where = page.locator('[data-where]')
-      await expect(where).toHaveText(/02 DataInsight AI/)
-      expect(await where.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+      // What the bar says is not cut, and leaves 8 px before its stars, at any stop.
+      const said = page.locator('[data-where] > span')
+      for (const [position, words] of [
+        [-0.2, /^Stack/],
+        ...KINDS[lang].map((kind, i) => [i + REST, kind]),
+        [0.95, `${NAMES[lang][1]} ${lang === 'es' ? 'comparten' : 'both use'}`],
+        [1.95, `${NAMES[lang][2]} ${lang === 'es' ? 'comparten' : 'both use'}`],
+        [6.2, /^(Recorrido completo|Tour complete)/],
+      ]) {
+        await goTo(page, position)
+        await expect(said.last()).toContainText(words)
+        await expect(said).toHaveCount(1)
+        const room = await said.evaluate((el) => {
+          const right = Math.max(...[...el.children].map((child) => {
+            const range = document.createRange()
+            range.selectNodeContents(child)
+            return range.getBoundingClientRect().right
+          }))
+          const star = document.querySelector('.bar-star').getBoundingClientRect().left
+          return { cut: el.parentElement.getBoundingClientRect().right - right, star: star - right }
+        })
+        expect(room.cut, `${position}`).toBeGreaterThanOrEqual(0)
+        expect(room.star, `${position}`).toBeGreaterThanOrEqual(8)
+      }
     })
   }
 }
@@ -486,5 +512,5 @@ test('the keyboard goes along the stops, and the page with it', async ({ page })
   await page.keyboard.press('Tab')
   await expect(stopOf(page, 1).getByRole('link', { name: 'Ver caso' })).toBeFocused()
   await expect(stopOf(page, 1)).toHaveAttribute('data-panel', 'ready')
-  await expect(page.locator('[data-where]')).toHaveText('02 DataInsight AI')
+  await expect(page.locator('[data-where]')).toHaveText('02 DataInsight AI Datos e informes con IA')
 })

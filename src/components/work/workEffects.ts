@@ -10,6 +10,7 @@ import type { TourPhase } from '../../effects/scroll-tour/tour-position'
 import { isInViewport } from '../../lib/is-in-viewport'
 import { onEnterVisible } from '../../lib/on-enter-visible'
 import type { BuildTexts } from './buildLog'
+import { chapterBar, type BarTexts } from './chapterBar'
 import { cardCaptures, type CardCaptures } from './cardCaptures'
 import { openProject, type OpenProject } from './openProject'
 import { stopWindow, type StopWindow } from './stopWindow'
@@ -25,12 +26,7 @@ export interface WorkEffectsOptions {
 }
 
 /** What the chapter's bar and the logs say (ui.<lang>.work). */
-export interface WorkTexts extends BuildTexts {
-  title: string
-  next: string
-  share: string
-  tourEnd: string
-}
+export interface WorkTexts extends BuildTexts, BarTexts {}
 
 export interface WorkEffects {
   /** Pauses or resumes the constellation; the same state again does nothing. */
@@ -46,7 +42,6 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   let texts = startTexts
   const constellationEl = root.querySelector<HTMLElement>('[data-constellation]')!
   const word = root.querySelector<HTMLElement>('[data-word]') ?? undefined
-  const where = root.querySelector<HTMLElement>('[data-where]')
   const stops = [...root.querySelectorAll<HTMLElement>('[data-tour-stop]')]
   /** The small windows, in the order of the stops. */
   const smalls = [...root.querySelectorAll<HTMLElement>('[data-mini]')]
@@ -54,6 +49,8 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
   let destroyed = false
   /** The entry has been seen, or has been given up: a new constellation must not play it. */
   let entered = false
+
+  const bar = chapterBar(root, { texts, paused, entry: !paused && !isInViewport(constellationEl) })
 
   function startStars() {
     entered ||= paused || isInViewport(constellationEl)
@@ -67,6 +64,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
           onEnterVisible(el, () => {
             entered = true
             cb()
+            bar?.enter()
           }),
       },
     })
@@ -96,17 +94,6 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
     const { projects, bridge } = workStops[stop]
     if (phase === 'next' && bridge) return techIds.get(bridge)!
     return projects[Math.min(projects.length - 1, Math.floor(lit[stop] * projects.length))]
-  }
-
-  /** "02 DataInsight AI", as its panel says it. */
-  const titleOf = (stop: number) =>
-    `${workStops[stop].number} ${stops[stop].querySelector('h3 > span')!.textContent}`
-
-  function sayWhere({ phase, stop }: typeof now): string {
-    if (stop === null) return phase === 'before' ? texts.title : `✓ ${texts.tourEnd}`
-    if (phase !== 'next') return titleOf(stop)
-    const { bridge } = workStops[stop]
-    return `${texts.next}: ${titleOf(stop + 1)}${bridge ? ` · ${texts.share} ${bridge}` : ''}`
   }
 
   /** The large windows, only during the journey. */
@@ -175,6 +162,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       opened[stop]?.show(values.compile)
       uncoverTitle(stop)
       setPassed(stop, values.passed)
+      bar?.compile(stop, values.compile)
       if (stop === now.stop) select(selectionOf(now))
     },
     onPhase: (phase, stop) => {
@@ -185,9 +173,10 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         entered = true
         stars.pause()
         if (!paused) stars.resume()
+        bar?.endEntry()
       }
       select(selectionOf(now))
-      if (where) where.textContent = sayWhere(now)
+      bar?.show(now)
     },
   })
   // The effect only knows of a focus that comes later.
@@ -205,6 +194,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
         cards?.pause()
       } else stars.resume()
       for (const one of opened) one.setPaused(paused)
+      bar?.setPaused(paused)
     },
     refreshTexts(next) {
       if (destroyed) return
@@ -214,10 +204,9 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       stars.destroy()
       stars = startStars()
       if (selected !== null) stars.select(selected)
-      // Before the bar, which reads the names from them: a cover that is left would be taken for one.
       coverTitles(windows.length > 0)
       for (const one of opened) one.refreshTexts(texts)
-      if (where) where.textContent = sayWhere(now)
+      bar?.refreshTexts(texts)
     },
     destroy() {
       if (destroyed) return
@@ -234,7 +223,7 @@ export function startWorkEffects(root: HTMLElement, options: WorkEffectsOptions,
       coverTitles(false)
       stars.destroy()
       for (const i of smalls.keys()) setPassed(i, false)
-      if (where) where.textContent = ''
+      bar?.destroy()
     },
   }
 }

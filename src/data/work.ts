@@ -17,6 +17,8 @@ export interface WorkStop {
   id: string
   number: string
   name: Localized<string>
+  /** What it is, in a few words, for the chapter's bar. */
+  kind: Translated<string>
   /** What the bar of its window says. */
   address: string
   /** Slugs, in the order they light up. */
@@ -34,6 +36,7 @@ export const workStops: WorkStop[] = [
     id: 'tuytu-tech',
     number: '01',
     name: 'TuyTu Tech',
+    kind: { es: 'Web de una startup', en: 'Startup website' },
     address: 'tuytu.tech',
     projects: ['tuytu-tech'],
     line: {
@@ -56,6 +59,7 @@ export const workStops: WorkStop[] = [
     id: 'data-insight-ai',
     number: '02',
     name: 'DataInsight AI',
+    kind: { es: 'Datos e informes con IA', en: 'AI-powered data reports' },
     address: '~/datainsight-ai',
     projects: ['data-insight-ai'],
     line: {
@@ -77,6 +81,7 @@ export const workStops: WorkStop[] = [
     id: 'chatbot-rag',
     number: '03',
     name: { es: 'Chatbot RAG', en: 'RAG Chatbot' },
+    kind: { es: 'IA sobre documentos', en: 'AI for your documents' },
     address: '~/chatbot-rag',
     projects: ['chatbot-rag'],
     line: { es: 'Responde preguntas sobre tus PDF.', en: 'Answers questions about your PDFs.' },
@@ -95,6 +100,7 @@ export const workStops: WorkStop[] = [
     id: 'pets',
     number: '04',
     name: 'Pets',
+    kind: { es: 'Aplicación full-stack', en: 'Full-stack app' },
     address: '~/plataforma-pets',
     projects: ['pets'],
     line: {
@@ -110,6 +116,7 @@ export const workStops: WorkStop[] = [
     id: 'cuadros-de-mando',
     number: '05',
     name: { es: 'Cuadros de mando', en: 'Sales Dashboards' },
+    kind: { es: 'Power BI y Tableau', en: 'Power BI & Tableau' },
     address: '~/cuadros-de-mando',
     projects: ['cuadros-de-mando'],
     line: {
@@ -135,6 +142,7 @@ export const workStops: WorkStop[] = [
     id: 'laboratorio',
     number: 'LAB',
     name: { es: 'Laboratorio', en: 'Lab' },
+    kind: { es: 'Cuatro experimentos', en: 'Four experiments' },
     address: '~/laboratorio',
     projects: ['yolo', 'email-automation', 'domotica-llm', 'iris-ml'],
     line: {

@@ -56,12 +56,22 @@ vi.mock('./cardCaptures', () => ({
 
 let mode;
 const NAMES = ['TuyTu Tech', 'DataInsight AI', 'Chatbot RAG', 'Pets', 'Cuadros de mando', 'Laboratorio'];
+const KINDS = {
+  es: ['Web de una startup', 'Datos e informes con IA', 'IA sobre documentos', 'Aplicación full-stack', 'Power BI y Tableau', 'Cuatro experimentos'],
+  en: ['Startup website', 'AI-powered data reports', 'AI for your documents', 'Full-stack app', 'Power BI & Tableau', 'Four experiments'],
+};
 const VALUES = { lit: 0, zoom: 0, compile: 0, passed: false };
 
-function start({ paused = false, texts = ui.es.work } = {}) {
+function start({ paused = false, lang = 'es' } = {}) {
+  const texts = ui[lang].work;
   const root = document.createElement('div');
   root.innerHTML = `
-    <p data-where></p>
+    <div data-bar>
+      <p class="bar-home"><svg><path /><path /></svg></p>
+      <p><span data-where></span></p>
+      <nav data-net>${NAMES.map((name, i) => `<p><button data-tour-go="${i}" data-kind="${KINDS[lang][i]}"><i class="bar-star"></i><span class="bar-number"></span><span class="sr-only"> ${name}</span></button></p>`).join('')}</nav>
+      <div class="bar-controls"></div>
+    </div>
     <div data-tour-scene><p data-word></p><div data-constellation>
       <ol>${NAMES.map(() => '<li><span data-mini></span></li>').join('')}</ol>
     </div></div>
@@ -69,7 +79,7 @@ function start({ paused = false, texts = ui.es.work } = {}) {
   document.body.append(root);
   const effects = startWorkEffects(root, { paused }, texts);
   expect(tour, 'the journey has been made').toBeDefined();
-  return { root, effects, where: () => root.querySelector('[data-where]').textContent };
+  return { root, effects, where: () => root.querySelector('[data-where]').lastElementChild?.textContent };
 }
 
 beforeEach(() => {
@@ -131,11 +141,11 @@ describe('startWorkEffects: the journey', () => {
   });
 
   it.each([
-    ['es', ['Stack y proyectos', '01 TuyTu Tech', 'Siguiente: 02 DataInsight AI · comparten TypeScript', 'Siguiente: 05 Cuadros de mando', '✓ Recorrido completo: explora el stack']],
-    ['en', ['Stack and projects', '01 TuyTu Tech', 'Next: 02 DataInsight AI · both use TypeScript', 'Next: 05 Cuadros de mando', '✓ Tour complete: explore the stack']],
+    ['es', ['Stack y proyectos mi stack principal', '01 TuyTu Tech Web de una startup', '02 DataInsight AI comparten TypeScript', '05 Cuadros de mando Power BI y Tableau', 'Recorrido completo mi stack principal']],
+    ['en', ['Stack and projects my main stack', '01 TuyTu Tech Startup website', '02 DataInsight AI both use TypeScript', '05 Cuadros de mando Power BI & Tableau', 'Tour complete my main stack']],
   ])('says in the bar where the journey is (%s)', (lang, said) => {
     // The names are the ones of the page; the test's are in Spanish.
-    const { where } = start({ texts: ui[lang].work });
+    const { where } = start({ lang });
     const heard = [where()];
     for (const [phase, stop] of [['lit', 0], ['next', 0], ['next', 3], ['after', null]]) {
       tour.options.onPhase(phase, stop);
@@ -239,8 +249,76 @@ describe('startWorkEffects: the captures in flow', () => {
   });
 });
 
+// The movements are GSAP's own: here, from where they start and where they end.
+describe('startWorkEffects: what moves in the bar', () => {
+  const comes = (root) => {
+    const said = root.querySelector('[data-where]').lastElementChild;
+    expect(said, 'what the bar says').not.toBeNull();
+    return said;
+  };
+
+  it('rolls its text up going forward, and down going back', () => {
+    const { root } = start();
+    tour.options.onPhase('lit', 1);
+    expect(comes(root).textContent).toContain('DataInsight AI');
+    expect(comes(root).style.transform).toBe('translate(0%, 100%)');
+    tour.options.onPhase('lit', 0);
+    expect(comes(root).textContent).toContain('TuyTu Tech');
+    expect(comes(root).style.transform).toBe('translate(0%, -100%)');
+  });
+
+  it('opens a ring around the star that is reached, not again on the way of the same one', () => {
+    const { root } = start();
+    const ring = root.querySelector('.bar-burst');
+    tour.options.onPhase('lit', 1);
+    expect(ring?.style.opacity).toBe('0.8');
+    ring.style.opacity = '0';
+    tour.options.onPhase('compile', 1);
+    expect(ring.style.opacity).toBe('0');
+    // On the way to the next one, that one.
+    tour.options.onPhase('next', 1);
+    expect(ring.style.opacity).toBe('0.8');
+  });
+
+  it('writes its text at once with the animations paused, and opens no ring', () => {
+    const { root } = start({ paused: true });
+    tour.options.onPhase('lit', 1);
+    expect(root.querySelector('[data-where]').children).toHaveLength(1);
+    expect(comes(root).style.transform).toBe('');
+    expect(root.querySelector('.bar-burst').style.opacity).not.toBe('0.8');
+  });
+
+  it('leaves nothing behind when it is destroyed, and listens to nothing', () => {
+    const { root, effects } = start();
+    const net = root.querySelector('[data-net]');
+    tour.options.onPhase('lit', 2);
+    expect(net.querySelectorAll('svg')).toHaveLength(1);
+    expect(net.querySelectorAll('[data-seen], [data-current]')).toHaveLength(3);
+    effects.destroy();
+    expect(net.querySelectorAll('svg, [data-seen], [data-current], [style]')).toHaveLength(0);
+    net.querySelector('button').dispatchEvent(new Event('pointerenter'));
+    expect(root.querySelector('[data-where]')).toBeEmptyDOMElement();
+    // Mounted twice, as by StrictMode: one drawing.
+    startWorkEffects(root, { paused: false }, ui.es.work);
+    expect(net.querySelectorAll('svg')).toHaveLength(1);
+  });
+
+  it('ends what is moving when the animations are paused', () => {
+    const { root, effects } = start();
+    tour.options.onPhase('lit', 1);
+    effects.setPaused(true);
+    expect(root.querySelector('[data-where]').children).toHaveLength(1);
+    expect(comes(root).style.transform).toBe('');
+    expect(root.querySelector('.bar-burst').style.opacity).toBe('0');
+  });
+});
+
 describe('startWorkEffects: a change of language', () => {
   const inEnglish = (root) => {
+    for (const [i, button] of [...root.querySelectorAll('[data-tour-go]')].entries()) {
+      button.dataset.kind = KINDS.en[i];
+      button.querySelector('.sr-only').textContent = ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'][i];
+    }
     for (const [i, h3] of [...root.querySelectorAll('h3')].entries()) h3.querySelector('span').textContent = ['TuyTu Tech', 'DataInsight AI', 'RAG Chatbot', 'Pets', 'Sales Dashboards', 'Lab'][i];
   };
 
@@ -250,7 +328,7 @@ describe('startWorkEffects: a change of language', () => {
     const before = stars;
     inEnglish(root);
     effects.refreshTexts(ui.en.work);
-    expect(where()).toBe('Next: 05 Sales Dashboards');
+    expect(where()).toBe('05 Sales Dashboards Power BI & Tableau');
     expect(tour.destroy).not.toHaveBeenCalled();
     expect(windows.every(({ live }) => live)).toBe(true);
     // A new constellation, with the same selection.
@@ -258,7 +336,7 @@ describe('startWorkEffects: a change of language', () => {
     expect(stars.select.mock.calls).toEqual([['pets']]);
     // And from then on.
     tour.options.onPhase('after', null);
-    expect(where()).toBe('✓ Tour complete: explore the stack');
+    expect(where()).toBe('Tour complete my main stack');
   });
 
   it('measures again the titles still covered, and leaves the seen ones alone', () => {

@@ -4,12 +4,12 @@ import { expect, test } from '@playwright/test'
 // measures, and that everything fits, also during a selection. Where they differ, the captures of the
 // final design are the rule (U18).
 
-/** The height of the chapter's bar, which leaves the rest free. */
-const BAR = 52
 const SIZES = [[1024, 600], [1366, 650], [1920, 1000], [2560, 1271]]
 const LIME = 'rgb(163, 230, 53)'
 const DARK = 'rgb(10, 10, 11)'
 const clamp = (min, value, max) => Math.min(max, Math.max(min, value))
+/** The height of the chapter's bar, on top, which leaves the rest free. */
+const barOf = (width) => clamp(72, width * 0.038, 96)
 
 const stars = (page) => page.locator('[data-constellation]')
 const tech = (page, id) => page.locator(`[data-tech="${id}"]`)
@@ -81,8 +81,8 @@ for (const lang of ['es', 'en']) {
   for (const [width, height] of SIZES) {
     test(`everything fits at ${width}×${height}, and nothing moves during a selection (${lang})`, async ({ page }) => {
       await open(page, { width, height, lang })
-      const free = height - BAR
-      expect(await stars(page).evaluate((el) => el.offsetHeight), 'the room over the bar').toBeLessThanOrEqual(free)
+      const free = height - barOf(width)
+      expect(await stars(page).evaluate((el) => el.offsetHeight), 'the room under the bar').toBeLessThanOrEqual(free)
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
       expect(await crowded(page)).toEqual([])
       await expect(stars(page).locator('svg line')).toHaveCount(67)
@@ -118,9 +118,9 @@ for (const lang of ['es', 'en']) {
 }
 
 for (const [width, height] of SIZES) {
-  test(`the stack grows with the room over the bar, at ${width}×${height}`, async ({ page }) => {
+  test(`the stack grows with the room under the bar, at ${width}×${height}`, async ({ page }) => {
     await open(page, { width, height })
-    const free = height - BAR
+    const free = height - barOf(width)
     const names = clamp(12, free * 0.0165, 16)
     expect(await tech(page, 'vite').evaluate((el) => el.getBoundingClientRect().height)).toBeCloseTo(clamp(24, free * 0.033, 34), 1)
     // One row under the other, with nothing between them.
@@ -130,8 +130,8 @@ for (const [width, height] of SIZES) {
     expect(await px(tech(page, 'react').locator('.star-name'), 'font-size')).toBeCloseTo(names * 1.08, 1)
     const gap = await stars(page).evaluate((root) => root.querySelector('.windows').getBoundingClientRect().top - root.querySelector('.galaxies').getBoundingClientRect().bottom)
     expect(gap).toBeCloseTo(clamp(14, free * 0.05, 52), 1)
-    // As in the lab's journey: the width goes with the room too.
-    expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.85), 1)
+    // The width goes with the room too.
+    expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.95), 1)
   })
 
   test(`the windows keep their distance and their shape, at ${width}×${height}`, async ({ page }) => {
@@ -362,22 +362,23 @@ async function openTour(page, { width, height, lang }) {
 
 for (const lang of ['es', 'en']) {
   for (const [width, height] of SIZES) {
-    test(`in the journey everything fits over the bar and beside the other one, at ${width}×${height} (${lang})`, async ({ page }) => {
+    test(`in the journey everything fits under the bar, at ${width}×${height} (${lang})`, async ({ page }) => {
       await openTour(page, { width, height, lang })
       const bar = await page.locator('.chapter-bar').boundingBox()
-      expect(bar).toEqual({ x: 0, y: height - BAR, width, height: BAR })
-      const rail = await page.locator('.rail').boundingBox()
-      /** How far the pieces go, down and to the right. */
+      expect(bar).toEqual({ x: 0, y: 0, width, height: expect.closeTo(barOf(width), 1) })
+      /** How far the pieces go, up, down and to the right. */
       const reach = () =>
         page.locator('.star-name, .galaxy-title, .mini, .window-label').evaluateAll((els) => ({
+          top: Math.min(...els.map((el) => el.getBoundingClientRect().top)),
           right: Math.max(...els.map((el) => el.getBoundingClientRect().right)),
           bottom: Math.max(...els.map((el) => el.getBoundingClientRect().bottom)),
         }))
       const check = async (id) => {
         expect(await crowded(page), id).toEqual([])
-        const { right, bottom } = await reach()
-        expect(right, id).toBeLessThanOrEqual(rail.x)
-        expect(bottom, id).toBeLessThanOrEqual(bar.y)
+        const { top, right, bottom } = await reach()
+        expect(top, id).toBeGreaterThanOrEqual(bar.height)
+        expect(right, id).toBeLessThanOrEqual(width)
+        expect(bottom, id).toBeLessThanOrEqual(height)
         expect(await farthestLine(page), id).toBeLessThan(1)
       }
       await check('at rest')
@@ -391,9 +392,9 @@ for (const lang of ['es', 'en']) {
       const ink = await inkOf(page)
       expect(ink.left).toBeGreaterThan(0)
       expect(Math.abs(ink.left - (width - ink.right)), 'the two margins of the word').toBeLessThanOrEqual(2)
-      // Cut by the bar, as it is by the edge out of the journey.
+      // Cut by the edge of the screen, as out of the journey.
       const word = await page.locator('.word').boundingBox()
-      expect((word.y + word.height - bar.y) / word.height).toBeCloseTo(0.11, 2)
+      expect((word.y + word.height - height) / word.height).toBeCloseTo(0.11, 2)
       expect(await coveredByWord(page)).toBe(0)
     })
   }

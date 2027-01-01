@@ -46,6 +46,7 @@ by the effect tests.
   Portfolio: the three links, the language switch, an icon in the pause button (alone below
   768 px) and the mobile menu. The buttons are 2rem tall, and 2.5rem below 768 px; under
   360 px the gaps are 0.25rem and the ES/EN buttons narrower, so the bar fits at 320 px.
+  The mark is drawn by `BrandMark.jsx`, which the work chapter's bar also uses.
 - `src/components/Hero.jsx` follows the markup of `demos/hero-intro/index.html`, with the
   texts from `src/i18n/ui.jsx`.
 - `src/components/work/` adapts the `demos/scroll-tour/` demo, block by block (plan
@@ -54,14 +55,16 @@ by the effect tests.
   the slugs of `projects.ts` and the id of YOLO is `ultralytics`; the technologies of a project
   follow the order of `projects.ts`; the captures of the lab window have an `alt`, as they are links
   with no other name; the captures load lazily; the panels have up to three buttons (case, demo and
-  code); the bar has the page's own pause; under each window there is a log with its technologies.
+  code); under each window there is a log with its technologies.
 - `src/components/work/workEffects.ts` adapts the demo's `main.ts`. Differences: no URL parameters
   nor debug hooks; the pause comes from the page; a change of language makes the constellation again,
   without repeating an entry already seen; the captures are prepared when the page first moves, or after
   3 s; with the focus already in a panel, the page goes to its stop; the constellation goes down to
   0.03 behind an open project. `openProject.ts`, with `typedLine.ts` (the line that is typed),
   `buildLog.ts` (the log under the window) and `stopTrail.ts` (the code trail over a compiled capture,
-  one at a time), are the Portfolio's own, after its approved design (plan U17 to U22).
+  one at a time), are the Portfolio's own, after its approved design (plan U17 to U22). So are
+  `ChapterBar.jsx` and `chapterBar.ts`, the bar over the chapter with its projects as a small
+  constellation: it takes the place of the demo's bar below and of its side rail.
 - `src/components/work/cardCaptures.ts` adapts `demos/scroll-tour/card-captures.ts`: the captures already
   compiled are kept in a `WeakSet`.
 - `src/components/work/stopWindow.ts`, with its test, adapts `demos/scroll-tour/stop-window.ts`: the
@@ -84,8 +87,7 @@ by the effect tests.
   accent; larger dots in the bar, and the four captures of the lab fill their cells.
   The word behind is in Ryver Sans Black, without its "_", centred and cut by the bottom edge, also
   out of the journey; both languages have the same letter size.
-  In the journey, the scene is as wide as the screen, for the word, and the constellation leaves the room
-  of the rail; below 1100 px, its columns have their own widths.
+  In the journey, the scene is as wide as the screen, for the word.
   One after another, the chapter's bar is only seen while the keyboard is in it (plan U16).
 - The `<head>` of `index.html` takes the mark script, the preloads and the favicons of
   `demos/hero-intro/index.html`. Differences: the storage key is `portfolio-pause-animations`

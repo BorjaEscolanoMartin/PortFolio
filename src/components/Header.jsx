@@ -1,5 +1,6 @@
 // src/components/Header.jsx
 import { FaBars, FaTimes } from 'react-icons/fa';
+import BrandMark from './BrandMark';
 import LanguageSwitch from './LanguageSwitch';
 import PauseAnimationsButton from './PauseAnimationsButton';
 import { useMobileMenu } from './useMobileMenu';
@@ -32,23 +33,7 @@ export default function Header() {
   return (
     <header className="site-header">
       <a href="#inicio" className="site-header__brand" onClick={close}>
-        {/* Decorative brand icon, inline (no request of its own): the link's name is the text. */}
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="149 148 692 692"
-          width="32"
-          height="32"
-          className="site-header__icon"
-          aria-hidden="true"
-          focusable="false"
-        >
-          <path
-            fill="#a3e635"
-            fillRule="evenodd"
-            d="M150 148H724L840 264V420L775 494L840 572V732L730 840H150Z M260 260V722H680L723 670V572L677 494L723 416V310L676 260Z"
-          />
-          <path fill="#ecece6" d="M352 410L468 477V517L352 584V543L429 497L352 452Z M485 549H606V584H485Z" />
-        </svg>
+        <BrandMark size={32} className="site-header__icon" />
         BEM_DEV
       </a>
 

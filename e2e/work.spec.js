@@ -163,11 +163,11 @@ for (const lang of ['es', 'en']) {
   }
 }
 
-test('in flow, the bar is only seen when the keyboard reaches it, over the chapter, and "Saltar recorrido" takes to the next section', async ({ page }) => {
+test('in flow, the bar is only seen when the keyboard reaches it, over the chapter, and "Trayectoria" takes to its section', async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 800 })
   await open(page)
   const bar = page.locator('.chapter-bar')
-  const skip = page.getByRole('link', { name: 'Saltar recorrido' })
+  const skip = page.locator('[data-work]').getByRole('link', { name: 'Trayectoria' })
   await expect(skip).toHaveCount(1)
   const isSeen = () => bar.evaluate((el) => el.offsetHeight > 30 && getComputedStyle(el).clipPath === 'none')
   expect(await isSeen()).toBe(false)
@@ -186,7 +186,7 @@ test('in flow, the bar is only seen when the keyboard reaches it, over the chapt
   expect(await isSeen()).toBe(false)
   await skip.focus()
   await page.keyboard.press('Enter')
-  await expect.poll(() => page.locator('#sobre-mi').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
+  await expect.poll(() => page.locator('#experiencia').evaluate((el) => Math.abs(el.getBoundingClientRect().top)), { timeout: 10_000 }).toBeLessThanOrEqual(1)
 })
 
 test('on mobile, the first tap on a project selects it and says that another one opens it', async ({ page }) => {

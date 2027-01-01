@@ -139,12 +139,12 @@ describe('WorkChapter: the bar', () => {
   afterEach(() => localStorage.clear());
 
   it.each([
-    ['es', 'Saltar recorrido'],
-    ['en', 'Skip the tour'],
-  ])('skips the chapter, to the next section (%s)', (lang, name) => {
+    ['es', 'Trayectoria'],
+    ['en', 'Background'],
+  ])('leaves the chapter, to the next one (%s)', (lang, name) => {
     const { container } = renderInLanguage(<WorkChapter />, lang);
     const skip = screen.getByRole('link', { name });
-    expect(skip).toHaveAttribute('href', '#sobre-mi');
+    expect(skip).toHaveAttribute('href', '#experiencia');
     // Before the 49 technologies, for the keyboard.
     expect(skip.compareDocumentPosition(container.querySelector('[data-constellation]')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });

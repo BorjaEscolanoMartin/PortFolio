@@ -27,11 +27,11 @@
   --dot-off: #3a3d33;
   --soft: #a2a698;
   --window-black: #0b0d09;
-  /* The height of the bar on top (DISENO.md); the open project already leaves its room. */
+  /* The height of the bar on top, and its letter. */
   --bh: clamp(72px, 3.8vw, 96px);
-  /* The room over the chapter's bar: on desktop, the constellation grows with it. */
-  --bar: 52px;
-  --free: calc(100vh - var(--bar));
+  --bf: clamp(13px, 0.7vw, 17px);
+  /* The room under the bar: on desktop, the constellation grows with it. */
+  --free: calc(100vh - var(--bh));
 }
 
 /* The chapter's word, behind the constellation; only on desktop. The entry fades it in, so it is out
@@ -453,21 +453,21 @@
   transition-duration: var(--constellation-select-in, 0ms);
 }
 
-/* The chapter's bar. One after another, there is nothing over the constellation: it lies there only
-   while the keyboard is in it, without moving the page. */
+/* The chapter's bar, on top of the journey and with no background nor border (plan, block 2b). Out of
+   the journey it lies over the constellation only while the keyboard is in it, without moving the
+   page, and with the controls that work there. */
 .work .chapter-bar {
   position: absolute;
   z-index: 3;
   inset: 0 0 auto;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.5rem 1rem;
-  padding: 0.5rem 1.5rem;
-  border-block: 1px solid var(--line);
-  background: var(--color-bg);
-  font-size: 0.875rem;
+  height: var(--bh);
+  padding: 0 clamp(1rem, 4vw, 3rem);
+  color: #ecece6;
+  font: 400 var(--bf) / 1 var(--font-mono);
 }
+.work:not([data-mode='tour']) .chapter-bar { background: var(--color-bg); }
 .work:not([data-mode='tour']) .chapter-bar:not(:focus-within) {
   width: 1px;
   height: 1px;
@@ -475,30 +475,248 @@
   overflow: hidden;
   clip-path: inset(50%);
 }
-.work .chapter-bar :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.25rem;
-  white-space: nowrap;
-}
-.work .chapter-bar button {
-  padding: 0 0.875rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  cursor: pointer;
-}
-.work .chapter-bar button[aria-pressed='true'] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
+.work:not([data-mode='tour']) :is(.bar-home, .bar-where, .bar-net, .bar-stack, .veil) { display: none; }
 .work :is(.chapter-bar, .panel) :is(a, button):focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 
-/* Only in the journey. */
-.work :is(.chapter-where, .rail, .veil),
-.work .chapter-bar .chapter-end { display: none; }
+/* Buttons do not take it from the chapter, and their letters would be wider. */
+.work .chapter-bar button { text-rendering: inherit; }
+
+.work .bar-home {
+  flex: none;
+  margin: -4px;
+  padding: 4px;
+}
+.work .bar-home svg {
+  width: calc(var(--bf) * 2.3);
+  height: auto;
+  overflow: visible;
+}
+/* For its entry, which traces it first. */
+.work .bar-home path {
+  stroke: #ecece6;
+  stroke-width: 14;
+  stroke-opacity: 0;
+}
+.work .bar-home path:first-child { stroke: var(--accent); }
+
+/* Where the journey is: what comes and what goes roll one after another. */
+.work .bar-where {
+  position: relative;
+  flex: none;
+  width: calc(var(--bf) * 18);
+  height: calc(var(--bf) * 2.7);
+  margin-left: calc(var(--bf) * 1.1);
+}
+.work .bar-where::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: var(--dot-off);
+  transform: scaleY(var(--rule, 1));
+}
+.work .bar-roll {
+  position: absolute;
+  inset: 0 0 0 calc(var(--bf) * 1.1);
+  overflow: hidden;
+}
+.work .bar-roll > span {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: calc(var(--bf) * 0.75);
+  align-content: center;
+  align-items: center;
+  white-space: nowrap;
+}
+.work .bar-roll > span:not(:has(b)) { grid-template-columns: 1fr; }
+.work .bar-roll b {
+  grid-row: 1 / 3;
+  color: var(--accent);
+  font: 900 calc(var(--bf) * 2.35) / 1 var(--font-sans);
+  letter-spacing: -0.03em;
+}
+.work .bar-roll strong { font: 700 calc(var(--bf) * 1.18) / 1.25 var(--font-sans); }
+.work .bar-roll small {
+  color: var(--soft);
+  font-size: calc(var(--bf) * 0.9);
+  line-height: 1.35;
+}
+.work .bar-roll em {
+  color: var(--accent);
+  font-style: normal;
+}
+/* The dot of the main stack, with its ring. */
+.work .bar-roll i {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.55em;
+  margin: 0 0.75em 0 0.3em;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3px var(--accent);
+}
+
+/* The projects, as a small constellation: chapterBar.ts places the stars and draws the rest. */
+.work .bar-net {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: clamp(262px, 30vw, 760px);
+  height: 100%;
+  translate: -50% 0;
+}
+.work .bar-net svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.work .bar-line { stroke: #454a3c; }
+.work .bar-line-on {
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+.work .bar-dust { fill: #8a8d81; }
+.work .bar-head {
+  fill: #efffd2;
+  filter: drop-shadow(0 0 4px var(--accent));
+}
+.work .bar-burst {
+  fill: none;
+  stroke: var(--accent);
+  opacity: 0;
+}
+/* Around the current star, a dot for each technology of its project. */
+.work .bar-satellites {
+  opacity: 0;
+  scale: 0.2;
+  transition: opacity 0.25s, scale 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.work .bar-satellites[data-open] {
+  opacity: 1;
+  scale: 1;
+}
+.work .bar-spin { animation: bar-spin 24s linear infinite paused; }
+.work .chapter-bar:not([data-paused]) .bar-satellites[data-open] .bar-spin { animation-play-state: running; }
+@keyframes bar-spin {
+  to { rotate: 360deg; }
+}
+.work .bar-satellites circle {
+  fill: #5c6350;
+  transition: fill 0.2s;
+}
+.work .bar-satellites circle[data-lit] { fill: var(--accent); }
+.work .bar-net li { position: absolute; }
+.work .bar-net button {
+  position: absolute;
+  top: calc(var(--bh) * -0.24);
+  width: calc(var(--bf) * 3.4);
+  height: calc(var(--bh) * 0.72);
+  color: #8a8d81;
+  cursor: pointer;
+  translate: -50% 0;
+}
+.work .bar-star {
+  position: absolute;
+  top: calc(var(--bh) * 0.24);
+  left: 50%;
+  width: var(--star);
+  height: var(--star);
+  margin: calc(var(--star) / -2);
+  border-radius: 50%;
+  background: var(--color-bg);
+  box-shadow: inset 0 0 0 1.5px #6b7060;
+  transition: background 0.25s, box-shadow 0.25s;
+}
+.work .bar-number {
+  position: absolute;
+  inset: calc(var(--bh) * 0.24 + 1.45 * var(--bf)) 0 auto;
+  font-size: calc(var(--bf) * 0.92);
+  transition: color 0.2s;
+}
+.work [data-seen] .bar-star {
+  background: var(--accent);
+  box-shadow: none;
+}
+.work .bar-net :is([data-seen], :hover, :focus-visible) .bar-number { color: #ecece6; }
+.work .bar-net button:is(:hover, :focus-visible) .bar-star { box-shadow: 0 0 0 3px var(--color-bg), 0 0 0 4px var(--accent); }
+.work .bar-net [data-current] .bar-star {
+  background: var(--accent);
+  box-shadow: 0 0 16px rgb(163 230 53 / 75%);
+}
+.work .bar-net [data-current] .bar-number {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* The controls: under the cursor, a block of the accent sweeps their background, as in the titles. */
+.work .bar-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
+}
+.work .bar-controls > * {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  height: calc(var(--bf) * 2.7);
+  padding: 0 calc(var(--bf) * 1.1);
+  border-radius: 2px;
+  background: linear-gradient(var(--accent), var(--accent)) 0 0 / 0 100% no-repeat;
+  font: 700 calc(var(--bf) * 1.18) / 1.2 var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-size 0.28s cubic-bezier(0.6, 0, 0.2, 1), color 0.16s 0.06s;
+}
+.work .bar-controls > :is(:hover, :focus-visible) {
+  background-size: 100% 100%;
+  color: var(--color-bg);
+}
+.work .bar-controls svg {
+  flex: none;
+  width: 0.75em;
+  height: auto;
+  color: var(--accent);
+  transition: color 0.16s 0.06s;
+}
+.work .bar-controls > :is(:hover, :focus-visible) svg { color: var(--color-bg); }
+.work .chapter-bar:not([data-paused]) .bar-controls a:hover svg { animation: bar-down 0.5s; }
+@keyframes bar-down {
+  50% { translate: 0 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work .bar-spin,
+  .work .chapter-bar .bar-controls a:hover svg { animation: none; }
+  .work .bar-controls > * { transition: none; }
+}
+.work .bar-stack + a::before {
+  content: '';
+  position: absolute;
+  inset: 28% auto 28% 0;
+  width: 1px;
+  background: var(--dot-off);
+}
+.work .bar-controls .bar-pause {
+  justify-content: center;
+  width: calc(var(--bf) * 2.6);
+  height: calc(var(--bf) * 2.6);
+  margin-left: calc(var(--bf) * 0.7);
+  padding: 0;
+  box-shadow: inset 0 0 0 1px #4a5140;
+}
+.work .bar-pause[aria-pressed='true'] { box-shadow: inset 0 0 0 1px var(--accent); }
+.work .bar-pause svg { width: calc(var(--bf) * 1.15); }
+@media (max-width: 1100px) {
+  .work .bar-controls > :not(.bar-pause) { padding: 0 calc(var(--bf) * 0.6); }
+}
 
 /* A stop: its text, its window and its log, as in the approved design (plan U17). Every measure is in
    --u, which is a pixel on a screen of 1280 × 640 under the bar; the texts have a smallest size. */
@@ -754,7 +972,7 @@
     gap: clamp(14px, calc(var(--free) * 0.05), 52px);
     min-height: var(--free);
     /* The width goes with the height too, as in the lab's journey. */
-    max-width: calc(var(--free) * 1.85);
+    max-width: calc(var(--free) * 1.95);
     padding: 12px 20px;
   }
 
@@ -915,9 +1133,8 @@
   }
 }
 
-/* The journey: all of it in one screen, over the bar and beside the rail. */
+/* The journey: all of it in one screen, under the bar. */
 .work[data-mode='tour'] {
-  --rail: 56px;
   height: calc(var(--tour-screens) * 100vh);
 }
 .work[data-mode='tour'] .stage {
@@ -927,52 +1144,8 @@
   overflow: clip;
 }
 /* Until its effect arrives there is only its room, and the constellation. */
-.work[data-mode='tour']:not([data-phase]) :is(.stop, .rail, .chapter-bar) { visibility: hidden; }
+.work[data-mode='tour']:not([data-phase]) :is(.stop, .chapter-bar) { visibility: hidden; }
 
-.work[data-mode='tour'] .chapter-bar {
-  inset: auto 0 0;
-  height: var(--bar);
-  border-bottom: 0;
-}
-.work[data-mode='tour'] .chapter-where {
-  display: block;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-.work[data-mode='tour'] .chapter-bar .chapter-end { display: inline-flex; }
-
-.work[data-mode='tour'] .rail {
-  position: absolute;
-  z-index: 3;
-  inset: 0 0 var(--bar) auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  width: var(--rail);
-}
-.work .rail button {
-  width: 2.5rem;
-  height: 2.5rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background: linear-gradient(#35491a, #35491a) no-repeat 0 100% / 100% calc(var(--tour-progress, 0) * 100%) var(--color-bg);
-  color: #c4c6bd;
-  font: 0.75rem/1 var(--font-mono);
-  cursor: pointer;
-}
-.work .rail button[aria-current] {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.work .rail button:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
 .work[data-mode='tour'] .veil {
   position: absolute;
   z-index: 2;
@@ -983,31 +1156,18 @@
   pointer-events: none;
 }
 
-/* As wide as the screen, for the word; the constellation leaves the room of the rail, and is centred
-   on the screen when there is enough. */
+/* As wide as the screen, for the word; the constellation is centred. */
 .work[data-mode='tour'] .scene {
   position: absolute;
-  inset: 0 0 var(--bar);
+  inset: var(--bh) 0 0;
   /* During the whole journey: put on by phases, its layer would be made in the same frame as a selection. */
   will-change: transform, opacity;
 }
 .work[data-mode='tour'] .constellation {
-  --width: min(var(--free) * 1.85, 100% - var(--rail));
-  width: var(--width);
+  width: min(var(--free) * 1.95, 100%);
   max-width: none;
   height: 100%;
-  margin-inline: min((100% - var(--width)) / 2, 100% - var(--rail) - var(--width)) 0;
 }
-/* On the smallest screens, the room that the rail takes comes from the edges and the gaps. */
-@media (max-width: 1099px) {
-  .work[data-mode='tour'] .constellation { padding-inline: 12px; }
-  .work[data-mode='tour'] .galaxies {
-    grid-template-columns: 164fr 206fr 170fr 168fr 188fr;
-    gap: 10px;
-  }
-}
-/* The window comes out of where it is measured, without transforms. */
-.work[data-mode='tour'] .window[data-state='selected'] { translate: none; }
 
 /* The open project: a frame of 1280 × 640 u, centred under the bar, so that it grows the same on every
    screen. The panel on the left and the window on the right, in the same place in every stop. */
