@@ -139,7 +139,7 @@ for (const [width, height] of SIZES) {
     expect(await stars(page).evaluate((el) => el.getBoundingClientRect().width)).toBeCloseTo(Math.min(width, free * 1.95), 1)
   })
 
-  test(`the stack has five equal columns and the margins of the design, at ${width}×${height}`, async ({ page }) => {
+  test(`the stack has four equal columns, the last one as wide as its title, and the margins of the design, at ${width}×${height}`, async ({ page }) => {
     await open(page, { width, height })
     const { root, areas, sway } = await stars(page).evaluate((el) => {
       const plain = (one) => { const { left, right } = one.getBoundingClientRect(); return { left, right } }
@@ -148,11 +148,33 @@ for (const [width, height] of SIZES) {
     })
     expect(areas).toHaveLength(5)
     const wide = areas.map(({ left, right }) => right - left)
-    for (const one of wide) expect(one).toBeCloseTo(wide[0], 1)
+    for (const one of wide.slice(0, 4)) expect(one).toBeCloseTo(wide[0], 1)
+    expect(wide[4]).toBeCloseTo(clamp(12, (height - barOf(width)) * 0.0165, 16) * 11.9, 1)
     for (const i of [1, 2, 3, 4]) expect(areas[i].left - areas[i - 1].right).toBeCloseTo(24, 1)
     expect(areas[0].left - root.left).toBeCloseTo(Math.max(20, width * 0.03), 1)
     expect(root.right - areas[4].right).toBeCloseTo(Math.max(56, width * 0.03), 1)
     expect(sway).toEqual([0, 12, 24, 8, 0].map((value) => expect.closeTo(value, 1)))
+  })
+
+  test(`the last column ends with the window of the lab, and no project moves the columns, at ${width}×${height}`, async ({ page }) => {
+    await open(page, { width, height })
+    const ends = () => stars(page).evaluate((root) => {
+      const range = document.createRange()
+      range.selectNodeContents([...root.querySelectorAll('.galaxy-title')].at(-1))
+      return [...root.querySelectorAll('.window')].at(-1).getBoundingClientRect().right - range.getBoundingClientRect().right
+    })
+    const left = await ends()
+    expect(left).toBeGreaterThanOrEqual(0)
+    // The titles are smaller on a narrow or low window, and the column is not.
+    expect(left).toBeLessThanOrEqual(width <= 1200 || height < 650 ? 22 : 3)
+    const columns = () => page.locator('[data-galaxy]').evaluateAll((all) => all.map((one) => [one.offsetLeft, one.offsetWidth]))
+    const rest = await columns()
+    for (const slug of ['tuytu-tech', 'email-automation']) {
+      await page.locator(`[data-project="${slug}"]`).hover()
+      await expect(stars(page)).toHaveAttribute('data-selection', `project:${slug}`)
+      expect(await columns(), slug).toEqual(rest)
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+    }
   })
 
   test(`the windows keep their distance and their shape, at ${width}×${height}`, async ({ page }) => {
