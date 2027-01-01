@@ -1,3 +1,5 @@
+import { afterAll } from 'vitest';
+
 // Browser APIs the page's effects use and jsdom does not have, for the `app` test project only
 // (plan C1): the `effects` project runs the lab's copied tests in the environment they were
 // written for, where each test stubs what it needs. Each stub does the least that lets the
@@ -85,3 +87,14 @@ if (typeof HTMLDialogElement.prototype.showModal !== 'function') {
     queueMicrotask(() => this.dispatchEvent(new Event('close')));
   };
 }
+
+// ScrollTrigger never stops its interval: one that fires with jsdom already gone fails the whole run, with
+// every test passed. What a file leaves running ends with it.
+const startInterval = globalThis.setInterval;
+const running = [];
+globalThis.setInterval = (...args) => {
+  const interval = startInterval(...args);
+  running.push(interval);
+  return interval;
+};
+afterAll(() => running.forEach((interval) => clearInterval(interval)));

@@ -295,7 +295,6 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
 
 ### Pendientes
 
-- Fallo intermitente, anterior a este plan: con la máquina muy cargada, `npm test` puede acabar con error aunque pasen todos los tests. Va en un commit aparte.
 - «Trayectoria ↓» lleva a `#experiencia` hasta que exista el capítulo Trayectoria (U21).
 - Conectar el punto de la barra a `onTravel` cuando el lab tenga la versión nueva de S-scroll-tour.
 
@@ -379,3 +378,4 @@ El usuario aprobó las diez el 2026-12-30, con la recomendación.
   - Con el botón adelante, el foco vuelve al último enlace que abrió ese caso, y no siempre al «Ver caso». Si ese enlace no puede recibirlo, como una miniatura durante el recorrido, va al «Ver caso». Si era el de un panel y la página está ya en otro sitio, al cerrar va a esa parada: el foco siempre está a la vista.
   - Una recarga con un caso abierto desde la constelación deja la página en la parada de ese proyecto.
 - L44 (2027-01-01). Commit 16: las tarjetas dejan de montarse. Cambia `Home.test.jsx`, como estaba previsto. `Projects.jsx`, su test y sus textos siguen en el repo hasta que el usuario decida (punto 8).
+- L45 (2027-01-01). Aparte: con la máquina muy cargada, `npm test` podía acabar con error aunque pasaran todos los tests, por un intervalo de ScrollTrigger que seguía vivo con jsdom ya desmontado. Ahora cada fichero de tests para los suyos al terminar.
